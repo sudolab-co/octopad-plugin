@@ -1,5 +1,9 @@
 # Changelog
 
+## 36.5.2 - Unreleased
+
+- Recognize a resumed Claude Code conversation on Windows as on macOS and Linux: under Git Bash the session script hands its digest to a Windows PowerShell script, and the connection's helper reaches that script through cmd.exe.
+
 ## 36.5.1 - Unreleased
 
 - Quote the Session skill description so Cursor can load its metadata.

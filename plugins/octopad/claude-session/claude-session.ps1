@@ -1,0 +1,154 @@
+# Octopad: the Windows side of claude-session.sh, which lets the Octopad server recognize a
+# Claude Code conversation that resumes in a new process. Claude Code only; run by Windows
+# PowerShell 5.1, which every Windows 10 and 11 carries, as `powershell.exe -File <this file> <mode> [<from>]`.
+#
+#   hook    Run by claude-session.sh under Git Bash, MSYS or Cygwin, where Claude Code runs the
+#           SessionStart hook. Reads on stdin the digest that script made of the session id, and
+#           records it for the claude process that runs the hook. Prints nothing.
+#   header  Run by claude-session.cmd, the headersHelper's Windows entry: Claude Code runs the
+#           helper through cmd.exe, where /bin/sh is missing. Prints the recorded digest of the
+#           claude process that runs it as {"x-octopad-claude-session": ...}, or {} when there is none.
+#   <from>  Given by claude-session.sh only: the Windows process id of the outermost MSYS shell that
+#           runs it. An MSYS exec ends the Windows process it replaces, so Windows cannot follow that
+#           script's own parents; the walk to the claude process starts from that shell instead.
+#
+# Records: <the user's temp folder>\octopad-claude-<user SID>\<pid>.json, one per claude process,
+# holding {"pid","start","value"}. The folder's access list is protected and grants only this user;
+# the folder is refused when it is a reparse point (a symlink or junction), someone else's, or grants
+# anyone else. This script never sees the raw session id. Any failure means no record and no header;
+# both modes always exit 0 with empty stderr, so they can never block or break the Octopad connection.
+
+param([string]$Mode, [string]$From)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+
+# The programs Claude Code, Git Bash and cmd.exe put between the claude process and this script.
+$Shells = @('sh.exe', 'bash.exe', 'dash.exe', 'zsh.exe', 'cmd.exe', 'powershell.exe', 'pwsh.exe')
+# cmd.exe, or Git Bash's launcher and the shells above the walk's start: at most 8.
+$MaxShellHops = 8
+# The helper waits for the hook, which Claude Code may run after it and which takes one to two
+# seconds here (Git Bash, then this script): it polls every 50 ms for 4 s at most, well under
+# Claude Code's 10 s limit on the helper.
+$HeaderWait = [TimeSpan]::FromSeconds(4)
+$Ttl = [TimeSpan]::FromDays(7)
+
+$Me = [Security.Principal.WindowsIdentity]::GetCurrent().User
+$Dir = Join-Path ([IO.Path]::GetTempPath()) ('octopad-claude-' + $Me.Value)
+
+function Get-Proc([uint32]$Id) {
+  $p = [wmi]"Win32_Process.Handle='$Id'"
+  $start = [Management.ManagementDateTimeConverter]::ToDateTime($p.CreationDate).ToUniversalTime().Ticks
+  @{ Id = [uint32]$p.ProcessId; Parent = [uint32]$p.ParentProcessId; Name = ([string]$p.Name).ToLowerInvariant(); Start = $start }
+}
+
+# The claude process that runs this script: the first ancestor that is not a shell, with its start
+# time, so a record of an earlier process that had the same PID never matches. Never CLAUDE_PID or
+# another inherited variable: a process started from a session's shell inherits those.
+function Get-Owner {
+  if ($From) {
+    if ($From -notmatch '^[0-9]{1,10}$') { return $null }
+    $child = Get-Proc ([uint32]$From)
+    if ($Shells -notcontains $child.Name) { return $null }
+  } else {
+    $child = Get-Proc $PID
+  }
+  for ($hops = 0; $hops -le $MaxShellHops; $hops++) {
+    if ($child.Parent -le 4) { return $null }
+    $parent = Get-Proc $child.Parent
+    # A parent younger than its child holds a reused PID: the real parent is gone.
+    if ($parent.Start -gt $child.Start) { return $null }
+    if ($Shells -notcontains $parent.Name) { return $parent }
+    $child = $parent
+  }
+  return $null
+}
+
+# The records folder is used only when it is a real directory owned by this user whose protected
+# access list grants no one else.
+function Test-PrivateDir {
+  $item = Get-Item -LiteralPath $Dir -Force -ErrorAction SilentlyContinue
+  if ($null -eq $item -or -not $item.PSIsContainer) { return $false }
+  if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+  $acl = $item.GetAccessControl()
+  if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $Me.Value) { return $false }
+  if (-not $acl.AreAccessRulesProtected) { return $false }
+  foreach ($rule in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+    if ($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -ne $Me.Value) { return $false }
+  }
+  return $true
+}
+
+function New-PrivateDir {
+  if (Get-Item -LiteralPath $Dir -Force -ErrorAction SilentlyContinue) { return }
+  $security = New-Object Security.AccessControl.DirectorySecurity
+  $security.SetOwner($Me)
+  $security.SetAccessRuleProtection($true, $false)
+  $inherit = [Security.AccessControl.InheritanceFlags]'ContainerInherit, ObjectInherit'
+  $rule = New-Object Security.AccessControl.FileSystemAccessRule($Me, 'FullControl', $inherit, 'None', 'Allow')
+  $security.AddAccessRule($rule)
+  [void][IO.Directory]::CreateDirectory($Dir, $security)
+}
+
+function Test-Hex64([string]$Value) { $Value -cmatch '^[0-9a-f]{64}$' }
+
+function Invoke-Hook {
+  $value = [Console]::In.ReadLine()
+  if (-not (Test-Hex64 $value)) { return }
+  $owner = Get-Owner
+  if ($null -eq $owner) { return }
+  New-PrivateDir
+  if (-not (Test-PrivateDir)) { return }
+  $cut = [DateTime]::UtcNow - $Ttl
+  Get-ChildItem -LiteralPath $Dir -Force -File | Where-Object { $_.LastWriteTimeUtc -lt $cut } |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+  $tmp = Join-Path $Dir ('.' + $owner.Id + '.' + $PID + '.tmp')
+  $file = Join-Path $Dir ([string]$owner.Id + '.json')
+  try {
+    [IO.File]::WriteAllText($tmp, '{"pid":' + $owner.Id + ',"start":"' + $owner.Start + '","value":"' + $value + '"}' + "`n")
+    if ([IO.File]::Exists($file)) { [IO.File]::Replace($tmp, $file, [NullString]::Value) } else { [IO.File]::Move($tmp, $file) }
+  } finally {
+    if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) }
+  }
+}
+
+# Returns the header JSON or nothing. Waits for the hook only when the folder holds a record from
+# the last 7 days, so a machine whose hooks never run pays no wait.
+function Invoke-Header {
+  if (-not (Test-PrivateDir)) { return }
+  $cut = [DateTime]::UtcNow - $Ttl
+  $recent = Get-ChildItem -LiteralPath $Dir -Force -File -Filter '*.json' |
+    Where-Object { $_.LastWriteTimeUtc -gt $cut } | Select-Object -First 1
+  if ($null -eq $recent) { return }
+  $owner = Get-Owner
+  if ($null -eq $owner) { return }
+  $file = Join-Path $Dir ([string]$owner.Id + '.json')
+  $want = '{"pid":' + $owner.Id + ',"start":"' + $owner.Start + '","value":"'
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  while ($true) {
+    $item = Get-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+    if ($item -and -not $item.PSIsContainer -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+      $record = ([IO.File]::ReadAllText($file)).TrimEnd("`r", "`n")
+      if ($record.StartsWith($want, [StringComparison]::Ordinal) -and $record.EndsWith('"}', [StringComparison]::Ordinal)) {
+        $value = $record.Substring($want.Length, $record.Length - $want.Length - 2)
+        if (Test-Hex64 $value) {
+          try { $item.LastWriteTimeUtc = [DateTime]::UtcNow } catch { }
+          return '{"x-octopad-claude-session":"' + $value + '"}'
+        }
+      }
+    }
+    if ($watch.Elapsed -ge $HeaderWait) { return }
+    Start-Sleep -Milliseconds 50
+  }
+}
+
+$out = $null
+try {
+  if ($Mode -eq 'hook') { $null = Invoke-Hook }
+  elseif ($Mode -eq 'header') { $out = Invoke-Header }
+} catch { $out = $null }
+if ($Mode -eq 'header') {
+  if (-not $out) { $out = '{}' }
+  [Console]::Out.Write($out + "`n")
+}
+exit 0

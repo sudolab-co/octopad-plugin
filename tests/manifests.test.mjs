@@ -52,6 +52,19 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
   assert.deepEqual(codex, [{ type: 'mcp_tool', server, tool: 'turn_reminder', timeout: 10 }]);
 });
 
+test('the session hook and the headersHelper run claude-session.sh, the helper falling back to claude-session.cmd for cmd.exe', () => {
+  const entries = (manifests.claude.hooks.SessionStart ?? []).filter((entry) => entry.matcher === undefined);
+  assert.deepEqual(entries, [{ hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" hook; exit 0', timeout: 10 }] }]);
+  const server = json(join(PLUGIN, '.mcp.json')).mcpServers.octopad;
+  assert.equal(server.headersHelper, '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" header || "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd" header');
+  for (const file of ['claude-session.sh', 'claude-session.ps1', 'claude-session.cmd']) {
+    assert.ok(existsSync(join(PLUGIN, 'claude-session', file)), `missing ${file}`);
+  }
+  // Only Claude Code runs the helper: Codex and Cursor connect without it.
+  assert.equal(json(join(PLUGIN, 'mcp.json')).mcpServers.octopad.headersHelper, undefined);
+  assert.equal(json(join(PLUGIN, '.mcp.codex.json')).mcpServers.octopad.headersHelper, undefined);
+});
+
 test('the desktop pane hook runs after the Claude app Browser pane loads a page, in Claude Code only', () => {
   const entries = manifests.claude.hooks.PostToolUse ?? [];
   // The other PostToolUse entry reports a skill opening (matcher `Skill`).
