@@ -45,6 +45,8 @@ function run(step) {
       const ms = Number(process.hrtime.bigint() - t0) / 1e6;
       resolve({ run: step.run, code, stdout, stderr, ms });
     });
+    // A run may end before reading its input (a helper that fails closed at once): EPIPE then.
+    child.stdin.on('error', () => {});
     child.stdin.end(step.stdin ?? '');
   });
 }
