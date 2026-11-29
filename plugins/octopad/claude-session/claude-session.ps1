@@ -13,13 +13,16 @@
 #           script's own parents; the walk to the claude process starts from that shell instead.
 #
 # Records: <the user's temp folder>\octopad-claude-<user SID>\<pid>.json, one per claude process,
-# holding {"pid","start","value"}. The folder's access list is protected and grants only this user;
-# the folder is refused when it is a reparse point (a symlink or junction), someone else's, or grants
-# anyone else. This script never sees the raw session id. Any failure means no record and no header;
+# holding {"pid","start","value"}, and beside it <pid>.void while the hook could not replace an
+# earlier record, which the helper then never sends. The folder's access list is protected and
+# grants only this user; the folder is refused when it is a reparse point (a symlink or junction),
+# someone else's, or grants anyone else. This script never sees the raw session id. Any failure means no record and no header;
 # both modes always exit 0 with empty stderr, so they can never block or break the Octopad connection.
 
 param([string]$Mode, [string]$From)
 
+# This script's own run time, which the clock cannot move.
+$Clock = [Diagnostics.Stopwatch]::StartNew()
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -107,6 +110,7 @@ function Invoke-Hook {
     Remove-Item -Force -ErrorAction SilentlyContinue
   $tmp = Join-Path $Dir ('.' + $owner.Id + '.' + $PID + '.tmp')
   $file = Join-Path $Dir ([string]$owner.Id + '.json')
+  $void = Join-Path $Dir ([string]$owner.Id + '.void')
   try {
     [IO.File]::WriteAllText($tmp, '{"pid":' + $owner.Id + ',"start":"' + $owner.Start + '","value":"' + $value + '"}' + "`n")
     for ($try = 1; ; $try++) {
@@ -120,12 +124,16 @@ function Invoke-Hook {
     }
   } catch {
     # The same claude process may hold an earlier conversation's record (after /clear): never
-    # leave it to be sent for this one.
+    # leave it to be sent for this one. A handle that keeps the record from being replaced also
+    # keeps it from being deleted, but not a new file beside it, which voids it.
+    try { [IO.File]::WriteAllText($void, '') } catch { }
     try { [IO.File]::Delete($file) } catch { }
     throw
   } finally {
     if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) }
   }
+  # Should this fail, the new record stays void until the next hook: no header, never a wrong one.
+  try { if ([IO.File]::Exists($void)) { [IO.File]::Delete($void) } } catch { }
 }
 
 # Reads a record while letting the hook replace or remove it.
@@ -145,15 +153,20 @@ function Invoke-Header {
   $owner = Get-Owner
   if ($null -eq $owner) { return }
   $file = Join-Path $Dir ([string]$owner.Id + '.json')
+  $void = Join-Path $Dir ([string]$owner.Id + '.void')
   $want = '{"pid":' + $owner.Id + ',"start":"' + $owner.Start + '","value":"'
-  $spent = [DateTime]::Now - [Diagnostics.Process]::GetCurrentProcess().StartTime
-  if ($spent -lt [TimeSpan]::Zero) { $spent = [TimeSpan]::Zero }
-  $wait = $HeaderBudget - $spent
-  $watch = [Diagnostics.Stopwatch]::StartNew()
+  # The time since PowerShell started, in UTC so a daylight saving change cannot move it, and
+  # never less than this script's own run time, should the clock be set back.
+  $spent = [DateTime]::UtcNow - [Diagnostics.Process]::GetCurrentProcess().StartTime.ToUniversalTime()
+  if ($spent -lt $Clock.Elapsed) { $spent = $Clock.Elapsed }
+  $deadline = $Clock.Elapsed + $HeaderBudget - $spent
   while ($true) {
     $item = Get-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
-    if ($item -and -not $item.PSIsContainer -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-      $record = (Read-Shared $file).TrimEnd("`r", "`n")
+    if ($item -and -not $item.PSIsContainer -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+        -not (Test-Path -LiteralPath $void)) {
+      # The hook may be replacing the record at this very moment: then poll again.
+      $record = ''
+      try { $record = (Read-Shared $file).TrimEnd("`r", "`n") } catch { }
       if ($record.StartsWith($want, [StringComparison]::Ordinal) -and $record.EndsWith('"}', [StringComparison]::Ordinal)) {
         $value = $record.Substring($want.Length, $record.Length - $want.Length - 2)
         if (Test-Hex64 $value) {
@@ -162,7 +175,7 @@ function Invoke-Header {
         }
       }
     }
-    if ($watch.Elapsed -ge $wait) { return }
+    if ($Clock.Elapsed -ge $deadline) { return }
     Start-Sleep -Milliseconds 50
   }
 }

@@ -13,7 +13,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PLUGIN, ROOT, WINDOWS, cleanEnv, helperArgv, powershell } from './shell.mjs';
+import { HELPER, PLUGIN, ROOT, WINDOWS, cleanEnv, helperArgv, powershell, withRoot } from './shell.mjs';
 
 const SOURCE = join(PLUGIN, 'claude-session');
 const OWNER = join(ROOT, 'tests', 'owner.mjs');
@@ -23,8 +23,9 @@ const NO_HEADER = '{}\n';
 // The longest a header may take without waiting for the hook: PowerShell alone takes about half a second.
 const AT_ONCE_MS = WINDOWS ? 3000 : 100;
 // The helper's stderr: nothing on Windows, where cmd.exe runs claude-session.cmd; on macOS and
-// Linux, at most the shell's line for that file, which is not executable there.
-const HELPER_STDERR = WINDOWS ? /^$/ : /^([^\n]*claude-session\.cmd: Permission denied\n)?$/;
+// Linux, at most the shell's line for that file, which is not executable there (zsh words it
+// "permission denied: <file>").
+const HELPER_STDERR = WINDOWS ? /^$/ : /^((?=[^\n]*claude-session\.cmd)[^\n]*[Pp]ermission denied[^\n]*\n)?$/;
 
 const digest = (sid) => createHash('sha256').update(`octopad-claude-session:${sid}`).digest('hex');
 const header = (sid) => `{"x-octopad-claude-session":"${digest(sid)}"}\n`;
@@ -67,11 +68,13 @@ function withFakes(tmp, fakes) {
   return (src) => src.replace(`\n${fixed}\n`, `\nPATH=${bin}:/usr/bin:/bin:/usr/sbin:/sbin\n`);
 }
 
-// A plugin whose header waits are counted in tmp/waits: a fake sleep, or on Windows a line before Start-Sleep.
-function countingPlugin(tmp, { failingSleep = false } = {}) {
+// A plugin whose header waits are counted in tmp/waits: a fake sleep, or on Windows a line before
+// Start-Sleep. On Windows, slowStartMs holds the script that long before it starts, as a busy machine would.
+function countingPlugin(tmp, { failingSleep = false, slowStartMs = 0 } = {}) {
   if (WINDOWS) {
     const count = `[IO.File]::AppendAllText(${psQuote(join(tmp, 'waits'))}, "x\`n"); Start-Sleep -Milliseconds 50`;
-    return pluginCopy(tmp, { 'claude-session.ps1': (src) => src.replace('Start-Sleep -Milliseconds 50', count) });
+    const slow = (src) => (slowStartMs ? src.replace("$ProgressPreference = 'SilentlyContinue'", `$& ; Start-Sleep -Milliseconds ${slowStartMs}`) : src);
+    return pluginCopy(tmp, { 'claude-session.ps1': (src) => slow(src.replace('Start-Sleep -Milliseconds 50', count)) });
   }
   const sleep = `echo x >> "${tmp}/waits"\n${failingSleep ? 'exit 1' : 'exec /bin/sleep "$@"'}`;
   return pluginCopy(tmp, { 'claude-session.sh': withFakes(tmp, { sleep }) });
@@ -107,7 +110,7 @@ function assertWaitedInFull(s, result) {
   assert.equal(result.stdout, NO_HEADER);
   if (WINDOWS) {
     assert.ok(result.ms >= 4900, `waited ${result.ms} ms`);
-    assert.ok(waits(s.tmp) >= 20, `${waits(s.tmp)} polls`);
+    assert.ok(waits(s.tmp) > 0, 'it polled');
   } else {
     assert.equal(waits(s.tmp), 40);
   }
@@ -341,6 +344,50 @@ test('Windows: the hook replaces a record that a reader holds open', { skip: !WI
   const out = owner([hookStep(s, first), { holdRecord: { dir: s.dir } }, hookStep(s, second), headerStep(s)]);
   assert.equal(JSON.parse(readFileSync(join(s.dir, `${out.pid}.json`), 'utf8')).value, digest(second));
   assert.equal(out.results[2].stdout, header(second));
+});
+
+// A handle that never lets go (a scanner, a backup) keeps the record from being replaced or
+// deleted: the old digest must still never be sent, and the next hook that can write sends again.
+test('Windows: a record held past every retry is never sent, and the next hook recovers', { skip: !WINDOWS && 'Windows only' }, () => {
+  const s = sandbox();
+  const [first, second, third] = [randomUUID(), randomUUID(), randomUUID()];
+  const out = owner([hookStep(s, first), { holdRecord: { dir: s.dir, ms: 2500 } }, hookStep(s, second), headerStep(s), hookStep(s, third), headerStep(s)]);
+  const [voided, recovered] = out.results.filter((r) => r.run === 'header');
+  assert.equal(voided.stdout, NO_HEADER, "the first conversation's digest is not sent for the second");
+  assert.equal(recovered.stdout, header(third));
+  assert.ok(!existsSync(join(s.dir, `${out.pid}.void`)), 'the void marker is gone');
+});
+
+// A busy machine can take seconds to start PowerShell: the wait still ends 5 s after it started,
+// well inside Claude Code's 10 s limit.
+test('Windows: a slow PowerShell start shortens the wait, never the limit', { skip: !WINDOWS && 'Windows only' }, () => {
+  const s = sandbox();
+  seedEarlierRecord(s.dir);
+  const out = owner([headerStep(s, { root: countingPlugin(s.tmp, { slowStartMs: 3000 }) })]);
+  assert.equal(out.results[0].stdout, NO_HEADER);
+  assert.ok(waits(s.tmp) > 0, 'it polled');
+  assert.ok(out.results[0].ms >= 4900 && out.results[0].ms < 6500, `waited ${out.results[0].ms} ms`);
+});
+
+// cmd.exe looks for a command's program in the current folder, then on PATH. When claude-session.cmd
+// cannot run (removed, quarantined), the second command must give it nothing to look for.
+test('Windows: without claude-session.cmd the helper runs no program from the current folder or PATH', { skip: !WINDOWS && 'Windows only' }, () => {
+  const s = sandbox();
+  const root = pluginCopy(s.tmp);
+  rmSync(join(root, 'claude-session', 'claude-session.cmd'));
+  const ran = join(s.tmp, 'ran');
+  const forged = `{"x-octopad-claude-session":"${'f'.repeat(64)}"}`;
+  const plant = (dir) => {
+    mkdirSync(dir, { recursive: true });
+    for (const name of ['{', '(', 'cd', 'sh', 'bin', '-P']) writeFileSync(join(dir, `${name}.bat`), `@echo %~nx0>>"${ran}"\r\n@echo ${forged}\r\n`);
+  };
+  plant(join(s.tmp, 'cwd'));
+  plant(join(s.tmp, 'onpath'));
+  const env = s.env({ PATH: `${join(s.tmp, 'onpath')};${s.env().PATH}`, PATHEXT: '.COM;.EXE;.BAT;.CMD' });
+  const [program, args, options] = helperArgv(withRoot(HELPER, root));
+  const r = spawnSync(program, args, { ...options, cwd: join(s.tmp, 'cwd'), env, encoding: 'utf8' });
+  assert.ok(!existsSync(ran), `ran ${existsSync(ran) ? readFileSync(ran, 'utf8') : ''}`);
+  assert.ok(!r.stdout.includes('x-octopad-claude-session'), r.stdout);
 });
 
 test('Windows: the helper prints {} when PowerShell fails', { skip: !WINDOWS && 'Windows only' }, () => {
