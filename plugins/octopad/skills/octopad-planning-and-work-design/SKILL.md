@@ -1,8 +1,8 @@
 ---
 name: octopad-planning-and-work-design
-description: "Use when agreed work has an end state and needs three or more tasks over more than one conversation; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; you are about to create or change a stream or goal, learn of a change, or a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact that a stream's remaining tasks rely on; the number of tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take a person's time or cost money, or fails. Changes include completing, cancelling, deleting, renaming, merging, splitting and archiving. When prepared work could benefit from delivery by agents, open the `octoplan` skill."
+description: "Use when agreed work has an end state and needs three or more tasks over more than one conversation; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a step you leave for later waits for an event after its task closes; you are about to create or change a stream or goal, learn of a change, or a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact that a stream's remaining tasks rely on; the number of tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take a person's time or cost money, or fails. Changes include completing, cancelling, deleting, renaming, merging, splitting and archiving. When prepared work could benefit from delivery by agents, open the `octoplan` skill."
 ---
-Version: 9.0.0
+Version: 9.1.0
 
 # From a need to prepared work
 
@@ -37,7 +37,7 @@ Version: 9.0.0
 - Checking a deliverable, getting it accepted and delivering it (sending, publishing, deploying) stay in its Done when. Three steps are their own tasks:
   - a chosen test;
   - a step another member carries out as their own work, such as a deploy or migration;
-  - work that waits for an event after its task closes, such as a spec edit due once a release reaches production when a merge closes the task. When you defer such work, create or reuse its task then, depending on the task that brings the event, or, when no member's task brings it, `blocked` with the event as its reason.
+  - work that waits for an event after its task closes, such as a spec edit due once a release reaches production when a merge closes the task. When you leave such work for later, create or reuse its task then, depending on the task that brings the event, or, when no member's task brings it, `blocked` with the event as its reason.
 - Keep an effort flat by default: the stream, its top-level tasks and the dependencies between them.
 - Keep deliverables made one after another flat: top-level tasks joined by dependencies.
 - Give a chosen test one task per system it tests, such as a signup flow or a reminder service. Put all that system's cases in its What, each with what it proves, beside its run budget, never also in a deliverable's Done when.
