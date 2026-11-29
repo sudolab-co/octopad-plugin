@@ -1,5 +1,9 @@
 # Changelog
 
+## 36.6.0 - Unreleased
+
+- Planning and work design 9.1.0: its description names a step you leave for later that waits for an event after its task closes, and "Shaping the work" says "leave for later" for such work, as the kernel does.
+
 ## 36.5.2 - Unreleased
 
 - Recognize a resumed Claude Code conversation on Windows as on macOS and Linux: under Git Bash the session script hands its digest to a Windows PowerShell script, and the connection's helper reaches that script through cmd.exe, in a plugin folder named in any script.
