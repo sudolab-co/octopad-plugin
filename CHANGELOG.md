@@ -3,7 +3,7 @@
 ## 36.5.2 - Unreleased
 
 - Recognize a resumed Claude Code conversation on Windows as on macOS and Linux: under Git Bash the session script hands its digest to a Windows PowerShell script, and the connection's helper reaches that script through cmd.exe, in a plugin folder named in any script.
-- On Windows, the connection's helper no longer asks cmd.exe for `/bin/sh`, which cmd.exe looks for at the root of the current drive, where another user of the machine could place a program. It now runs `claude-session.cmd` first, and the command for macOS and Linux, which run the same shell script as before, begins with a `cd` that cmd.exe rejects, so cmd.exe looks for no program there even when `claude-session.cmd` cannot run.
+- On Windows, the connection's helper no longer asks cmd.exe for `/bin/sh`, which cmd.exe looks for at the root of the current drive, where another user of the machine could place a program. It now runs `claude-session.cmd` first, and the command for macOS and Linux, which run the same shell script as before, begins with `set -f`, which cmd.exe fails on, so cmd.exe looks for no program there even when `claude-session.cmd` cannot run.
 
 ## 36.5.1 - Unreleased
 

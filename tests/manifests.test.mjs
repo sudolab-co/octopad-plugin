@@ -54,12 +54,12 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
 
 // cmd.exe would look for a /bin/sh at the root of the current drive, where any local user can put
 // one: the helper runs claude-session.cmd first, which exits 0, and the command for macOS and
-// Linux begins with a cd whose options cmd.exe rejects, so cmd.exe never looks for a program there.
+// Linux begins with set -f, which cmd.exe fails on, so cmd.exe never looks for a program there.
 test('the session hook runs claude-session.sh; the headersHelper runs claude-session.cmd, then claude-session.sh where that cannot run', () => {
   const entries = (manifests.claude.hooks.SessionStart ?? []).filter((entry) => entry.matcher === undefined);
   assert.deepEqual(entries, [{ hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" hook; exit 0', timeout: 10 }] }]);
   const server = json(join(PLUGIN, '.mcp.json')).mcpServers.octopad;
-  assert.equal(server.headersHelper, '"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd" header || ( cd -P -- "${CLAUDE_PLUGIN_ROOT}/claude-session" && /bin/sh ./claude-session.sh header )');
+  assert.equal(server.headersHelper, '"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd" header || ( set -f && cd -P -- "${CLAUDE_PLUGIN_ROOT}/claude-session" && /bin/sh ./claude-session.sh header )');
   for (const file of ['claude-session.sh', 'claude-session.ps1', 'claude-session.cmd']) {
     assert.ok(existsSync(join(PLUGIN, 'claude-session', file)), `missing ${file}`);
   }
