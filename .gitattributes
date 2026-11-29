@@ -1,0 +1,9 @@
+# Shell scripts run under /bin/sh, which a carriage return breaks (`\r: command not found`):
+# keep them LF on every checkout, Windows included, where Git Bash runs them.
+*.sh text eol=lf
+
+# The Windows scripts (claude-session.cmd, claude-session.ps1) keep CRLF, the line ending cmd.exe
+# parses safely, on every checkout, so every copy, the staging one in sudolab-co/octopad
+# included, holds the same bytes.
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

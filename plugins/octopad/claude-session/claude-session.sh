@@ -13,6 +13,14 @@
 # is a symlink, someone else's, or open to group or others. The raw session id never
 # leaves this script. Any failure means no header; both modes always exit 0 with
 # empty stderr, so they can never block or break the Octopad connection.
+#
+# Windows: Claude Code runs the hook through Git Bash, whose MSYS layer cannot see the
+# claude process (a Windows program) nor give a folder real permissions. There this
+# script still reads and digests the hook input, then hands only the digest to
+# claude-session.ps1 (Windows PowerShell), which keeps the records in the user's temp
+# folder under the same rules. Claude Code runs the headersHelper through cmd.exe,
+# where /bin/sh is missing: .mcp.json then runs claude-session.cmd, which runs
+# claude-session.ps1. Any other system fails closed.
 
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 LC_ALL=C
@@ -20,12 +28,58 @@ TZ=UTC
 export PATH LC_ALL TZ
 umask 077
 
-octopad_supported() {
-  # macOS and Linux only: Git Bash, MSYS and Cygwin on Windows fail closed.
+# posix (macOS, Linux), windows (Git Bash, MSYS, Cygwin: a uname of the *_NT-* form) or none.
+octopad_system() {
   case "$(uname -s 2>/dev/null)" in
-    Darwin | Linux) return 0 ;;
+    Darwin | Linux) echo posix ;;
+    *_NT-*) echo windows ;;
+    *) echo none ;;
   esac
-  return 1
+}
+
+# Windows: the Windows process id of the outermost MSYS shell that runs this script, whose
+# parent is a Windows program (Git Bash's launcher, then claude). Windows cannot follow this
+# script's own parents: an MSYS exec replaces the Windows process and ends the old one, so
+# claude-session.ps1 starts from that shell. Every MSYS ancestor must be a shell, at most 8.
+octopad_windows_root() {
+  pid=$$
+  hops=0
+  while :; do
+    exe=$(cat "/proc/$pid/exename" 2>/dev/null) || return 1
+    case "${exe##*/}" in
+      sh | bash | dash | zsh | sh.exe | bash.exe | dash.exe | zsh.exe) ;;
+      *) return 1 ;;
+    esac
+    ppid=$(cat "/proc/$pid/ppid" 2>/dev/null) || return 1
+    case "$ppid" in
+      '' | *[!0-9]*) return 1 ;;
+    esac
+    [ "$ppid" -gt 1 ] || break
+    hops=$((hops + 1))
+    [ "$hops" -le 8 ] || return 1
+    pid=$ppid
+  done
+  winpid=$(cat "/proc/$pid/winpid" 2>/dev/null) || return 1
+  case "$winpid" in
+    '' | *[!0-9]*) return 1 ;;
+  esac
+  printf '%s\n' "$winpid"
+}
+
+# Runs claude-session.ps1, beside this script, in Windows PowerShell: mode, then the shell to
+# start from (octopad_windows_root).
+octopad_windows() {
+  system32=$(cygpath -S 2>/dev/null) || return 1
+  powershell="$system32/WindowsPowerShell/v1.0/powershell.exe"
+  [ -f "$powershell" ] || return 1
+  case "$0" in
+    */*) here=${0%/*} ;;
+    *\\*) here=${0%\\*} ;;
+    *) here=. ;;
+  esac
+  script=$(cygpath -w "$here/claude-session.ps1" 2>/dev/null) || return 1
+  [ -n "$script" ] || return 1
+  "$powershell" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$script" "$1" "$2"
 }
 
 octopad_is_pid() {
@@ -119,7 +173,8 @@ octopad_sha256() {
 }
 
 octopad_hook() {
-  octopad_supported || return 0
+  system=$(octopad_system)
+  [ "$system" != none ] || return 0
   input=$(head -c 65536 2>/dev/null)
   printf '%s\n' "$input" | grep -q '"hook_event_name"[[:space:]]*:[[:space:]]*"SessionStart"' || return 0
   sid=$(printf '%s\n' "$input" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
@@ -128,13 +183,18 @@ octopad_hook() {
     ????????-????-????-????-????????????) ;;
     *) return 0 ;;
   esac
+  value=$(printf 'octopad-claude-session:%s' "$sid" | octopad_sha256 | cut -c1-64)
+  octopad_hex64 "$value" || return 0
+  if [ "$system" = windows ]; then
+    root=$(octopad_windows_root) || return 0
+    printf '%s\n' "$value" | octopad_windows hook "$root"
+    return 0
+  fi
   pid=$(octopad_owner) || return 0
   start=$(octopad_start "$pid") || return 0
   dir=$(octopad_dir) || return 0
   [ -e "$dir" ] || [ -L "$dir" ] || mkdir -m 700 "$dir" 2>/dev/null
   octopad_dir_safe "$dir" || return 0
-  value=$(printf 'octopad-claude-session:%s' "$sid" | octopad_sha256 | cut -c1-64)
-  octopad_hex64 "$value" || return 0
   find "$dir/." ! -name . -prune -type f -mtime +6 -exec rm -f {} + 2>/dev/null
   tmp="$dir/.$pid.$$.tmp"
   if printf '{"pid":%s,"start":"%s","value":"%s"}\n' "$pid" "$start" "$value" >"$tmp"; then
@@ -148,7 +208,15 @@ octopad_hook() {
 # after this helper) only when the folder holds a record from the last 7 days, so a
 # machine whose hooks never run pays no wait.
 octopad_header() {
-  octopad_supported || return 0
+  case "$(octopad_system)" in
+    posix) ;;
+    windows)
+      root=$(octopad_windows_root) || return 0
+      octopad_windows header "$root" </dev/null
+      return 0
+      ;;
+    *) return 0 ;;
+  esac
   pid=$(octopad_owner) || return 0
   start=$(octopad_start "$pid") || return 0
   dir=$(octopad_dir) || return 0

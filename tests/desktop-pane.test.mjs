@@ -1,20 +1,21 @@
 // Tests for plugins/octopad/desktop-pane/desktop-pane.sh (the Claude Code PostToolUse hook
 // that reminds the AI to put the Octopad desktop on screen). Node built-ins only:
 //   node --test tests/
-// The script runs as `/bin/sh <path>` in a cleared environment. Every run must exit 0
-// with empty stderr.
+// The manifest's command runs as Claude Code runs it (tests/shell.mjs: /bin/sh, or Git Bash on
+// Windows) in a cleared environment, without its trailing `; exit 0` so the script's own exit
+// code shows. Every run must exit 0 with empty stderr.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { DESKTOP_HOOK, PLUGIN, cleanEnv, hookArgv, withRoot } from './shell.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = join(ROOT, 'plugins/octopad/desktop-pane/desktop-pane.sh');
 const ORG = '56de32f3-76d0-4c65-a922-606e583c7164';
+assert.ok(DESKTOP_HOOK.endsWith('; exit 0'));
+const [PROGRAM, ARGS, OPTIONS] = hookArgv(withRoot(DESKTOP_HOOK, PLUGIN).slice(0, -'; exit 0'.length));
 
 function run(stdin) {
-  const out = spawnSync('/bin/sh', [SCRIPT], { input: stdin, env: { PATH: '/usr/bin:/bin' }, encoding: 'utf8' });
+  const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: stdin, env: cleanEnv(tmpdir()), encoding: 'utf8' });
   assert.equal(out.status, 0, 'exit code');
   assert.equal(out.stderr, '', 'stderr');
   return out.stdout;
