@@ -3,6 +3,7 @@
 ## 36.6.0 - Unreleased
 
 - Planning and work design 9.1.0: its description names a step you leave for later that waits for an event after its task closes, and "Shaping the work" says "leave for later" for such work, as the kernel does.
+- Its description also names a task you are about to write that lists parts each finished and checked on its own, which "Shaping the work" makes subtasks.
 
 ## 36.5.2 - Unreleased
 
