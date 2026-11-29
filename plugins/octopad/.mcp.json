@@ -3,7 +3,7 @@
     "octopad": {
       "type": "http",
       "url": "https://mcp.octopad.app/mcp",
-      "headersHelper": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh\" header || \"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd\" header"
+      "headersHelper": "\"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd\" header || { /bin/sh \"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh\" header; }"
     }
   }
 }
