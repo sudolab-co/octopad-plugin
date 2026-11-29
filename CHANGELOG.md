@@ -1,5 +1,9 @@
 # Changelog
 
+## 36.5.1 - Unreleased
+
+- Quote the Session skill description so Cursor can load its metadata.
+
 ## 36.5.0 - Unreleased
 
 - Align Octoplan with kernel 4.1.0, preserving its delivery consent, review and runtime boundaries.
