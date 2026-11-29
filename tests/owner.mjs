@@ -5,8 +5,9 @@
 //   { "run": "hook" | "header", "root": plugin root, "stdin": string, "env": {...},
 //     "delayMs": n, "background": bool }
 //   { "writeRecord": { "dir": path, "start": string, "value": string } }
-//   { "holdRecord": { "dir": path } }   Windows: holds this process's record open as a reader that
-//       shares no deletion, until a hook's temporary file appears beside it and 150 ms more
+//   { "holdRecord": { "dir": path, "ms": n } }   Windows: holds this process's record open as a
+//       reader that shares no deletion, until a hook's temporary file appears beside it and n ms
+//       more (150 by default)
 //   { "wait": true }   waits for every background step
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -20,12 +21,12 @@ const holders = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Resolves once the record is held.
-function holdRecord(dir) {
+function holdRecord(dir, ms = 150) {
   const q = (text) => `'${text.replaceAll("'", "''")}'`;
   const script = `$s = [IO.File]::Open(${q(join(dir, `${process.pid}.json`))}, 'Open', 'Read', 'Read'); [Console]::Out.WriteLine('held')
     $end = [DateTime]::UtcNow.AddSeconds(20)
     while (-not (Get-ChildItem -LiteralPath ${q(dir)} -Force -Filter '*.tmp') -and [DateTime]::UtcNow -lt $end) { Start-Sleep -Milliseconds 10 }
-    Start-Sleep -Milliseconds 150; $s.Dispose()`;
+    Start-Sleep -Milliseconds ${Number(ms)}; $s.Dispose()`;
   const powershell = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const child = spawn(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { stdio: ['ignore', 'pipe', 'inherit'] });
   holders.push(new Promise((resolve) => child.on('close', resolve)));
@@ -58,7 +59,7 @@ for (const step of steps) {
     continue;
   }
   if (step.holdRecord) {
-    await holdRecord(step.holdRecord.dir);
+    await holdRecord(step.holdRecord.dir, step.holdRecord.ms);
     continue;
   }
   if (step.wait) {
