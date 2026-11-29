@@ -79,7 +79,11 @@ test('every command hook asks for bash, so Claude Code never runs it in PowerShe
     .flatMap((entries) => entries.flatMap((entry) => entry.hooks))
     .filter((hook) => hook.type === 'command');
   assert.equal(commands.length, 2);
-  for (const hook of commands) assert.equal(hook.shell, 'bash', hook.command);
+  for (const hook of commands) {
+    assert.equal(hook.shell, 'bash', hook.command);
+    // The exec form (`args`) spawns `command` directly and skips `shell`.
+    assert.equal(hook.args, undefined, hook.command);
+  }
 });
 
 test('the desktop pane hook runs after the Claude app Browser pane loads a page, in Claude Code only', () => {
