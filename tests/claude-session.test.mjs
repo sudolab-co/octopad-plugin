@@ -4,7 +4,8 @@
 //   node --test tests/
 // The manifests' own commands run as Claude Code runs them (tests/shell.mjs), in a cleared
 // environment, under a fake claude process (tests/owner.mjs). Every run must exit 0, and write
-// nothing on stderr but, on Windows, cmd.exe's one line for the helper's /bin/sh part.
+// nothing on stderr but, on macOS and Linux, the shell's one line for the helper's first command,
+// claude-session.cmd, which it cannot run.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -21,8 +22,9 @@ const USER = WINDOWS ? powershell('[Security.Principal.WindowsIdentity]::GetCurr
 const NO_HEADER = '{}\n';
 // The longest a header may take without waiting for the hook: PowerShell alone takes about half a second.
 const AT_ONCE_MS = WINDOWS ? 3000 : 100;
-// What cmd.exe writes on stderr for the helper's /bin/sh part, which it cannot run.
-const HELPER_STDERR = WINDOWS ? spawnSync(...helperArgv('/bin/sh').slice(0, 2), { ...helperArgv('/bin/sh')[2], encoding: 'utf8' }).stderr : '';
+// The helper's stderr: nothing on Windows, where cmd.exe runs claude-session.cmd; on macOS and
+// Linux, at most the shell's line for that file, which is not executable there.
+const HELPER_STDERR = WINDOWS ? /^$/ : /^([^\n]*claude-session\.cmd: Permission denied\n)?$/;
 
 const digest = (sid) => createHash('sha256').update(`octopad-claude-session:${sid}`).digest('hex');
 const header = (sid) => `{"x-octopad-claude-session":"${digest(sid)}"}\n`;
@@ -82,7 +84,8 @@ function owner(steps) {
   const out = JSON.parse(r.stdout);
   for (const res of out.results) {
     assert.equal(res.code, 0, `${res.run} exits 0`);
-    assert.equal(res.stderr, res.run === 'header' ? HELPER_STDERR : '', `${res.run} writes nothing else on stderr`);
+    if (res.run === 'header') assert.match(res.stderr, HELPER_STDERR, 'the helper writes nothing else on stderr');
+    else assert.equal(res.stderr, '', `${res.run} writes nothing on stderr`);
     if (res.run === 'hook') assert.equal(res.stdout, '', 'the hook prints nothing');
   }
   return out;
@@ -98,11 +101,12 @@ function assertAtOnce(s, result) {
   assert.ok(result.ms < AT_ONCE_MS, `took ${result.ms} ms`);
 }
 
-// The full wait for a hook that never comes: 40 sleeps of 50 ms, or on Windows 4 s.
+// The full wait for a hook that never comes: 40 sleeps of 50 ms, or on Windows until 5 s after
+// PowerShell started.
 function assertWaitedInFull(s, result) {
   assert.equal(result.stdout, NO_HEADER);
   if (WINDOWS) {
-    assert.ok(result.ms >= 4000, `waited ${result.ms} ms`);
+    assert.ok(result.ms >= 4900, `waited ${result.ms} ms`);
     assert.ok(waits(s.tmp) >= 20, `${waits(s.tmp)} polls`);
   } else {
     assert.equal(waits(s.tmp), 40);
@@ -166,9 +170,10 @@ test('helper started before the hook picks up the record written within its wait
   assert.equal(helper.stdout, header(sid));
 });
 
-test('a plugin folder whose path holds a space works the same', () => {
+// A Windows profile folder, and so the plugin's, may be named in any script.
+test('a plugin folder whose path holds a space and letters beyond Latin-1 works the same', () => {
   const s = sandbox();
-  const parent = join(s.tmp, 'Plugins of Ada');
+  const parent = join(s.tmp, 'Plugins of Zoë 中文 Жанна');
   mkdirSync(parent);
   const root = pluginCopy(parent);
   const sid = randomUUID();
@@ -312,6 +317,30 @@ test('any other system: nothing written, {} at once', { skip: WINDOWS && 'fakes 
   assert.deepEqual(records(s.dir), ['1.json']);
   assert.equal(out.results[1].stdout, NO_HEADER);
   assert.ok(out.results[1].ms < AT_ONCE_MS, `took ${out.results[1].ms} ms`);
+});
+
+// A plugin on a disk where every file is executable (FAT, a Windows drive under WSL): the shell
+// then runs claude-session.cmd, which must stop at its first line and leave the helper to claude-session.sh.
+test('an executable claude-session.cmd on macOS or Linux stops at once and the helper still sends the header', { skip: WINDOWS && 'cmd.exe runs the .cmd on Windows' }, () => {
+  const s = sandbox();
+  const root = pluginCopy(s.tmp);
+  chmodSync(join(root, 'claude-session', 'claude-session.cmd'), 0o755);
+  const sid = randomUUID();
+  const out = owner([hookStep(s, sid, { root }), headerStep(s, { root })]);
+  assert.equal(out.results[1].stdout, header(sid));
+  assert.equal(out.results[1].stderr, '');
+  assert.deepEqual(readdirSync(s.tmp).sort(), ['octopad-claude-' + USER, 'plugin'].sort(), 'nothing else written');
+});
+
+// After /clear the same claude process records the new conversation over the old one, maybe while
+// a helper reads it: the record must still be replaced, never left with the old digest.
+test('Windows: the hook replaces a record that a reader holds open', { skip: !WINDOWS && 'Windows only' }, () => {
+  const s = sandbox();
+  const first = randomUUID();
+  const second = randomUUID();
+  const out = owner([hookStep(s, first), { holdRecord: { dir: s.dir } }, hookStep(s, second), headerStep(s)]);
+  assert.equal(JSON.parse(readFileSync(join(s.dir, `${out.pid}.json`), 'utf8')).value, digest(second));
+  assert.equal(out.results[2].stdout, header(second));
 });
 
 test('Windows: the helper prints {} when PowerShell fails', { skip: !WINDOWS && 'Windows only' }, () => {

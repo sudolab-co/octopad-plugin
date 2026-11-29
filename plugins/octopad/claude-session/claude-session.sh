@@ -19,8 +19,9 @@
 # script still reads and digests the hook input, then hands only the digest to
 # claude-session.ps1 (Windows PowerShell), which keeps the records in the user's temp
 # folder under the same rules. Claude Code runs the headersHelper through cmd.exe,
-# where /bin/sh is missing: .mcp.json then runs claude-session.cmd, which runs
-# claude-session.ps1. Any other system fails closed.
+# which runs claude-session.cmd, the first command of the helper in .mcp.json, and
+# never this script; claude-session.cmd runs claude-session.ps1. Any other system
+# fails closed.
 
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 LC_ALL=C
@@ -37,6 +38,13 @@ octopad_system() {
   esac
 }
 
+# Windows: the first line of /proc/<pid>/<name> in $line. A read, not $(cat ...): under MSYS
+# each fork costs about 0.1 s, and more on a busy machine, within the hook's 10 s.
+octopad_proc() {
+  line=
+  { IFS= read -r line <"/proc/$1/$2"; } 2>/dev/null || [ -n "$line" ]
+}
+
 # Windows: the Windows process id of the outermost MSYS shell that runs this script, whose
 # parent is a Windows program (Git Bash's launcher, then claude). Windows cannot follow this
 # script's own parents: an MSYS exec replaces the Windows process and ends the old one, so
@@ -45,12 +53,13 @@ octopad_windows_root() {
   pid=$$
   hops=0
   while :; do
-    exe=$(cat "/proc/$pid/exename" 2>/dev/null) || return 1
-    case "${exe##*/}" in
+    octopad_proc "$pid" exename || return 1
+    case "${line##*/}" in
       sh | bash | dash | zsh | sh.exe | bash.exe | dash.exe | zsh.exe) ;;
       *) return 1 ;;
     esac
-    ppid=$(cat "/proc/$pid/ppid" 2>/dev/null) || return 1
+    octopad_proc "$pid" ppid || return 1
+    ppid=$line
     case "$ppid" in
       '' | *[!0-9]*) return 1 ;;
     esac
@@ -59,16 +68,20 @@ octopad_windows_root() {
     [ "$hops" -le 8 ] || return 1
     pid=$ppid
   done
-  winpid=$(cat "/proc/$pid/winpid" 2>/dev/null) || return 1
-  case "$winpid" in
+  octopad_proc "$pid" winpid || return 1
+  case "$line" in
     '' | *[!0-9]*) return 1 ;;
   esac
-  printf '%s\n' "$winpid"
+  printf '%s\n' "$line"
 }
 
 # Runs claude-session.ps1, beside this script, in Windows PowerShell: mode, then the shell to
-# start from (octopad_windows_root).
+# start from (octopad_windows_root). MSYS converts Windows paths and arguments in the locale's
+# character set, and the C locale cuts a path at its first letter beyond Latin-1, so a profile
+# folder named in another script would break it: these conversions use UTF-8.
 octopad_windows() {
+  LC_ALL=C.UTF-8
+  export LC_ALL
   system32=$(cygpath -S 2>/dev/null) || return 1
   powershell="$system32/WindowsPowerShell/v1.0/powershell.exe"
   [ -f "$powershell" ] || return 1

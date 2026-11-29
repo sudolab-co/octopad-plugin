@@ -6,8 +6,8 @@
 #           SessionStart hook. Reads on stdin the digest that script made of the session id, and
 #           records it for the claude process that runs the hook. Prints nothing.
 #   header  Run by claude-session.cmd, the headersHelper's Windows entry: Claude Code runs the
-#           helper through cmd.exe, where /bin/sh is missing. Prints the recorded digest of the
-#           claude process that runs it as {"x-octopad-claude-session": ...}, or {} when there is none.
+#           helper through cmd.exe. Prints the recorded digest of the claude process that runs
+#           it as {"x-octopad-claude-session": ...}, or {} when there is none.
 #   <from>  Given by claude-session.sh only: the Windows process id of the outermost MSYS shell that
 #           runs it. An MSYS exec ends the Windows process it replaces, so Windows cannot follow that
 #           script's own parents; the walk to the claude process starts from that shell instead.
@@ -28,9 +28,12 @@ $Shells = @('sh.exe', 'bash.exe', 'dash.exe', 'zsh.exe', 'cmd.exe', 'powershell.
 # cmd.exe, or Git Bash's launcher and the shells above the walk's start: at most 8.
 $MaxShellHops = 8
 # The helper waits for the hook, which Claude Code may run after it and which takes one to two
-# seconds here (Git Bash, then this script): it polls every 50 ms for 4 s at most, well under
-# Claude Code's 10 s limit on the helper.
-$HeaderWait = [TimeSpan]::FromSeconds(4)
+# seconds on an idle machine (Git Bash, then this script). It polls every 50 ms until 5 s after
+# PowerShell started, half of Claude Code's 10 s limit on the helper however slow the machine:
+# on an idle one that leaves about 4 s to wait.
+$HeaderBudget = [TimeSpan]::FromSeconds(5)
+# A helper reading the record holds it open for a moment; replacing it then fails and is retried.
+$ReplaceTries = 20
 $Ttl = [TimeSpan]::FromDays(7)
 
 $Me = [Security.Principal.WindowsIdentity]::GetCurrent().User
@@ -106,10 +109,29 @@ function Invoke-Hook {
   $file = Join-Path $Dir ([string]$owner.Id + '.json')
   try {
     [IO.File]::WriteAllText($tmp, '{"pid":' + $owner.Id + ',"start":"' + $owner.Start + '","value":"' + $value + '"}' + "`n")
-    if ([IO.File]::Exists($file)) { [IO.File]::Replace($tmp, $file, [NullString]::Value) } else { [IO.File]::Move($tmp, $file) }
+    for ($try = 1; ; $try++) {
+      try {
+        if ([IO.File]::Exists($file)) { [IO.File]::Replace($tmp, $file, [NullString]::Value) } else { [IO.File]::Move($tmp, $file) }
+        break
+      } catch [IO.IOException], [UnauthorizedAccessException] {
+        if ($try -ge $ReplaceTries) { throw }
+        Start-Sleep -Milliseconds 25
+      }
+    }
+  } catch {
+    # The same claude process may hold an earlier conversation's record (after /clear): never
+    # leave it to be sent for this one.
+    try { [IO.File]::Delete($file) } catch { }
+    throw
   } finally {
     if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) }
   }
+}
+
+# Reads a record while letting the hook replace or remove it.
+function Read-Shared([string]$Path) {
+  $stream = New-Object IO.FileStream($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]'ReadWrite, Delete')
+  try { (New-Object IO.StreamReader($stream)).ReadToEnd() } finally { $stream.Dispose() }
 }
 
 # Returns the header JSON or nothing. Waits for the hook only when the folder holds a record from
@@ -124,11 +146,14 @@ function Invoke-Header {
   if ($null -eq $owner) { return }
   $file = Join-Path $Dir ([string]$owner.Id + '.json')
   $want = '{"pid":' + $owner.Id + ',"start":"' + $owner.Start + '","value":"'
+  $spent = [DateTime]::Now - [Diagnostics.Process]::GetCurrentProcess().StartTime
+  if ($spent -lt [TimeSpan]::Zero) { $spent = [TimeSpan]::Zero }
+  $wait = $HeaderBudget - $spent
   $watch = [Diagnostics.Stopwatch]::StartNew()
   while ($true) {
     $item = Get-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
     if ($item -and -not $item.PSIsContainer -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-      $record = ([IO.File]::ReadAllText($file)).TrimEnd("`r", "`n")
+      $record = (Read-Shared $file).TrimEnd("`r", "`n")
       if ($record.StartsWith($want, [StringComparison]::Ordinal) -and $record.EndsWith('"}', [StringComparison]::Ordinal)) {
         $value = $record.Substring($want.Length, $record.Length - $want.Length - 2)
         if (Test-Hex64 $value) {
@@ -137,7 +162,7 @@ function Invoke-Header {
         }
       }
     }
-    if ($watch.Elapsed -ge $HeaderWait) { return }
+    if ($watch.Elapsed -ge $wait) { return }
     Start-Sleep -Milliseconds 50
   }
 }

@@ -52,14 +52,19 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
   assert.deepEqual(codex, [{ type: 'mcp_tool', server, tool: 'turn_reminder', timeout: 10 }]);
 });
 
-test('the session hook and the headersHelper run claude-session.sh, the helper falling back to claude-session.cmd for cmd.exe', () => {
+// cmd.exe would look for a /bin/sh at the root of the current drive, where any local user can put
+// one: the helper runs claude-session.cmd first, which cmd.exe never leaves, and its /bin/sh sits
+// in a { ...; } group, which cmd.exe cannot run.
+test('the session hook runs claude-session.sh; the headersHelper runs claude-session.cmd, then claude-session.sh where that cannot run', () => {
   const entries = (manifests.claude.hooks.SessionStart ?? []).filter((entry) => entry.matcher === undefined);
   assert.deepEqual(entries, [{ hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" hook; exit 0', timeout: 10 }] }]);
   const server = json(join(PLUGIN, '.mcp.json')).mcpServers.octopad;
-  assert.equal(server.headersHelper, '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" header || "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd" header');
+  assert.equal(server.headersHelper, '"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd" header || { /bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" header; }');
   for (const file of ['claude-session.sh', 'claude-session.ps1', 'claude-session.cmd']) {
     assert.ok(existsSync(join(PLUGIN, 'claude-session', file)), `missing ${file}`);
   }
+  // A shell that runs the .cmd stops at once; cmd.exe reads that line as a label.
+  assert.match(readFileSync(join(PLUGIN, 'claude-session', 'claude-session.cmd'), 'utf8'), /^:; exit 1 #\r?\n@echo off\r?\n/);
   // Only Claude Code runs the helper: Codex and Cursor connect without it.
   assert.equal(json(join(PLUGIN, 'mcp.json')).mcpServers.octopad.headersHelper, undefined);
   assert.equal(json(join(PLUGIN, '.mcp.codex.json')).mcpServers.octopad.headersHelper, undefined);

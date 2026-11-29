@@ -5,6 +5,8 @@
 //   { "run": "hook" | "header", "root": plugin root, "stdin": string, "env": {...},
 //     "delayMs": n, "background": bool }
 //   { "writeRecord": { "dir": path, "start": string, "value": string } }
+//   { "holdRecord": { "dir": path } }   Windows: holds this process's record open as a reader that
+//       shares no deletion, until a hook's temporary file appears beside it and 150 ms more
 //   { "wait": true }   waits for every background step
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -14,7 +16,21 @@ import { HELPER, SESSION_HOOK, helperArgv, hookArgv, withRoot } from './shell.mj
 const steps = JSON.parse(process.argv[2]);
 const results = [];
 const background = [];
+const holders = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Resolves once the record is held.
+function holdRecord(dir) {
+  const q = (text) => `'${text.replaceAll("'", "''")}'`;
+  const script = `$s = [IO.File]::Open(${q(join(dir, `${process.pid}.json`))}, 'Open', 'Read', 'Read'); [Console]::Out.WriteLine('held')
+    $end = [DateTime]::UtcNow.AddSeconds(20)
+    while (-not (Get-ChildItem -LiteralPath ${q(dir)} -Force -Filter '*.tmp') -and [DateTime]::UtcNow -lt $end) { Start-Sleep -Milliseconds 10 }
+    Start-Sleep -Milliseconds 150; $s.Dispose()`;
+  const powershell = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const child = spawn(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { stdio: ['ignore', 'pipe', 'inherit'] });
+  holders.push(new Promise((resolve) => child.on('close', resolve)));
+  return new Promise((resolve) => child.stdout.on('data', (d) => String(d).includes('held') && resolve()));
+}
 
 function run(step) {
   return new Promise((resolve) => {
@@ -39,6 +55,10 @@ for (const step of steps) {
     writeFileSync(join(dir, `${process.pid}.json`), JSON.stringify({ pid: process.pid, start, value }) + '\n', { mode: 0o600 });
     continue;
   }
+  if (step.holdRecord) {
+    await holdRecord(step.holdRecord.dir);
+    continue;
+  }
   if (step.wait) {
     results.push(...(await Promise.all(background.splice(0))));
     continue;
@@ -48,4 +68,5 @@ for (const step of steps) {
   else results.push(await run(step));
 }
 results.push(...(await Promise.all(background)));
+await Promise.all(holders);
 process.stdout.write(JSON.stringify({ pid: process.pid, results }));
