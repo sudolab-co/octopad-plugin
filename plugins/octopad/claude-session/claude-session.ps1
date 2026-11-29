@@ -13,8 +13,8 @@
 #           script's own parents; the walk to the claude process starts from that shell instead.
 #
 # Records: <the user's temp folder>\octopad-claude-<user SID>\<pid>.json, one per claude process,
-# holding {"pid","start","value"}, and beside it <pid>.void while the hook could not replace an
-# earlier record, which the helper then never sends. The folder's access list is protected and
+# holding {"pid","start","value"}, and beside it <pid>.void while the hook replaces that record or
+# after it could not, which the helper then never sends. The folder's access list is protected and
 # grants only this user; the folder is refused when it is a reparse point (a symlink or junction),
 # someone else's, or grants anyone else. This script never sees the raw session id. Any failure means no record and no header;
 # both modes always exit 0 with empty stderr, so they can never block or break the Octopad connection.
@@ -35,7 +35,8 @@ $MaxShellHops = 8
 # PowerShell started, half of Claude Code's 10 s limit on the helper however slow the machine:
 # on an idle one that leaves about 4 s to wait.
 $HeaderBudget = [TimeSpan]::FromSeconds(5)
-# A helper reading the record holds it open for a moment; replacing it then fails and is retried.
+# A helper reading the record holds it open for a moment; replacing it then fails and is retried,
+# as is removing the void beside it.
 $ReplaceTries = 20
 $Ttl = [TimeSpan]::FromDays(7)
 
@@ -106,11 +107,19 @@ function Invoke-Hook {
   New-PrivateDir
   if (-not (Test-PrivateDir)) { return }
   $cut = [DateTime]::UtcNow - $Ttl
-  Get-ChildItem -LiteralPath $Dir -Force -File | Where-Object { $_.LastWriteTimeUtc -lt $cut } |
+  Get-ChildItem -LiteralPath $Dir -Force -File | Where-Object { $_.LastWriteTimeUtc -lt $cut -and $_.Extension -ne '.void' } |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+  # A void goes only once the record it voids is gone: a record held open outlives its removal.
+  Get-ChildItem -LiteralPath $Dir -Force -File -Filter '*.void' |
+    Where-Object { $_.LastWriteTimeUtc -lt $cut -and -not (Test-Path -LiteralPath ([IO.Path]::ChangeExtension($_.FullName, '.json'))) } |
     Remove-Item -Force -ErrorAction SilentlyContinue
   $tmp = Join-Path $Dir ('.' + $owner.Id + '.' + $PID + '.tmp')
   $file = Join-Path $Dir ([string]$owner.Id + '.json')
   $void = Join-Path $Dir ([string]$owner.Id + '.void')
+  # The same claude process may hold an earlier conversation's record (after /clear): void it
+  # first, so it is never sent for this one, even when this hook stops midway. A handle that keeps
+  # the record from being replaced or deleted cannot keep a new file from being written beside it.
+  try { [IO.File]::WriteAllText($void, '') } catch { }
   try {
     [IO.File]::WriteAllText($tmp, '{"pid":' + $owner.Id + ',"start":"' + $owner.Start + '","value":"' + $value + '"}' + "`n")
     for ($try = 1; ; $try++) {
@@ -123,17 +132,21 @@ function Invoke-Hook {
       }
     }
   } catch {
-    # The same claude process may hold an earlier conversation's record (after /clear): never
-    # leave it to be sent for this one. A handle that keeps the record from being replaced also
-    # keeps it from being deleted, but not a new file beside it, which voids it.
+    # The record stays void; remove it too where nothing holds it.
     try { [IO.File]::WriteAllText($void, '') } catch { }
     try { [IO.File]::Delete($file) } catch { }
     throw
   } finally {
     if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) }
   }
-  # Should this fail, the new record stays void until the next hook: no header, never a wrong one.
-  try { if ([IO.File]::Exists($void)) { [IO.File]::Delete($void) } } catch { }
+  # Retried like the replace. Should it still fail, the new record stays void until the next hook:
+  # no header, never a wrong one.
+  for ($try = 1; [IO.File]::Exists($void); $try++) {
+    try { [IO.File]::Delete($void) } catch [IO.IOException], [UnauthorizedAccessException] {
+      if ($try -ge $ReplaceTries) { return }
+      Start-Sleep -Milliseconds 25
+    }
+  }
 }
 
 # Reads a record while letting the hook replace or remove it.

@@ -8,7 +8,7 @@
 // claude-session.cmd, which it cannot run.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -69,11 +69,12 @@ function withFakes(tmp, fakes) {
 }
 
 // A plugin whose header waits are counted in tmp/waits: a fake sleep, or on Windows a line before
-// Start-Sleep. On Windows, slowStartMs holds the script that long before it starts, as a busy machine would.
+// Start-Sleep. On Windows, slowStartMs holds PowerShell that long before the script's own clock
+// starts, as a slow PowerShell start on a busy machine would.
 function countingPlugin(tmp, { failingSleep = false, slowStartMs = 0 } = {}) {
   if (WINDOWS) {
     const count = `[IO.File]::AppendAllText(${psQuote(join(tmp, 'waits'))}, "x\`n"); Start-Sleep -Milliseconds 50`;
-    const slow = (src) => (slowStartMs ? src.replace("$ProgressPreference = 'SilentlyContinue'", `$& ; Start-Sleep -Milliseconds ${slowStartMs}`) : src);
+    const slow = (src) => (slowStartMs ? src.replace('$Clock = [Diagnostics.Stopwatch]::StartNew()', `Start-Sleep -Milliseconds ${slowStartMs}; $&`) : src);
     return pluginCopy(tmp, { 'claude-session.ps1': (src) => slow(src.replace('Start-Sleep -Milliseconds 50', count)) });
   }
   const sleep = `echo x >> "${tmp}/waits"\n${failingSleep ? 'exit 1' : 'exec /bin/sleep "$@"'}`;
@@ -115,6 +116,16 @@ function assertWaitedInFull(s, result) {
     assert.equal(waits(s.tmp), 40);
   }
   assert.ok(result.ms < 9000, `waited ${result.ms} ms, under Claude Code's 10 s limit`);
+}
+
+// Windows: a free drive letter for `dir` (subst, this user's only, removed with `subst <drive> /d`).
+function substDrive(dir) {
+  const subst = join(process.env.SystemRoot, 'System32', 'subst.exe');
+  for (const letter of 'QRSTUVWXYZ') {
+    if (existsSync(`${letter}:\\`)) continue;
+    if (spawnSync(subst, [`${letter}:`, dir]).status === 0) return `${letter}:`;
+  }
+  throw new Error('no free drive letter for subst');
 }
 
 // A private records folder, made as the script makes it.
@@ -347,15 +358,45 @@ test('Windows: the hook replaces a record that a reader holds open', { skip: !WI
 });
 
 // A handle that never lets go (a scanner, a backup) keeps the record from being replaced or
-// deleted: the old digest must still never be sent, and the next hook that can write sends again.
+// deleted: the old digest must still never be sent, and the next hook that can write sends again,
+// even when a reader briefly holds the void too.
 test('Windows: a record held past every retry is never sent, and the next hook recovers', { skip: !WINDOWS && 'Windows only' }, () => {
   const s = sandbox();
   const [first, second, third] = [randomUUID(), randomUUID(), randomUUID()];
-  const out = owner([hookStep(s, first), { holdRecord: { dir: s.dir, ms: 2500 } }, hookStep(s, second), headerStep(s), hookStep(s, third), headerStep(s)]);
+  const out = owner([
+    hookStep(s, first), { holdRecord: { dir: s.dir, ms: 2500 } }, hookStep(s, second), headerStep(s),
+    { holdRecord: { dir: s.dir, ext: 'void' } }, hookStep(s, third), headerStep(s),
+  ]);
   const [voided, recovered] = out.results.filter((r) => r.run === 'header');
   assert.equal(voided.stdout, NO_HEADER, "the first conversation's digest is not sent for the second");
   assert.equal(recovered.stdout, header(third));
   assert.ok(!existsSync(join(s.dir, `${out.pid}.void`)), 'the void marker is gone');
+});
+
+// The 7-day cleanup cannot remove a record held open: it must then keep the void beside it.
+test('Windows: the cleanup keeps a void while the record it voids is held', { skip: !WINDOWS && 'Windows only' }, async () => {
+  const s = sandbox();
+  makePrivateDir(s.dir);
+  const held = join(s.dir, '999999.json');
+  const void_ = join(s.dir, '999999.void');
+  writeFileSync(held, JSON.stringify({ pid: 999999, start: '1', value: digest(randomUUID()) }) + '\n');
+  writeFileSync(void_, '');
+  const tenDaysAgo = (Date.now() - 10 * 86400e3) / 1000;
+  for (const path of [held, void_]) utimesSync(path, tenDaysAgo, tenDaysAgo);
+  const powershellExe = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const holder = spawn(powershellExe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
+    `$s = [IO.File]::Open(${psQuote(held)}, 'Open', 'Read', 'Read'); [Console]::Out.WriteLine('held'); Start-Sleep -Seconds 60`]);
+  try {
+    await new Promise((resolve, reject) => {
+      holder.stdout.on('data', (d) => String(d).includes('held') && resolve());
+      holder.on('exit', () => reject(new Error('the holder ended before holding the record')));
+    });
+    owner([hookStep(s, randomUUID())]);
+    assert.ok(existsSync(held), 'the held record could not be removed');
+    assert.ok(existsSync(void_), 'its void stays');
+  } finally {
+    holder.kill();
+  }
 });
 
 // A busy machine can take seconds to start PowerShell: the wait still ends 5 s after it started,
@@ -369,25 +410,55 @@ test('Windows: a slow PowerShell start shortens the wait, never the limit', { sk
   assert.ok(out.results[0].ms >= 4900 && out.results[0].ms < 6500, `waited ${out.results[0].ms} ms`);
 });
 
-// cmd.exe looks for a command's program in the current folder, then on PATH. When claude-session.cmd
-// cannot run (removed, quarantined), the second command must give it nothing to look for.
-test('Windows: without claude-session.cmd the helper runs no program from the current folder or PATH', { skip: !WINDOWS && 'Windows only' }, () => {
+// cmd.exe looks for a command's program in the current folder (the plugin root, as Claude Code
+// runs the helper), then on PATH, and for /bin/sh at the root of the current drive, which the test
+// gets as a drive letter of its own. The helper must run none of them, with claude-session.cmd or
+// without it (removed, quarantined), whatever cmd.exe's settings.
+test('Windows: the helper runs no program from the drive root, the current folder or PATH', { skip: !WINDOWS && 'Windows only' }, () => {
   const s = sandbox();
-  const root = pluginCopy(s.tmp);
-  rmSync(join(root, 'claude-session', 'claude-session.cmd'));
-  const ran = join(s.tmp, 'ran');
-  const forged = `{"x-octopad-claude-session":"${'f'.repeat(64)}"}`;
-  const plant = (dir) => {
-    mkdirSync(dir, { recursive: true });
-    for (const name of ['{', '(', 'cd', 'sh', 'bin', '-P']) writeFileSync(join(dir, `${name}.bat`), `@echo %~nx0>>"${ran}"\r\n@echo ${forged}\r\n`);
-  };
-  plant(join(s.tmp, 'cwd'));
-  plant(join(s.tmp, 'onpath'));
-  const env = s.env({ PATH: `${join(s.tmp, 'onpath')};${s.env().PATH}`, PATHEXT: '.COM;.EXE;.BAT;.CMD' });
-  const [program, args, options] = helperArgv(withRoot(HELPER, root));
-  const r = spawnSync(program, args, { ...options, cwd: join(s.tmp, 'cwd'), env, encoding: 'utf8' });
-  assert.ok(!existsSync(ran), `ran ${existsSync(ran) ? readFileSync(ran, 'utf8') : ''}`);
-  assert.ok(!r.stdout.includes('x-octopad-claude-session'), r.stdout);
+  const drive = substDrive(s.tmp);
+  try {
+    const root = pluginCopy(`${drive}\\`);
+    // A folder named like the cd's option, which cmd.exe without extensions takes as the cd's target.
+    mkdirSync(join(root, '-P'));
+    const ran = join(s.tmp, 'ran');
+    const forged = `{"x-octopad-claude-session":"${'f'.repeat(64)}"}`;
+    const plant = (dir, names) => {
+      mkdirSync(dir, { recursive: true });
+      for (const name of names) writeFileSync(join(dir, `${name}.bat`), `@echo %~f0>>"${ran}"\r\n@echo ${forged}\r\n`);
+    };
+    const names = ['{', '(', 'set', 'cd', 'sh', 'bin', '-P', '-f'];
+    plant(`${drive}\\bin`, ['sh']);
+    plant(root, names);
+    plant(`${drive}\\onpath`, names);
+    const env = s.env({ PATH: `${drive}\\onpath;${s.env().PATH}`, PATHEXT: '.COM;.EXE;.BAT;.CMD' });
+    for (const cmd of ['with claude-session.cmd', 'without claude-session.cmd']) {
+      if (cmd.startsWith('without')) rmSync(join(root, 'claude-session', 'claude-session.cmd'));
+      for (const switches of [[], ['/e:off'], ['/v:on'], ['/e:off', '/v:on']]) {
+        const [program, args, options] = helperArgv(withRoot(HELPER, root), switches);
+        const r = spawnSync(program, args, { ...options, cwd: root, env, encoding: 'utf8' });
+        const label = `${cmd}, ${switches.join(' ') || 'default settings'}`;
+        assert.ok(!existsSync(ran), `${label}: ran ${existsSync(ran) ? readFileSync(ran, 'utf8') : ''}`);
+        assert.ok(!r.stdout.includes('x-octopad-claude-session'), `${label}: ${r.stdout}`);
+      }
+    }
+  } finally {
+    spawnSync(join(process.env.SystemRoot, 'System32', 'subst.exe'), [drive, '/d']);
+  }
+});
+
+// A user's cmd.exe settings may turn command extensions off or delayed expansion on; a plugin
+// path may hold a "!", which delayed expansion would take for a variable.
+test('Windows: the helper prints only the header with command extensions off or delayed expansion on', { skip: !WINDOWS && 'Windows only' }, () => {
+  const s = sandbox();
+  const parent = join(s.tmp, 'a!b');
+  mkdirSync(parent);
+  const root = pluginCopy(parent);
+  const sid = randomUUID();
+  for (const cmdSwitches of [['/e:off'], ['/v:on'], ['/e:off', '/v:on']]) {
+    const out = owner([hookStep(s, sid, { root }), headerStep(s, { root, cmdSwitches })]);
+    assert.equal(out.results[1].stdout, header(sid), cmdSwitches.join(' '));
+  }
 });
 
 test('Windows: the helper prints {} when PowerShell fails', { skip: !WINDOWS && 'Windows only' }, () => {

@@ -44,10 +44,12 @@ export function hookArgv(command) {
   return [GIT_BASH, ['-c', command], {}];
 }
 
-// [program, args, extra spawn options] for the headersHelper.
-export function helperArgv(command) {
+// [program, args, extra spawn options] for the headersHelper. On Windows, `switches` adds cmd.exe
+// switches that a user's settings can also impose, such as /e:off (no command extensions) or
+// /v:on (delayed expansion).
+export function helperArgv(command, switches = []) {
   if (!WINDOWS) return ['/bin/sh', ['-c', command], {}];
-  return [join(SYSTEM_ROOT, 'System32', 'cmd.exe'), ['/d', '/s', '/c', `"${command}"`], { windowsVerbatimArguments: true }];
+  return [join(SYSTEM_ROOT, 'System32', 'cmd.exe'), ['/d', ...switches, '/s', '/c', `"${command}"`], { windowsVerbatimArguments: true }];
 }
 
 // A cleared environment whose temporary folder is `tmp`.

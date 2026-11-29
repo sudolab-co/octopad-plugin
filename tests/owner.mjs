@@ -3,11 +3,12 @@
 // result per `hook` or `header` step on stdout. A hook runs the manifest's SessionStart command,
 // a header the .mcp.json headersHelper, both as Claude Code runs them (tests/shell.mjs).
 //   { "run": "hook" | "header", "root": plugin root, "stdin": string, "env": {...},
-//     "delayMs": n, "background": bool }
+//     "delayMs": n, "background": bool, "cmdSwitches": [...] (Windows, a header: added cmd.exe switches) }
 //   { "writeRecord": { "dir": path, "start": string, "value": string } }
-//   { "holdRecord": { "dir": path, "ms": n } }   Windows: holds this process's record open as a
-//       reader that shares no deletion, until a hook's temporary file appears beside it and n ms
-//       more (150 by default)
+//   { "holdRecord": { "dir": path, "ms": n, "ext": "json" | "void" } }   Windows: holds this
+//       process's record (or its void) open as a reader that shares no deletion, then n ms more
+//       (150 by default) after the moment a hook needs it: for the record, when the hook's
+//       temporary file appears beside it; for the void, when the hook has replaced the record
 //   { "wait": true }   waits for every background step
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -21,11 +22,14 @@ const holders = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Resolves once the record is held.
-function holdRecord(dir, ms = 150) {
+function holdRecord(dir, ms = 150, ext = 'json') {
   const q = (text) => `'${text.replaceAll("'", "''")}'`;
-  const script = `$s = [IO.File]::Open(${q(join(dir, `${process.pid}.json`))}, 'Open', 'Read', 'Read'); [Console]::Out.WriteLine('held')
-    $end = [DateTime]::UtcNow.AddSeconds(20)
-    while (-not (Get-ChildItem -LiteralPath ${q(dir)} -Force -Filter '*.tmp') -and [DateTime]::UtcNow -lt $end) { Start-Sleep -Milliseconds 10 }
+  const needed = ext === 'json'
+    ? `Get-ChildItem -LiteralPath ${q(dir)} -Force -Filter '*.tmp'`
+    : `(Get-Item -LiteralPath ${q(join(dir, `${process.pid}.json`))} -Force -ErrorAction SilentlyContinue).LastWriteTimeUtc -gt $since`;
+  const script = `$s = [IO.File]::Open(${q(join(dir, `${process.pid}.${ext}`))}, 'Open', 'Read', 'Read'); $since = [DateTime]::UtcNow; [Console]::Out.WriteLine('held')
+    $end = $since.AddSeconds(20)
+    while (-not (${needed}) -and [DateTime]::UtcNow -lt $end) { Start-Sleep -Milliseconds 10 }
     Start-Sleep -Milliseconds ${Number(ms)}; $s.Dispose()`;
   const powershell = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const child = spawn(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -35,7 +39,7 @@ function holdRecord(dir, ms = 150) {
 
 function run(step) {
   return new Promise((resolve) => {
-    const [program, args, options] = step.run === 'hook' ? hookArgv(withRoot(SESSION_HOOK, step.root)) : helperArgv(withRoot(HELPER, step.root));
+    const [program, args, options] = step.run === 'hook' ? hookArgv(withRoot(SESSION_HOOK, step.root)) : helperArgv(withRoot(HELPER, step.root), step.cmdSwitches);
     const t0 = process.hrtime.bigint();
     const child = spawn(program, args, { ...options, env: step.env, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
@@ -59,7 +63,7 @@ for (const step of steps) {
     continue;
   }
   if (step.holdRecord) {
-    await holdRecord(step.holdRecord.dir, step.holdRecord.ms);
+    await holdRecord(step.holdRecord.dir, step.holdRecord.ms, step.holdRecord.ext);
     continue;
   }
   if (step.wait) {
