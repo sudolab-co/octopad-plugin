@@ -1,5 +1,9 @@
 # Changelog
 
+## 36.5.3 - Unreleased
+
+- On Windows without Git Bash, Claude Code no longer runs the session and Desktop pane hooks in PowerShell. PowerShell read their `/bin/sh` as `\bin\sh` at the root of the project folder's drive, where another user of the machine could place a program that would then run as you. Both hooks now ask for bash (`"shell": "bash"`), and Claude Code refuses a hook that asks for bash when Git Bash is missing, before it starts any program. macOS, Linux and Windows with Git Bash run them as before.
+
 ## 36.5.2 - Unreleased
 
 - Recognize a resumed Claude Code conversation on Windows as on macOS and Linux: under Git Bash the session script hands its digest to a Windows PowerShell script, and the connection's helper reaches that script through cmd.exe, in a plugin folder named in any script.

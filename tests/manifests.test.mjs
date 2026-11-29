@@ -57,7 +57,7 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
 // Linux begins with set -f, which cmd.exe fails on, so cmd.exe never looks for a program there.
 test('the session hook runs claude-session.sh; the headersHelper runs claude-session.cmd, then claude-session.sh where that cannot run', () => {
   const entries = (manifests.claude.hooks.SessionStart ?? []).filter((entry) => entry.matcher === undefined);
-  assert.deepEqual(entries, [{ hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" hook; exit 0', timeout: 10 }] }]);
+  assert.deepEqual(entries, [{ hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" hook; exit 0', shell: 'bash', timeout: 10 }] }]);
   const server = json(join(PLUGIN, '.mcp.json')).mcpServers.octopad;
   assert.equal(server.headersHelper, '"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd" header || ( set -f && cd -P -- "${CLAUDE_PLUGIN_ROOT}/claude-session" && /bin/sh ./claude-session.sh header )');
   for (const file of ['claude-session.sh', 'claude-session.ps1', 'claude-session.cmd']) {
@@ -70,13 +70,25 @@ test('the session hook runs claude-session.sh; the headersHelper runs claude-ses
   assert.equal(json(join(PLUGIN, '.mcp.codex.json')).mcpServers.octopad.headersHelper, undefined);
 });
 
+// Without Git Bash, Claude Code on Windows runs a command hook that names no shell in PowerShell,
+// in the project folder, and PowerShell reads /bin/sh as \bin\sh at the root of that folder's drive,
+// where another user of the machine can put a program (sh.cmd, sh.bat, sh.exe). A hook that names
+// "shell": "bash" never runs there: Claude Code refuses it before it starts any program.
+test('every command hook asks for bash, so Claude Code never runs it in PowerShell', () => {
+  const commands = Object.values(manifests.claude.hooks)
+    .flatMap((entries) => entries.flatMap((entry) => entry.hooks))
+    .filter((hook) => hook.type === 'command');
+  assert.equal(commands.length, 2);
+  for (const hook of commands) assert.equal(hook.shell, 'bash', hook.command);
+});
+
 test('the desktop pane hook runs after the Claude app Browser pane loads a page, in Claude Code only', () => {
   const entries = manifests.claude.hooks.PostToolUse ?? [];
   // The other PostToolUse entry reports a skill opening (matcher `Skill`).
   assert.deepEqual(entries.map((entry) => entry.matcher).sort(), ['Skill', 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch']);
   assert.deepEqual(entries.find((entry) => entry.matcher !== 'Skill'), {
     matcher: 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch',
-    hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', timeout: 10 }],
+    hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', shell: 'bash', timeout: 10 }],
   });
   assert.ok(existsSync(join(PLUGIN, 'desktop-pane', 'desktop-pane.sh')));
   assert.equal(json(join(PLUGIN, 'hooks.codex.json')).hooks.PostToolUse, undefined);
