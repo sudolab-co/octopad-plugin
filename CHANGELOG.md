@@ -5,6 +5,10 @@
 - Planning and work design 9.1.0: its description names a step you leave for later that waits for an event after its task closes, and "Shaping the work" says "leave for later" for such work, as the kernel does.
 - Its description also names a task you are about to write that lists parts each finished and checked on its own, which "Shaping the work" makes subtasks.
 
+## 36.5.3 - Unreleased
+
+- On Windows without Git Bash, Claude Code no longer runs the session and Desktop pane hooks in PowerShell. PowerShell read their `/bin/sh` as `\bin\sh` at the root of the project folder's drive, where another user of the machine could place a program that would then run as you. Both hooks now ask for bash (`"shell": "bash"`). Claude Code 2.1.312 refuses a hook that asks for bash when Git Bash is missing, before it starts any program, and reports a hook error the first time each hook fires in a session; earlier versions were not checked. macOS, Linux and Windows with Git Bash run them as before.
+
 ## 36.5.2 - Unreleased
 
 - Recognize a resumed Claude Code conversation on Windows as on macOS and Linux: under Git Bash the session script hands its digest to a Windows PowerShell script, and the connection's helper reaches that script through cmd.exe, in a plugin folder named in any script.
