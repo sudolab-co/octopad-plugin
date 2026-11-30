@@ -23,6 +23,7 @@
           {
             "type": "command",
             "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh\" hook; exit 0",
+            "shell": "bash",
             "timeout": 10
           }
         ]
@@ -62,6 +63,7 @@
           {
             "type": "command",
             "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh\"; exit 0",
+            "shell": "bash",
             "timeout": 10
           }
         ]
