@@ -92,7 +92,7 @@ Version: 9.1.1
 - When the user keeps the existing stream open for named future work, put that work's task in the existing stream instead, as "When an effort ends or changes shape" says.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
-- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams and the order of its tasks. Give the recap even when the desktop shows the stream, beside the chat or inside it.
+- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams and the order of its tasks. Give the recap even when the desktop shows the stream.
 
 For a launch laid out in phases, see [Launch example](references/plan-example.md#launch-example).
 
