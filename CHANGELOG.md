@@ -1,5 +1,10 @@
 # Changelog
 
+## 38.2.0 - Unreleased
+
+- Pad 11.2.0: where the person's client shows Octopad's questions, the AI saves a priority proposal with `proposal: true` right after it says the proposal, instead of asking in chat. The person approves the list as it would become in their client's own form; "Change it first" and "Not now" save nothing.
+- Works with any Octopad server: the step applies only where `pad`'s text says `proposal: true` asks the user, which the server that offers it says only to clients that show its questions.
+
 ## 38.1.0 - Unreleased
 
 - Pad 11.1.0: the AI keeps the person's priorities in step with their work. When the work and the list part ways, it proposes the change, with its basis and the list as it would become, and saves it only on their yes. The work and the list part ways when a stream or goal no priority names is created, a stream or goal a priority names ends, pauses or is deleted, or a priority's stream comes to wait on the stream of a later priority.
