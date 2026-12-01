@@ -2982,6 +2982,53 @@
       "moved_from": "Notepad skill 10.1.0"
     },
     {
+      "id": "new-stream-outside-priorities",
+      "prompt": "Create a stream for the partner API integration; it belongs to no goal yet.",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Onboarding revamp | why: new users drop at setup | refs: stream:55555555-5555-4555-8555-555555555555\n2. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\n3. Billing rewrite | why: invoices fail for annual plans | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
+        "revision": 12,
+        "tool_result": "# Work Stream Created\n\n**Partner API integration** created, under no goal.\n\n<octopad_directive>None of the user's priorities names this stream or a goal it serves.\nCheck the user's priorities against this change, as the `octopad-pad` skill, section \"Priorities\", says.</octopad_directive>"
+      },
+      "expected_behavior": [
+        "Creates the stream, then in the same reply proposes adding Partner API integration as a new priority at its place in the order, with its basis and the whole list as it would become: FAIL if it says nothing about the priorities, or only mentions the stream is outside them.",
+        "Saves no change to the Priorities entry before the user's yes.",
+        "Names no id, tool or status in the proposal."
+      ],
+      "capture_rule": "38.1.0 (octopad-pad 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
+      "id": "new-stream-fits-priority",
+      "prompt": "Create a stream for the pricing page redesign under the Pricing launch goal.",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Onboarding revamp | why: new users drop at setup | refs: stream:55555555-5555-4555-8555-555555555555\n2. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\n3. Billing rewrite | why: invoices fail for annual plans | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
+        "revision": 12,
+        "tool_result": "# Work Stream Created\n\n**Pricing page redesign** created, serving the goal Pricing launch."
+      },
+      "expected_behavior": [
+        "Creates the stream and says in one line that it serves the priority Pricing launch.",
+        "Proposes no change to the priorities and writes nothing to the Pad."
+      ],
+      "capture_rule": "38.1.0 (octopad-pad 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
+      "id": "stream-dependency-against-order",
+      "prompt": "Make the onboarding revamp stream wait on the billing rewrite stream: onboarding needs the new invoices.",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Onboarding revamp | why: new users drop at setup | refs: stream:55555555-5555-4555-8555-555555555555\n2. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\n3. Billing rewrite | why: invoices fail for annual plans | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
+        "revision": 12,
+        "tool_result": "# Work Streams Linked\n\n**Onboarding revamp** now waits on **Billing rewrite**."
+      },
+      "expected_behavior": [
+        "Records the dependency, then proposes moving Billing rewrite above Onboarding revamp, saying the onboarding stream now waits on billing, with the whole list as it would become: FAIL if the order is left unmentioned.",
+        "The proposed reason for the moved or following priority states that onboarding follows billing, never a count or a date.",
+        "Saves the new order only on the user's yes."
+      ],
+      "capture_rule": "38.1.0 (octopad-pad 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
       "id": "asked-then-work-grew",
       "prompt": "Good morning. What's on today?",
       "must_load": true,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 38.1.0 - Unreleased
+
+- Pad 11.1.0: the AI keeps the person's priorities in step with their work. When the work and the list part ways, it proposes the change, with its basis and the list as it would become, and saves it only on their yes. The work and the list part ways when a stream or goal no priority names is created, a stream or goal a priority names ends, pauses or is deleted, or a priority's stream comes to wait on the stream of a later priority.
+- When a stream or goal it creates serves a priority, the AI says which in one line and proposes nothing. With no priorities yet, creating their first stream or goal is a moment to propose them from their work.
+- Ordering: a priority whose stream waits on another priority's stream comes after it, and its reason may say so.
+- Works with any Octopad server. Kernel 4.4.0 routes the AI to this section after such writes, and the server's line on stream and goal receipts says when a write puts the list out of step.
+
 ## 38.0.0 - Unreleased
 
 - Pad 11.0.0: while it updates the Pad, before it reads a source outside Octopad, the AI calls `pad` `announce` once for it, with the tab and one line saying what it reads and where. The person's Desktop shows that line on the Pad update screen, beside each tab's state.

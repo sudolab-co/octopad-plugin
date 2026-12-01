@@ -12,11 +12,12 @@
 - Put first a priority under a goal marked priority, then one that holds work someone else waits on or a date passed or near, then the others by the work they finished lately, not by the lines' order.
   - The lines count waits and dates over all their work, not per priority: never open the whole read for this, and move a priority up for them only when a read you already hold ties them to it.
   - A task's place in a delivery order ranks nothing.
+  - Put a priority after the one whose stream its own stream waits on, and say so in its reason.
 - The proposal holds three parts, in the shape the Priorities entry will hold, plus one line when a line says something is unknown or not read now, and nothing else (a line another rule of the skill calls for, such as Older entries or Review, follows it):
   1. one line saying you propose these from their work and nothing is saved yet;
   2. the numbered list, each line a short name in their terms, its one reason and the goals, streams or key task it rests on, by name, with no id or tool, field or status name;
   3. one question: save them as they are, or change them?
-- The reason is drawn from the facts, in plain words, and stays true while the priority holds, such as the result it serves or the team's priority mark: never a count, a wait, a date or a status.
+- The reason is drawn from the facts, in plain words, and stays true while the priority holds, such as the result it serves or the team's priority mark: never a count, a wait, a date or a status. The one wait it may state is that it follows the priority whose stream its own waits on.
 - On their yes, read their document with `pad` `notes_get`, take each reference's full id from the whole read of their work, and save the lines they accepted, in the order shown, in the entry format: the name, `why:` with that reason marked as your proposal from their work, not their stated reason, and `refs:` with the goals, streams or key task shown.
 - Invent neither work nor intent. Save only what they accept and as they amend it, then use the saved priorities at once.
 
@@ -39,8 +40,10 @@
 
 - When a fact about work they do, own or wait on changes what deserves their attention first, such as a blocked priority, a defect hurting users, a High task or a deadline coming near, propose to move the priority it fits, or to add one if none fits.
 - Propose to retire a priority once its purpose is met or dropped, never because its current tasks closed.
-  - A stream it names completed, archived, paused or cancelled, or a goal it names paused or closed (achieved, partial, missed or dropped), is a reason to propose changing or retiring it.
+  - A stream it names completed, archived, paused, cancelled or deleted, or a goal it names paused, closed (achieved, partial, missed or dropped), archived or deleted, is a reason to propose changing or retiring it.
   - A task on hold because its stream paused is none.
+- Propose to add a new stream or goal that no priority names to the refs of the priority whose result it serves. When it serves none, propose it as a new priority at its place in the order.
+- Propose to move a priority up when the stream of an earlier priority comes to wait on its stream: put it above that one.
 - Keep any mark that a `why:` is your proposal.
 - Another person's work enters the user's priorities only on their yes, with it in its place in the list you show.
 - Example: "Billing's deadline is 2026-11-20: shall I move it first? Your list would be 1. Billing, 2. Onboarding, 3. Hiring."
