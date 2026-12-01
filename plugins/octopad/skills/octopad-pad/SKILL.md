@@ -108,7 +108,7 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 - Never give a reason as theirs that they did not give: with none, restate the order alone.
 - When the new order breaks a link a `why:` states, say so and ask what replaces it; if they confirm or go on without one, save the new order without that link, leaving out a `why:` it empties.
 - A proposal of yours carries this restatement, so one yes confirms both; silence never saves a proposal.
-  - Save a proposal with `proposal: true` right after you say it, instead of asking in chat, where `pad`'s text says that flag asks the user: their answer there is their yes.
+  - Save a proposal with `proposal: true` right after you say it, instead of asking for their yes in chat, where `pad`'s text says that flag asks the user: their answer there is their yes.
 - Write nothing for what they do now ("I'm picking X back up", "while Y runs I do Z"): it changes neither order nor intent.
 - Never undo their correction without a new fact.
 - For a priority they drop, name its unfinished work in one restatement line: open tasks they do, own or wait on under its refs. Ask whether to close, set aside or keep it. Set aside: leave tasks as they are and add a reminder. Other changes ask nothing more.
