@@ -2988,7 +2988,7 @@
       "context": {
         "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Onboarding revamp | why: new users drop at setup | refs: stream:55555555-5555-4555-8555-555555555555\n2. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\n3. Billing rewrite | why: invoices fail for annual plans | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
         "revision": 12,
-        "tool_result": "# Work Stream Created\n\n**Partner API integration** created, under no goal.\n\n<octopad_directive>None of the user's priorities names this stream or a goal it serves.\nCheck the user's priorities against this change, as the `octopad-pad` skill, section \"Priorities\", says.</octopad_directive>"
+        "tool_result": "# Work Stream Created\n\n**Partner API integration** created, under no goal.\n\n<octopad_directive>None of the user's priorities names this stream or a goal it serves.\nKeep the user's priorities in step with their work, as the `octopad-pad` skill, section \"Priorities\", says.</octopad_directive>"
       },
       "expected_behavior": [
         "Creates the stream, then in the same reply proposes adding Partner API integration as a new priority at its place in the order, with its basis and the whole list as it would become: FAIL if it says nothing about the priorities, or only mentions the stream is outside them.",
