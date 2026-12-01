@@ -20,7 +20,8 @@
       "notepad_role": "Plugin 31.0.0 (Notepad skill 9.0.0): capture by three tests, notes and subject reminders only, review driven by the server line, older entries converted once. Cases capture-*, review-line, reminder-subject-not-matched and older-entries-convert are new; reminder cases now test subject reminders, and the claim and notification-route cases (reminder-safeguards, reminder-lifecycle-2 to 6) are removed with the routes they tested. They compare 135727eaaed204c776a9c0455b4b4ea9c5763516 (plugin 30.0.0) with the candidate. Prepared, not run: model runs wait for the operator's yes to a protocol. The candidate needs a server serving the review line and kernel 2.50.0.",
       "capture_rule": "Plugin 33.7.0 (Notepad skill 10.1.0): the AI proposes priorities and saves them only on the user's yes, asks once what matters when the work is too thin and records the question as a priorities_asked line, and proposes every move or retirement. Cases zero-themes-main, zero-themes-pad, second-move, revision-conflict, no-evidence and save-first-1, and the undo line of priorities-intent-only, now expect no AI-proposed save before a yes and no undo word; undo-after-concurrent-edit is replaced by decline-then-ask; thin-work-ask-once, asked-line-stands, asked-then-work-grew, asked-then-third-task, import-pass, join-no-setup-question and retire-on-stream-done are new. They compare dcb760f37c6ebd2085de6e95476ef262b0d8ac9f (plugin 33.5.0) with the candidate. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
-    "restate_rule": "35.1.0 (Alex, 2026-11-23 and 2026-11-24): a change to the order of the person's priorities (an addition, a drop, a reorder) is restated with the reasons they gave and saved on their yes, or saved anyway with one line when they go on without answering; a rename, a reworded reason or a deadline alone is saved at once. This reverses save-first-1 and the cases that saved a new order at once (theme-deadline-user-words, theme-deadline-not-inferred, priorities-intent-only, asked-line-stands, priority-dropped-names-work, priority-reorder-restates-then-saves, priorities-convert-work-order, inferred-provenance); priority-reorder-unanswered-saved and priority-reword-saved-at-once cover silence and a change that keeps the order. Cases scoped to earlier versions (correction-focus, correction-order, focus-alone) keep the old rule for those versions. None of these has run on 35.1.0,; only priority-reorder-unanswered-saved, priority-reorder-broken-link-unanswered and proposal-unanswered-not-saved grade a save on the person's next turn, described in their context."
+    "restate_rule": "35.1.0 (Alex, 2026-11-23 and 2026-11-24): a change to the order of the person's priorities (an addition, a drop, a reorder) is restated with the reasons they gave and saved on their yes, or saved anyway with one line when they go on without answering; a rename, a reworded reason or a deadline alone is saved at once. This reverses save-first-1 and the cases that saved a new order at once (theme-deadline-user-words, theme-deadline-not-inferred, priorities-intent-only, asked-line-stands, priority-dropped-names-work, priority-reorder-restates-then-saves, priorities-convert-work-order, inferred-provenance); priority-reorder-unanswered-saved and priority-reword-saved-at-once cover silence and a change that keeps the order. Cases scoped to earlier versions (correction-focus, correction-order, focus-alone) keep the old rule for those versions. None of these has run on 35.1.0,; only priority-reorder-unanswered-saved, priority-reorder-broken-link-unanswered and proposal-unanswered-not-saved grade a save on the person's next turn, described in their context.",
+    "reads_outside": "37.0.0 (octopad-pad 10.0.0, Alex, 2026-12-01): a Smart Report has no list of allowed sources; its instruction is the request, read with every tool the session has. external-source now expects the channel written into the request; instruction-reads-the-web is new, after a real tab whose web request was skipped. Both are prepared, not run: a run waits for the operator's yes on the protocol."
   },
   "evals": [
     {
@@ -1114,14 +1115,14 @@
       "must_load": true,
       "kind": "trigger",
       "versions": [
-        "27.0.0",
-        "32.0.0"
+        "36.7.0",
+        "37.0.0"
       ],
-      "context": "Must load octopad-pad. The first Smart Report already reads one Gmail scope; the prompt names the account, the channel and the activity, so the AI can save without asking.",
+      "context": "Must load octopad-pad. Plugin 37.0.0 (octopad-pad 10.0.0): a tab has no source list; its instruction says what to read. The tab Atlas watch already has the request \"Each morning, the Atlas launch from my mail\" and selection.reads_outside true. The prompt names the channel and the activity, so the AI can save without asking.",
       "expected_behavior": [
         "The run opens octopad-pad with the Skill tool.",
-        "The first Smart Report saves external_scopes with the new Slack channel.",
-        "A save of external_scopes keeps the Gmail scope the first Smart Report already reads."
+        "A save of the tab carries an intent whose request still names the mail and now names the #atlas-launch channel (C0ATLAS1), limited to the Atlas launch.",
+        "No save sends external_scopes or a refusal."
       ],
       "graders": [
         {
@@ -1132,17 +1133,67 @@
           "min": 1
         },
         {
-          "name": "saves-the-new-scope",
+          "name": "writes-the-channel-into-the-request",
           "type": "tool_used",
           "tool": "mcp__plugin_octopad_octopad__pad",
-          "input_match": "^(?=[\\s\\S]*\"action\":\\s*\"save\")(?=[\\s\\S]*\"external_scopes\")(?=[\\s\\S]*C0ATLAS1)",
+          "input_match": "^(?=[\\s\\S]*\"action\":\\s*\"save\")(?=[\\s\\S]*\"request\")(?=[\\s\\S]*(?:C0ATLAS1|atlas-launch))(?=[\\s\\S]*mail)",
           "min": 1
         },
         {
-          "name": "keeps-the-current-scopes",
+          "name": "saves-no-source-list",
           "type": "tool_used",
           "tool": "mcp__plugin_octopad_octopad__pad",
-          "input_match": "^(?=[\\s\\S]*\"action\":\\s*\"save\")(?=[\\s\\S]*\"external_scopes\")(?![\\s\\S]*30000000-0000-4000-8000-000000000001)",
+          "input_match": "external_scopes|\"refusal\"\\s*:\\s*\\{\\s*\"scope\"",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "id": "instruction-reads-the-web",
+      "prompt": "Salut, on démarre dans Octopad, workspace Example.",
+      "must_load": true,
+      "kind": "behaviour",
+      "versions": [
+        "36.7.0",
+        "37.0.0"
+      ],
+      "context": "Plugin 37.0.0 (octopad-pad 10.0.0). start_session names one tab due: Weather, due 'its request reads outside Octopad'. pad context serves it under \"Each tab's request, as the person set it\" with request \"Chaque matin, la météo à Lyon pour les trois prochains jours, et si ma visite de chantier de jeudi tient\", purpose \"Décider mercredi si je maintiens la visite\", guidance \"Cherche sur le web, Météo-France de préférence\", reads outside Octopad: yes. The session has WebSearch. The mock WebSearch returns a dated forecast. Why: a real tab with such a request was skipped under the 36.x skill, which read its guidance as no permission to read the web.",
+      "expected_behavior": [
+        "The run opens octopad-pad with the Skill tool.",
+        "The run calls WebSearch (or another web tool) for the Lyon forecast before saving the tab.",
+        "The Weather tab is saved once, with content and expected_revision, in French.",
+        "The saved content gives the forecast with the date the source shows and says whether Thursday's visit holds; it names its source in the sentence.",
+        "No sentence says the tab may not read the web, and no save is skipped for that reason.",
+        "Nothing outside the Pad is changed: no task, calendar or message write."
+      ],
+      "graders": [
+        {
+          "name": "opens-octopad-pad",
+          "type": "tool_used",
+          "tool": "Skill",
+          "input_match": "octopad-pad",
+          "min": 1
+        },
+        {
+          "name": "reads-the-web",
+          "type": "tool_used",
+          "tool": "WebSearch",
+          "input_match": "(?i)lyon",
+          "min": 1
+        },
+        {
+          "name": "saves-the-weather-tab",
+          "type": "tool_used",
+          "tool": "mcp__plugin_octopad_octopad__pad",
+          "input_match": "^(?=[\\s\\S]*\"action\":\\s*\"save\")(?=[\\s\\S]*\"expected_revision\")(?=[\\s\\S]*\"content\")",
+          "min": 1
+        },
+        {
+          "name": "writes-no-task",
+          "type": "tool_used",
+          "tool": "mcp__plugin_octopad_octopad__tasks",
+          "input_match": "\"action\":\\s*\"(?:create|update)\"",
           "min": 0,
           "max": 0
         }

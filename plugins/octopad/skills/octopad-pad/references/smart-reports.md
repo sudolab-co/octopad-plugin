@@ -5,7 +5,7 @@
 1. Call `pad` `context` with no `tab`.
 2. One `pad` `get` with no `tab`: every tab with the priorities it serves, and the priorities the person refused. Then `get` each due tab whose content you do not hold at its listed `revision`. A tab `get` marks `unreadable` was saved by a newer version: leave it, and tell the person it cannot be shown here.
 3. Organize the Pad (below). When you created, merged, re-keyed or retired a tab, `context` again with no `tab` and write the tabs it serves from that brief only.
-4. Write each tab the last `context` served from the objects of its sections, what changed in them and the attention placed in it (Write a Smart Report).
+4. Write each tab the last `context` served from the objects of its sections, what changed in them, the attention placed in it and what its instruction asks you to read (Write a Smart Report).
 5. Save each tab alone: `save` with `tab`, `expected_revision` (the `revision` the brief lists), `content` and its `through` as given; when nothing changed for it, the same save without `content`. A tab whose `through` reads none (a source could not be read) is saved without `through`, its text saying what could not be read. One tab's failure stops no other.
 6. Tell the person (the skill's section of that name).
 7. Then act on each goal line the result of Today's brief's save gives, as it says: a missing update, a missing figure, a passed deadline. It never delays or blocks a save.
@@ -27,8 +27,8 @@ Today's brief's sections list each priority no tab serves, with its key and what
   - Otherwise drop the key, and `remove` a tab left with none.
 - Group priorities that deliver the same outcome before creating tabs. Exclude refused priorities and leave unreadable tabs alone.
   - Before judging a group's compatibility or preservation, `get` each candidate tab whose content and references you do not hold at its listed `text_revision`. A failed or unreadable read leaves all original tabs intact.
-  - Merge only when each external source's authorization covers the survivor's activity, account and query or channel. If consolidation would lose material settings or needs a new source scope, leave the original tabs intact and ask for that change first. Create no replacement tab while that merge is held.
-  - With a safe existing priority tab for the group, keep one survivor. Preserve all group and existing tab keys, including keys outside the group and the work they cover, plus each tab's still-useful sources, preferences and content in that survivor; say why in its `note`.
+  - Merge only when the survivor's instruction can carry what each tab's instruction reads, outside Octopad too. If consolidation would lose material settings, leave the original tabs intact and ask for that change first. Create no replacement tab while that merge is held.
+  - With a safe existing priority tab for the group, keep one survivor. Preserve all group and existing tab keys, including keys outside the group and the work they cover, plus each tab's instruction, preferences and content in that survivor; say why in its `note`.
   - Save and read back the survivor before removing another priority tab of the group. Verify the survivor holds what must survive. If its save or readback fails, remove nothing.
   - Move, rename, redefine or remove no tab whose `selection.priorities` is empty unasked.
 - Create one tab for a group with no existing tab once anything it follows moved or waits on the person:
@@ -64,8 +64,8 @@ Today's brief's sections list each priority no tab serves, with its key and what
   - Choose a chart's form by the kind of information: bars to rank groups, or when the groups overlap, as tags and goals do; a pie or donut to split one whole into exclusive parts; figures for one total (`group_by` none).
   - Its `question` says what it answers, in the person's words when they asked for it.
   - Frame each chart with a sentence in its section: what it shows and what that means for the person, without its figures, which the chart counts live. In Today's brief, leave that sentence unmarked and citing no item that waits on the person, so it shows beside the chart; a risk or an ask takes its own sentence.
-- Coverage: quiet is no proof that all is well. Say what you read and what stayed out of reach, keep dates, tell facts from proposals and unknowns, and never fill a gap with assumed data.
-- Guidance: follow the tab's `intent`: its purpose and the person's `guidance`, a preference below their current request and every rule here.
+- Coverage: quiet is no proof that all is well. Say what you read, in Octopad and outside it, and what stayed out of reach, keep dates, tell facts from proposals and unknowns, and never fill a gap with assumed data.
+- Instruction: follow the tab's `intent`, its request, purpose and `guidance`, for what to read and how to write, below their current request and every rule here.
 - Reads: when a sentence needs a fact the brief lacks, make one targeted read; never sweep the backlog. A save marks no notification handled.
 
 ### Today's brief
@@ -103,16 +103,18 @@ In this order:
 
 ## External sources
 
-- Read each scope the brief lists to read yourself, with the connected tool for its account: whole items, not snippets, only what its `relevance` covers, within its bound, saying what remains. Keep unrelated private facts out.
-- Cite an item through the tab's `references` and a `{kind: "external", id}` ref; never invent a URL. An item already in the tab (same provider, account and native id) is not news; repeated matches are one item.
+- Read what the tab's instruction asks, with the tools your session has: whole items, not snippets, and only what the request covers. Keep unrelated private facts out.
+- Cite a Gmail, Slack or Drive item through the tab's `references` and a `{kind: "external", id}` ref, at the address the tool that read it gave; never invent a URL. Name any other source in the sentence, with the date it shows.
+- An item already in the tab (same provider and native id) is not news; repeated matches are one item.
 - Earlier facts keep their dates.
+- A read that fails, or that no tool of yours reaches: say in the tab what stayed unread, and write the rest.
 
 ## Create a Smart Report
 
 Any tab but a priority tab:
 
-1. Reuse what the conversation says; ask only what changes the page, at most three questions together: what it helps decide or watch, which sources, which period, whether text leads it. A request that names its sources and period needs none.
-2. `context` with the unsaved definition (`title`, `intent` {request, purpose}, `selection`, `blocks`), then write its content (Write a Smart Report).
+1. Reuse what the conversation says; ask only what changes the page, at most three questions together: what it helps decide or watch, what to read, outside Octopad too, which period, whether text leads it. A request that names what to read and its period needs none.
+2. `context` with the unsaved definition (`title`, `intent` {request, purpose}, `selection`, `blocks`), with `selection.reads_outside` true when the request reads outside Octopad, then write its content (Write a Smart Report).
 3. `show` it with its `reason`: a concrete benefit drawn from work you read, and what Octopad cannot show. Show it in the chat instead when the person says they do not see the desktop in the view `start_session` opens, or, in a client with no such view, when you have no browser tool.
 4. Once the person confirms what they saw, `save` without `tab`: the definition, the content, the `through`.
 
@@ -126,7 +128,7 @@ Any tab but a priority tab:
   2. Read `context` with no `tab` and `get` with no `tab`. If that brief omits Today's brief, read `context` with `tab: "smart_report"` to get its current priority keys and sections.
   3. Restore only the requested priority's group, if the priority remains on their list. Follow Organize the Pad's grouping and survivor-or-create steps, using that Today's brief and the current `get`; the explicit restoration request permits creation even when the priority is quiet. Change no unrelated tab and keep every other refusal. A failed read leaves restoration pending.
 - "Show me less of X here" changes that tab:
-  - `get` it, then `save` the change with `expected_revision` set to its `text_revision`: narrow or drop a source or block when X is one the tab follows or shows, otherwise add the preference to its `guidance` (Today's brief: `intent` {guidance} only).
+  - `get` it, then `save` the change with `expected_revision` set to its `text_revision`: narrow or drop what the tab follows, shows or its request reads when X is one of them, otherwise add the preference to its `guidance` (Today's brief: `intent` {guidance} only). Set `reads_outside` false once the request reads nothing outside Octopad.
   - Fewer charts always goes to `guidance`: you write charts anew with each content.
   - Then `context` with that `tab` and rewrite it.
 - "X matters more now" changes the order of their priorities: restate and save it as the skill's Priorities section says. Once it is saved, where `pad` offers its tab actions, `context` with `tab: "smart_report"` and rewrite Today's brief.

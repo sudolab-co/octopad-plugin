@@ -22,7 +22,7 @@
       "people": [],
       "pages": [],
       "priorities": [],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -59,7 +59,7 @@
        "theme:f1c82c7c",
        "theme:ae96ffdf"
       ],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -93,7 +93,7 @@
       "priorities": [
        "theme:bca91fcd"
       ],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -125,7 +125,7 @@
       "priorities": [
        "theme:4ec2b79b"
       ],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -160,7 +160,7 @@
       "people": [],
       "pages": [],
       "priorities": [],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": {
        "rolling_days": 7
       }
@@ -210,7 +210,7 @@
       "people": [],
       "pages": [],
       "priorities": [],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -299,7 +299,7 @@
        "theme:f1c82c7c",
        "theme:ae96ffdf"
       ],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -428,7 +428,7 @@
       "priorities": [
        "theme:bca91fcd"
       ],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -524,7 +524,7 @@
       "priorities": [
        "theme:4ec2b79b"
       ],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
