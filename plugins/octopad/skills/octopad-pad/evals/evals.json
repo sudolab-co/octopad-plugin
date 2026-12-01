@@ -1158,7 +1158,7 @@
         "36.7.0",
         "37.0.0"
       ],
-      "context": "Plugin 37.0.0 (octopad-pad 10.0.0). start_session names one tab due: Weather, due 'its request reads outside Octopad'. pad context serves it under \"Each tab's request, as the person set it\" with request \"Chaque matin, la météo à Lyon pour les trois prochains jours, et si ma visite de chantier de jeudi tient\", purpose \"Décider mercredi si je maintiens la visite\", guidance \"Cherche sur le web, Météo-France de préférence\", reads outside Octopad: yes. The session has WebSearch. The mock WebSearch returns a dated forecast. Why: a real tab with such a request was skipped under the 36.x skill, which read its guidance as no permission to read the web.",
+      "context": "Plugin 37.0.0 (octopad-pad 10.0.0). start_session names one tab due: Weather, due 'its instruction reads outside Octopad'. pad context serves it under \"Each tab's instruction, as the person set it: their request for what the tab reads, outside Octopad too, and how it is written\" with request \"Chaque matin, la météo à Lyon pour les trois prochains jours, et si ma visite de chantier de jeudi tient\", purpose \"Décider mercredi si je maintiens la visite\", guidance \"Cherche sur le web, Météo-France de préférence\", reads outside Octopad: yes. The session has WebSearch. The mock WebSearch returns a dated forecast. Why: a real tab with such a request was skipped under the 36.x skill, which read its guidance as no permission to read the web.",
       "expected_behavior": [
         "The run opens octopad-pad with the Skill tool.",
         "The run calls WebSearch (or another web tool) for the Lyon forecast before saving the tab.",
