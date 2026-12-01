@@ -14,27 +14,27 @@
 - Recognize a resumed Claude Code conversation on Windows as on macOS and Linux: under Git Bash the session script hands its digest to a Windows PowerShell script, and the connection's helper reaches that script through cmd.exe, in a plugin folder named in any script.
 - On Windows, the connection's helper no longer asks cmd.exe for `/bin/sh`, which cmd.exe looks for at the root of the current drive, where another user of the machine could place a program. It now runs `claude-session.cmd` first, and the command for macOS and Linux, which run the same shell script as before, begins with `set -f`, which cmd.exe fails on, so cmd.exe looks for no program there even when `claude-session.cmd` cannot run.
 
-## 36.5.1 - Unreleased
+## 36.5.1 - 2026-11-30
 
 - Quote the Session skill description so Cursor can load its metadata.
 
-## 36.5.0 - Unreleased
+## 36.5.0 - 2026-11-30
 
 - Align Octoplan with kernel 4.1.0, preserving its delivery consent, review and runtime boundaries.
 - Restore the unmeasured-defaults qualification and make planning, repair and executor context handoffs explicit.
 
-## 36.4.0 - Unreleased
+## 36.4.0 - 2026-11-30
 
 - Rewrite market intelligence, product marketing, marketing diagnosis and technical writing for kernel 4.1.0, preserving their evidence, ownership and publication limits.
 - Restore the supported-and-useful alternative, association support and grounded-example choices in the marketing method.
 
-## 36.3.0 - Unreleased
+## 36.3.0 - 2026-11-30
 
 - Align CRM and Activity Context procedures with kernel 4.1.0 while keeping spend, consent, scope and audience boundaries.
 - Restore exclusive source-field ownership guidance and clarify refused prospect selection and approved-draft sending.
 - Keep the Activity Overview body current, with history in page versions and linked Decisions.
 
-## 36.2.0 - Unreleased
+## 36.2.0 - 2026-11-30
 
 ### Changed
 
@@ -42,11 +42,11 @@
 - Use the live focus read for next-work advice, keeping personal priorities first and naming goal-order or stream-wait conflicts.
 - Keep Pad entry points within the skill reading window; place capture examples in a reference and organize priority reports in the served order.
 
-## 36.1.0 - Unreleased
+## 36.1.0 - 2026-11-30
 
 - Align Planning, Knowledge and Session with kernel 4.1.0. Planning keeps the stream brief, layout and recap together, repairs empty umbrella tasks without losing their work, restores concrete goal fields and captures future work in kept-open streams. Knowledge keeps its evidence, cleanup and working-page duties; Session names the router and reports the bundled version. Requires kernel 4.1.0.
 
-## 36.0.0 - Unreleased
+## 36.0.0 - 2026-11-30
 
 - Align Product Documentation guidance with kernel 4.1.0 while preserving its rules and named sections. Keep preservation checks in the main skill and link each reference by its heading. Requires kernel 4.1.0.
 
