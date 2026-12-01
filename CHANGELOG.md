@@ -1,5 +1,10 @@
 # Changelog
 
+## 38.0.0 - Unreleased
+
+- Pad 11.0.0: while it updates the Pad, before each read outside Octopad, the AI calls `pad` `announce` with the tab and one line saying what it reads and where. The person's Desktop shows that line on the Pad update screen, beside each tab's state.
+- Needs the Octopad server that offers `pad` `announce`.
+
 ## 37.0.0 - Unreleased
 
 - Pad 10.0.0: a Smart Report no longer keeps a list of allowed Gmail, Slack or Drive sources. Its instruction (request, purpose, guidance) is the person's request: the AI reads what it asks, the web and connectors included, with any tool its session has, and says in the tab what it could not read. A tab whose instruction reads outside Octopad sets `selection.reads_outside`, which makes it due each day.
