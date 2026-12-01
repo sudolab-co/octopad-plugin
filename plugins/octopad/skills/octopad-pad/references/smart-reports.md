@@ -113,7 +113,7 @@ Any tab but a priority tab:
 
 1. Reuse what the conversation says; ask only what changes the page, at most three questions together: what it helps decide or watch, which sources, which period, whether text leads it. A request that names its sources and period needs none.
 2. `context` with the unsaved definition (`title`, `intent` {request, purpose}, `selection`, `blocks`), then write its content (Write a Smart Report).
-3. `show` it with its `reason`: a concrete benefit drawn from work you read, and what Octopad cannot show; with no browser tool, in the chat.
+3. `show` it with its `reason`: a concrete benefit drawn from work you read, and what Octopad cannot show. Show it in the chat instead when the person says they do not see the desktop in the view `start_session` opens, or, in a client with no such view, when you have no browser tool.
 4. Once the person confirms what they saw, `save` without `tab`: the definition, the content, the `through`.
 
 - To let the person see Needs you, goals or reminders once, `show` that `source`: no tab. Never propose a tab of all reminders: the Pad shows one by itself.

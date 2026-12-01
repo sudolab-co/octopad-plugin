@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when agreed work has an end state and needs three or more tasks over more than one conversation; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create or change a stream or goal, learn of a change, or a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact that a stream's remaining tasks rely on; the number of tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take a person's time or cost money, or fails. Changes include completing, cancelling, deleting, renaming, merging, splitting and archiving. When prepared work could benefit from delivery by agents, open the `octoplan` skill."
 ---
-Version: 9.1.0
+Version: 9.1.1
 
 # From a need to prepared work
 
@@ -92,7 +92,7 @@ Version: 9.1.0
 - When the user keeps the existing stream open for named future work, put that work's task in the existing stream instead, as "When an effort ends or changes shape" says.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
-- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams and the order of its tasks. Give the recap even with the Desktop beside the chat.
+- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams and the order of its tasks. Give the recap even when the desktop shows the stream, beside the chat or inside it.
 
 For a launch laid out in phases, see [Launch example](references/plan-example.md#launch-example).
 
