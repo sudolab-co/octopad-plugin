@@ -2,7 +2,7 @@
 
 ## 38.0.0 - Unreleased
 
-- Pad 11.0.0: while it updates the Pad, before each read outside Octopad, the AI calls `pad` `announce` with the tab and one line saying what it reads and where. The person's Desktop shows that line on the Pad update screen, beside each tab's state.
+- Pad 11.0.0: while it updates the Pad, before it reads a source outside Octopad, the AI calls `pad` `announce` once for it, with the tab and one line saying what it reads and where. The person's Desktop shows that line on the Pad update screen, beside each tab's state.
 - Needs the Octopad server that offers `pad` `announce`.
 
 ## 37.0.0 - Unreleased
