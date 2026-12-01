@@ -3,9 +3,9 @@
 ## 36.7.0 - Unreleased
 
 - In clients that show the Octopad desktop in the view `start_session` opens, beside the conversation or inside it, the skills no longer make a browser the condition for using the desktop.
-- Octoplan 12.1.0 posts the run's state and each executor's start with `desktop` `report` in those clients too, as it does with a browser and the Desktop pane open.
+- Octoplan 12.1.0 posts the run's state, and in Claude each executor's start, with `desktop` `report` in those clients too, as it does with a browser and the Desktop pane open. It follows the kernel's "Showing work on the desktop" rules, which have no browser gates in those clients.
 - Pad 9.1.0: when creating a Smart Report in those clients, the tab goes in the chat only once the person says they do not see the desktop; with neither that view nor a browser tool, it goes in the chat as before.
-- Planning and work design 9.1.1: the stream recap is given even when the desktop shows the stream inside the conversation.
+- Planning and work design 9.1.1: the stream recap is given even when the desktop shows the stream, wherever the client shows the desktop.
 
 ## 36.6.0 - 2026-12-01
 
