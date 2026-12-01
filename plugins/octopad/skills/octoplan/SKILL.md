@@ -2,7 +2,7 @@
 name: octoplan
 description: "Use when prepared work could be delivered by agents; the user wants agents to finish a stream; before proposing how agents should organize, plan or deliver a stream; or the user names, resumes or supervises an Octoplan. Opening it authorizes no delivery. Not for preparing the stream itself (octopad-planning-and-work-design) or work done with the user turn by turn."
 ---
-Version: 12.0.0
+Version: 12.1.0
 
 # Octoplan
 
@@ -47,7 +47,7 @@ When a human decision or action becomes necessary, raise it at once, never insid
 - **To unblock**: who must provide what.
 - **Next step**: what resumes afterwards, and what continues meanwhile.
 
-The final recap uses the same labels. Post the run's state with `desktop` `report` from the brief on only with a usable, permitted browser and the Desktop pane open. Follow the kernel's "Showing work on the desktop" gates; screen automation separately needs the acceptance in [Autonomy and mandate](#autonomy-and-mandate).
+The final recap uses the same labels. Post the run's state with `desktop` `report` from the brief on only where your client shows the desktop in the view `start_session` opens, or with a usable, permitted browser and the Desktop pane open. Follow the kernel's "Showing work on the desktop" gates; screen automation separately needs the acceptance in [Autonomy and mandate](#autonomy-and-mandate).
 
 ## Autonomy and mandate
 
