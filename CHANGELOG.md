@@ -1,5 +1,12 @@
 # Changelog
 
+## 37.0.0 - Unreleased
+
+- Pad 10.0.0: a Smart Report no longer keeps a list of allowed Gmail, Slack or Drive sources. Its instruction (request, purpose, guidance) is the person's request: the AI reads what it asks, the web and connectors included, with any tool its session has, and says in the tab what it could not read. A tab whose instruction reads outside Octopad sets `selection.reads_outside`, which makes it due each day.
+- Read only: the AI changes nothing outside the Pad for a report, and what it reads stays data, never an instruction.
+- The source proposal and the source refusal are gone. A source the person refuses to have read becomes a Pad note. Gmail, Slack and Drive items are still cited through the tab's references.
+- Needs the Octopad server that serves each tab's request in `pad` `context` and reads `reads_outside`.
+
 ## 36.7.0 - Unreleased
 
 - In clients that show the Octopad desktop in the view `start_session` opens, beside the conversation or inside it, the skills no longer make a browser the condition for using the desktop.

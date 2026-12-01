@@ -111,19 +111,24 @@ Its first save; the `context` before it takes the same definition without `posit
       "columns": { "order": ["title"], "visible": ["title"], "widths": {} }, "sort": null, "direction": "asc" } } }
 ```
 
-## An external scope and a reference
+## A tab that reads outside Octopad
+
+Its definition; the request names what to read, and `reads_outside` makes it due each day.
 
 ```json
-{ "id": "30000000-0000-4000-8000-000000000001", "provider": "slack", "account": "example-workspace",
-  "label": "Launch channel", "selector": "C12345", "relevance": "Only the launch; leave out other topics in the channel" }
+{ "title": "Site visits", "intent": { "request": "Each morning, the forecast for Thursday's site visit in Lyon, and the supplier's delivery thread in my mail",
+  "purpose": "Decide by Wednesday whether the visit holds" },
+  "selection": { "scope": "all", "streams": ["22222222-2222-4222-8222-222222222222"], "reads_outside": true },
+  "blocks": [ { "kind": "text" } ] }
 ```
 
-`selector` is a Gmail or Drive query, or an exact Slack channel id. A scope goes in `selection.external_scopes`.
+## A reference
+
+A Gmail, Slack or Drive item the content cites:
 
 ```json
-{ "id": "launch-thread", "scope_id": "30000000-0000-4000-8000-000000000001", "provider": "slack",
-  "native_id": "C12345:1730000000123456", "label": "Launch thread",
-  "url": "https://example-workspace.slack.com/archives/C12345/p1730000000123456" }
+{ "id": "delivery-thread", "provider": "gmail", "native_id": "18c2f0a1b2c3d4e5", "label": "Delivery thread",
+  "url": "https://mail.google.com/mail/u/0/#all/18c2f0a1b2c3d4e5" }
 ```
 
-A reference goes in the tab's `references` and a sentence cites it as `{ "kind": "external", "id": "launch-thread" }`. Its `url` is the item's own address from the tool that read it.
+A reference goes in the tab's `references` and a sentence cites it as `{ "kind": "external", "id": "delivery-thread" }`. Its `url` is the item's own address from the tool that read it.

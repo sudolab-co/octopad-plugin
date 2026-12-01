@@ -22,7 +22,7 @@
       "people": [],
       "pages": [],
       "priorities": [],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
@@ -61,7 +61,7 @@
       "people": [],
       "pages": [],
       "priorities": [],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": {
        "rolling_days": 7
       }
@@ -100,7 +100,7 @@
       "people": [],
       "pages": [],
       "priorities": [],
-      "external_scopes": [],
+      "reads_outside": false,
       "period": null
      },
      "blocks": [
