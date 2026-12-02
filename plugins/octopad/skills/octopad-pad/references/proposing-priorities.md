@@ -40,9 +40,8 @@
 
 - A blocked priority, a defect hurting users, a High task or a deadline coming near are facts that can change what deserves their attention first.
 - A goal that closes as achieved, partial, missed or dropped counts as closed.
-- Propose to retire a priority once its purpose is met or dropped, never because its current tasks closed. A task on hold because its stream paused is no reason to change a priority.
+- Never propose to retire a priority only because its current tasks closed. A task on hold because its stream paused is no reason to change a priority.
 - Keep any mark that a `why:` is your proposal.
-- Another person's work enters the user's priorities only on their yes, with it in its place in the list you show.
 - Example: "Billing's deadline is 2026-11-20: shall I move it first? Your list would be 1. Billing, 2. Onboarding, 3. Hiring."
 - Your reason for a change lives in the conversation, never in the document.
 - Verify the facts before you propose.
