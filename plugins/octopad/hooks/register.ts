@@ -321,10 +321,19 @@ const PLACEHOLDER = /^(?:[•*xX.\s_-]*|<[^>]*>|\$\{?[A-Za-z_][\w.]*\}?|%[A-Za-z
 /** A value that looks like a key or a token: no blank, letters and digits, long enough to be one. */
 const KEY_LIKE = (value: string) => value.length >= 12 && !/\s/.test(value) && /[A-Za-z]/.test(value) && /\d/.test(value);
 
-/** A name that says its value is a secret: one ending in KEY, SECRET, TOKEN, PASSPHRASE or PASSWORD, in any case. */
-const SECRET_NAME = /(?:key|secret|token|passphrase|password|passwd|pwd|credentials?)$/i;
-/** Names where any value is the secret, a short one included; a key or a token must also look like one. */
-const ANY_VALUE_NAME = /(?:secret|passphrase|password|passwd|pwd|credentials?)$/i;
+/** A name ending in a secret's word, in any case, run together or not: `apikey`, `DB_PASSWORD`, `stripeApiKey`. */
+const SECRET_END = /(?:key|secret|token|passphrase|password|passwd|pwd|credentials?)$/i;
+/** The same, for the words whose value is the secret even when short; a key or a token must also look like one. */
+const ANY_VALUE_END = /(?:secret|passphrase|password|passwd|pwd|credentials?)$/i;
+/** Secret words as a whole part of a name, anywhere in it: `SECRET_KEY_BASE`, `OPENAI_API_KEY_PROD`, `DB_PASS`. */
+const SECRET_PARTS = new Set(["key", "keys", "secret", "secrets", "token", "tokens", "pass", "password", "passwd", "pwd", "passphrase", "credential", "credentials", "private"]);
+const ANY_VALUE_PARTS = new Set(["secret", "secrets", "pass", "password", "passwd", "pwd", "passphrase", "credential", "credentials"]);
+/** A name's parts, cut at `_`, `-`, `.` and a camel-case hump: `openaiApiKey_PROD` gives openai, api, key, prod. */
+const nameParts = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase().split(/[_.-]+/);
+/** A cheap first look, so a text of many short names (a table of `A|A|…`) is not cut name by name. */
+const SECRET_WORD = /key|secret|token|pass|pwd|credential|private/i;
+const secretName = (name: string) => SECRET_WORD.test(name) && (SECRET_END.test(name) || nameParts(name).some(part => SECRET_PARTS.has(part)));
+const anyValueName = (name: string) => ANY_VALUE_END.test(name) || nameParts(name).some(part => ANY_VALUE_PARTS.has(part));
 /** The shell's working folders, whose names end like a password's: `PWD=/home/dev/shop`. */
 const WORKING_FOLDER = /^(?:OLD)?PWD$/i;
 /** A name made of words with a dot or a colon between them, a storage key or a message key: `octopad.layout.v2`,
@@ -338,11 +347,11 @@ function dottedName(value: string): boolean {
  *  `token = read()`): there, a password counts only when it holds a digit and nothing of an expression, and a key or a
  *  token only when it looks like one. A quoted value, or one given to an environment variable, counts whole. */
 function secretAssignment(name: string, raw: string, quoted: boolean): boolean {
-  if (!SECRET_NAME.test(name) || WORKING_FOLDER.test(name)) return false;
+  if (!secretName(name) || WORKING_FOLDER.test(name)) return false;
   const value = raw.trim().replace(/^(["'`])([\s\S]*)\1$/, "$2").trim();
-  if (!value || PLACEHOLDER.test(value)) return false;
+  if (value.length < 4 || PLACEHOLDER.test(value)) return false;
   const literal = quoted || /^[A-Z][A-Z0-9_]*$/.test(name);
-  if (ANY_VALUE_NAME.test(name)) {
+  if (anyValueName(name)) {
     if (literal) return value.length >= 4;
     return value.length >= 4 && /\d/.test(value) && !/[()[\]{}]/.test(value) && !/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+$/.test(value);
   }
@@ -354,11 +363,28 @@ function secretAssignment(name: string, raw: string, quoted: boolean): boolean {
 const QUOTED_FIELD = /(["'])([A-Za-z0-9_.-]{1,80})\1\s*:\s*(["'])((?:(?!\3)[^\\\n]|\\.){0,2000})(?=\3)/g;
 /** `NAME=value` or `name: value`, in a shell, an env file, YAML or code. */
 const ASSIGNED = /\b([A-Za-z_][A-Za-z0-9_]{0,80})\s*[=:]\s*("[^"\n]{0,2000}"|'[^'\n]{0,2000}'|[^\s;&|,)]{1,2000})/g;
+/** A row of a table printed by a command line, such as `railway variables`: `│ NAME │ value │` or `| NAME | value |`.
+ *  The value is read ahead, not taken: a cell is the value of the cell before it and the name of the next one. */
+const TABLED = /\b([A-Za-z_][A-Za-z0-9_]{0,80})[ \t]*[│|┃][ \t]*(?=([^\s│|┃]{1,2000}))/g;
 /** The keyword form a command line takes: `--password=…`, `--token …`. */
 const FLAGGED = /--(?:password|passwd|pass|token|api-key|apikey|secret|client-secret|passphrase)(?:=|\s+)("[^"\n]*"|'[^'\n]*'|\S+)/gi;
 
 /** Long values a secret holds whatever their place: letters of both cases and digits, spread like random text. */
 const LONG = /[A-Za-z0-9+/_-]{32,}={0,2}/g;
+/** A bare run of 48 hex digits or more, letters and digits mixed: `openssl rand -hex 32` prints 64. A git commit id
+ *  (40) and a uuid's parts stay below it. Plain lowercase hex never looks random to randomLooking(), hence this rule. */
+const HEX_RUN = /(?<![A-Za-z0-9])[0-9a-fA-F]{48,}(?![A-Za-z0-9])/g;
+/** A digest named as one (`sha256:…`, a Docker image's or a file's checksum) is public, not a secret. */
+const DIGEST_LABEL = /sha(?:224|256|384|512)[:=-]$/i;
+function secretHex(text: string): boolean {
+  for (const match of text.matchAll(HEX_RUN)) {
+    const run = match[0];
+    if (!/\d/.test(run) || !/[a-f]/i.test(run)) continue;
+    if (DIGEST_LABEL.test(text.slice(Math.max(0, match.index - 8), match.index))) continue;
+    return true;
+  }
+  return false;
+}
 /** A piece of a path or a name made of words: `octopad`, `Desktop`, `useAgentPlayer`, `README`, `4ae5ba`, `2026`. */
 const WORDLIKE = /^(?:[a-z0-9]+|[A-Z0-9]+|[A-Z]?[a-z]+(?:[A-Z][a-z]+)*[0-9]{0,4})$/;
 /** How many of a long run's characters are not words: a path or a file name is words, a key is noise. */
@@ -430,8 +456,10 @@ function holdsSecretAsIs(text: string): boolean {
   if (secretWebhook(text)) return true;
   for (const match of text.matchAll(QUOTED_FIELD)) if (secretAssignment(match[2], match[4], true)) return true;
   for (const match of text.matchAll(ASSIGNED)) if (secretAssignment(match[1], match[2], /^["']/.test(match[2]))) return true;
+  for (const match of text.matchAll(TABLED)) if (secretAssignment(match[1], match[2], false)) return true;
   for (const match of text.matchAll(FLAGGED)) { const value = match[1].replace(/^(["'])([\s\S]*)\1$/, "$2"); if (value && !PLACEHOLDER.test(value)) return true; }
   for (const match of text.matchAll(LONG)) if (randomLooking(match[0])) return true;
+  if (secretHex(text)) return true;
   return false;
 }
 // ── End of the shared secret check ──
