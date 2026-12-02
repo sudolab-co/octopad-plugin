@@ -1,6 +1,6 @@
 {
   "name": "octopad",
-  "version": "38.2.1",
+  "version": "39.0.0",
   "description": "Connect Octopad and load its skills for work, knowledge, documentation, the CRM and Octoplan, under the methodology served by the server.",
   "author": {
     "name": "Sudolab"
@@ -146,7 +146,24 @@
             "tool": "turn_reminder",
             "timeout": 10,
             "input": {
-              "event": "subagent_start"
+              "event": "subagent_start",
+              "agent_id": "${agent_id}"
+            }
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:octopad:octopad",
+            "tool": "turn_reminder",
+            "timeout": 10,
+            "input": {
+              "event": "subagent_stop",
+              "agent_id": "${agent_id}"
             }
           }
         ]
