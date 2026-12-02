@@ -1,5 +1,9 @@
 # Changelog
 
+## 38.2.1 - Unreleased
+
+- Pad 11.2.1: the Priorities section names the change to propose for each moment the work and the list part ways, where it used to send the AI to a reference file: a new stream or goal joins the refs of the priority whose result it serves, or becomes a new priority at its place in the order; a priority whose stream or goal ended is changed or retired; a dependency against the order moves the later priority up. Same rules, now in the section the AI reads.
+
 ## 38.2.0 - 2026-12-02
 
 - Pad 11.2.0: where the person's client shows Octopad's questions, the AI saves a priority proposal with `proposal: true` right after it says the proposal, instead of asking for the yes in chat; any other question, such as what to do with a dropped priority's unfinished work, stays in chat. The person approves the list as it would become in their client's own form; "Change it first" and "Not now" save nothing.
