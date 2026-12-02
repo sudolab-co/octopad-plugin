@@ -7,7 +7,7 @@ In Claude Code, your Octopad Desktop can now show what your AI does on your mach
 - A Claude Code mod (`hooks/register.ts`, which `hooks/hooks.json` loads) notes each of the AI's tool calls in memory and writes no file. Only while your Octopad Desktop is open for the conversation, and once Octopad says yes, it sends them to the plugin's own Octopad server, from a timer that no tool call waits for. In Detailed mode, the default, it sends each call's input and the ends of its output, with the secrets it recognizes masked and the working and home folders written `.` and `~`; in Simple mode, only which agent made each Octopad call and when sub-agents start and end. It never sends an Octopad call's content, and it refuses an `activity` report the AI itself tries to make through the plugin's server. The README says what leaves your machine and when, under "What runs on your machine".
 - The SubagentStart hook now sends the started sub-agent's id, and a new SubagentStop hook tells Octopad when that sub-agent ends, so Octopad knows which sub-agents still run when it files their work under a task.
 
-Needs the server change that answers the mod's reports and the sub-agent's end (the companion server pull request). All three distributions move to 39.0.0; only Claude Code runs the mod and these hooks.
+Needs the server change that answers the mod's reports and the sub-agent's end (the companion server pull request). All three distributions move to 39.0.0; only Claude Code runs the mod and these hooks, and only in versions and sessions where it runs mods (checked from 2.1.270). An older Claude Code reports that it could not load `hooks/hooks.json` and runs the rest of the plugin.
 
 ## 38.2.1 - Unreleased
 
