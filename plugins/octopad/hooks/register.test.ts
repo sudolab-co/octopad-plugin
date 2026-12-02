@@ -84,6 +84,7 @@ test('an Octopad call through another server is never sent; another connector\'s
     () => $.tool.call({ tool: 'mcp__1a2b3c4d-0000-4000-8000-000000000001__tasks', action: 'get', task_id: 't1', workspace_id: 'w1', tool_use_id: 'toolu_other1' }),
     () => $.tool.call({ tool: 'mcp__1a2b3c4d-0000-4000-8000-000000000001__start_session', workspace_name: 'Ops', plugin_version: '36.5.1' }),
     () => $.tool.call({ tool: 'mcp__plugin_octopad-other_octopad-other__pages', action: 'get', page_id: 'p1', tool_use_id: 'toolu_other2' }),
+    () => $.tool.call({ tool: 'mcp__claude_ai_Octopad__search', query: 'invoices' }),
     () => $.tool.call({ tool: 'mcp__9f1c2d3e-0000-4000-8000-000000000000__search', query: 'invoices' }),
   ])
   expect(signals.map(s => [s.kind, s.tool])).toEqual([['other', 'mcp__9f1c2d3e-0000-4000-8000-000000000000__search']])
@@ -506,6 +507,43 @@ test('the hook never waits for the send: a server that never answers holds no to
   }
   // One send at a time: the one still waiting holds the others back, not the hooks.
   expect(asked).toBe(1)
+})
+
+test('a send with no answer is lost after 15 s: it counts as a no, and the next probe waits 30 s more', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.env(on, { HOME: '/home/tester' })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('tool.call', () => ({ result: {} }))
+  let asked = 0
+  on('mcp.call', () => { asked++; return asked === 1 ? new Promise(() => {}) : said(YES) })
+  await $.session.start({ cwd: '/tmp/x', surface: 'terminal', isInteractive: true })
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await clock.advance(600)
+  expect(asked).toBe(1)
+  await clock.advance(16_000)
+  await $.tool.call({ tool: 'Bash', command: 'echo 1' })
+  await clock.advance(20_000)
+  expect(asked).toBe(1)
+  await clock.advance(12_000)
+  await $.tool.call({ tool: 'Bash', command: 'echo 2' })
+  await clock.advance(600)
+  expect(asked).toBe(2)
+})
+
+test('a no with a short retry_ms still waits 30 s before the next probe', async ($, on) => {
+  const { clock, sent } = await reporting($, on, [no(1000), YES])
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await clock.advance(600)
+  expect(sent.length).toBe(1)
+  for (let i = 0; i < 10; i++) {
+    await $.tool.call({ tool: 'Bash', command: `echo ${i}` })
+    await clock.advance(2000)
+  }
+  expect(sent.length).toBe(1)
+  await clock.advance(10_000)
+  await $.tool.call({ tool: 'Bash', command: 'pwd' })
+  await clock.advance(600)
+  expect(sent.length).toBe(2)
 })
 
 test('the model never sends a report in the mod\'s place; the mod\'s own reports pass no tool.call hook', async ($, on) => {

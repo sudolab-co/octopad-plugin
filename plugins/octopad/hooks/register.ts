@@ -85,7 +85,7 @@ const shortName = (tool: string) => tool.slice(tool.lastIndexOf('__') + 2)
  */
 function isOctopad(tool: string, e: Record<string, unknown>): boolean {
   if (!tool.startsWith('mcp__')) return false
-  if (tool.includes('octopad') || octopadServed.has(tool)) return true
+  if (/octopad/i.test(tool) || octopadServed.has(tool)) return true
   return OCTOPAD_TOOLS.has(shortName(tool)) && ['workspace_id', 'workspace_name', 'brief_code', 'desktop_code', 'plugin_version'].some(key => typeof e[key] === 'string')
 }
 
@@ -549,7 +549,8 @@ function ends(text: string, max: number): string {
 function inputOf(e: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(e)) {
-    if (key === 'tool' || key === 'agentId' || key === 'toolUseId' || key === 'tool_use_id' || value === undefined) continue
+    // `consent` and `requestMeta` are the engine's, not the tool's input.
+    if (key === 'tool' || key === 'agentId' || key === 'toolUseId' || key === 'tool_use_id' || key === 'consent' || key === 'requestMeta' || value === undefined) continue
     if (value && (typeof value === 'string' || typeof value === 'object') && SECRET_FIELD.test(key)) out[key] = '•••'
     else if (typeof value === 'string') out[key] = cut(mask(value), TEXT)
     else if (typeof value === 'number' || typeof value === 'boolean' || value === null) out[key] = value
@@ -691,12 +692,14 @@ function forget(gone: Signal[]) {
 // timer, never awaited by a hook. It sends only after the server said yes, and the server says yes only while a Desktop
 // of this person, bound to this conversation, reported itself in the last 90 s:
 // - the first call, and every call after a no, is a probe with no signals; after a no it sends nothing and keeps
-//   nothing, and probes again only after a new tool call, no sooner than the answer's `retry_ms`;
+//   nothing, and probes again only after a new tool call, no sooner than the answer's `retry_ms` and never within
+//   UNTIL_MS; a send with no answer after LOST_MS counts as a no;
 // - a yes holds UNTIL_MS; then the next tool call probes again before anything else goes;
 // - on Simple (`labels_only`) it sends only bindings (which agent made each call to its own server, ids only) and
 //   sub-agent launch and end markers (no description); on Detailed, every call's signal too;
 // - each signal goes once when it starts and once when it ends, never the whole ring again, at most one call's
-//   arguments of ARGS_MAX UTF-8 bytes (a signal past SIGNAL_MAX has its output cut), the rest at the next flush;
+//   arguments of ARGS_MAX UTF-8 bytes (a signal past SIGNAL_MAX has its output cut), the rest at the next flush, at
+//   most KEEP waiting (the oldest are dropped unsent past it);
 // - a binding goes at once while a sub-agent may be running (URGENT_MS after the previous send at the soonest), so the
 //   server files its call before the next ones.
 // An Octopad call is never sent with its input or output: the server's own traces say it.
@@ -713,6 +716,8 @@ const SEND_MS = 2000
  *  per-person budget of 40, and well inside the 3 s the server waits for a binding. */
 const URGENT_MS = 1600
 const UNTIL_MS = 30_000
+/** A send with no answer after this long is lost: it counts as a no, and its answer, if it ever comes, is ignored. */
+const LOST_MS = 15_000
 const ARGS_MAX = 64 * 1024
 const SIGNAL_MAX = 16 * 1024
 const USE_ID = /^[A-Za-z0-9_-]{1,64}$/
@@ -724,6 +729,8 @@ let labelsOnly = false
 let nextProbe = 0
 let wantProbe = false
 let sending = false
+/** Which send is in flight: a lost send's late answer finds a newer number and changes nothing. */
+let sendNo = 0
 let lastSend = 0
 /** The signals to send, by id, in the order they changed; a binding by its own id. */
 const outbox = new Map<string, () => Record<string, unknown> | null>()
@@ -783,19 +790,29 @@ function queue(s: Signal) {
     if (!s.useId || s.ms === undefined) return
     outbox.delete(s.id)
     outbox.set(s.id, () => bindingOf(s))
+    trim()
     if (gate === 'open' && subAgentMayRun()) void flush(true)
     return
   }
   outbox.delete(s.id)
   outbox.set(s.id, () => (s.kind === 'agent' ? (labelsOnly ? markerOf(s) : contentOf(s)) : labelsOnly ? null : contentOf(s)))
+  trim()
 }
 
-/** Hold the gate shut after a no: nothing kept, the next probe after a tool call and `retryMs`. */
+/** At most KEEP signals wait to go: past it, the oldest are dropped unsent. */
+function trim() {
+  for (const id of outbox.keys()) {
+    if (outbox.size <= KEEP) return
+    outbox.delete(id)
+  }
+}
+
+/** Hold the gate shut after a no: nothing kept, the next probe after a tool call and `retryMs`, never sooner than UNTIL_MS. */
 function shut(retryMs: number, now: number) {
   gate = 'closed'
   outbox.clear()
   wantProbe = false
-  nextProbe = now + (Number.isFinite(retryMs) && retryMs > 0 ? retryMs : SEND_MS)
+  nextProbe = now + (Number.isFinite(retryMs) && retryMs > UNTIL_MS ? retryMs : UNTIL_MS)
 }
 
 /** A tool call: once a yes ran out, or once a no's `retry_ms` passed, it is the moment to ask again. */
@@ -824,8 +841,16 @@ let clockTime = 0
 
 /** One send, a probe or a batch, never awaited by a hook; its answer opens or shuts the gate. */
 async function flush(urgent = false) {
-  if (sending || !call) return
+  if (!call) return
   const now = clockTime
+  if (sending) {
+    // A send with no answer is lost after LOST_MS: a no, so the outbox cannot grow behind it.
+    if (now - lastSend < LOST_MS) return
+    sendNo++
+    sending = false
+    shut(UNTIL_MS, now)
+    return
+  }
   if (gate === 'open' && now >= until) gate = 'unknown'
   let signals: Record<string, unknown>[]
   if (gate === 'open') {
@@ -839,8 +864,10 @@ async function flush(urgent = false) {
   }
   sending = true
   lastSend = now
+  const mine = ++sendNo
   try {
     const answer = await call({ event: 'activity', batch: JSON.stringify({ v: 1, signals }) })
+    if (mine !== sendNo) return
     const text = answer?.content?.find(block => block?.type === 'text')?.text ?? ''
     const said = JSON.parse(text) as { send?: unknown; retry_ms?: unknown; labels_only?: unknown }
     const at = clockTime
@@ -850,9 +877,9 @@ async function flush(urgent = false) {
     labelsOnly = said.labels_only === true
   } catch {
     // An unknown event, an error, a server that cannot be reached: a no. A batch that failed is never sent again.
-    shut(UNTIL_MS, clockTime)
+    if (mine === sendNo) shut(UNTIL_MS, clockTime)
   } finally {
-    sending = false
+    if (mine === sendNo) sending = false
   }
 }
 
@@ -870,6 +897,7 @@ export const register: Register = on => {
     nextProbe = 0
     wantProbe = false
     sending = false
+    sendNo++
     lastSend = 0
     outbox.clear()
     // A Claude Code without the clock or the folder reads this needs: the mod notes and sends nothing, and lets every
