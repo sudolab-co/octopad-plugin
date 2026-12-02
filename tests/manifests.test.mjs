@@ -47,7 +47,8 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
   const claude = handlers(manifests.claude.hooks);
   assert.deepEqual(claude, [{ type: 'mcp_tool', server: `plugin:${manifests.claude.name}:${server}`, tool: 'turn_reminder', timeout: 10 }]);
   assert.equal(manifests.codex.hooks, './hooks.codex.json');
-  assert.ok(!existsSync(join(PLUGIN, 'hooks', 'hooks.json')), 'Claude Code would also load hooks/hooks.json');
+  // Claude Code also loads hooks/hooks.json: it holds only the mod, so no classic hook runs twice.
+  assert.deepEqual(json(join(PLUGIN, 'hooks', 'hooks.json')), { modules: ['./register.ts'] });
   const codex = handlers(json(join(PLUGIN, 'hooks.codex.json')).hooks);
   assert.deepEqual(codex, [{ type: 'mcp_tool', server, tool: 'turn_reminder', timeout: 10 }]);
 });
@@ -108,7 +109,8 @@ test('the moment hooks call turn_reminder with their event, in Claude Code only'
       { matcher: 'Agent', hooks: [call({ event: 'subagent_launch', prompt: '${tool_input.prompt}', ...agent })] },
       { matcher: 'Bash', hooks: [call({ event: 'pr_create', command: '${tool_input.command}', ...agent }, { if: 'Bash(gh pr create *)' })] },
     ],
-    SubagentStart: [{ hooks: [call({ event: 'subagent_start' })] }],
+    SubagentStart: [{ hooks: [call({ event: 'subagent_start', ...agent })] }],
+    SubagentStop: [{ hooks: [call({ event: 'subagent_stop', ...agent })] }],
     PreCompact: [{ hooks: [call({ event: 'pre_compact', ...agent })] }],
   };
   for (const [event, entries] of Object.entries(expected)) assert.deepEqual(manifests.claude.hooks[event], entries, event);
@@ -156,4 +158,12 @@ test('every skill has name and description frontmatter and a body Version: line'
     const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
     assert.match(body, /^Version: \S+\r?$/m, `${skill} body Version: line`);
   }
+});
+
+// The Claude Code mod reports only to the plugin's own server, named as its hooks name it; the staging copy's
+// generator rewrites this one line, as it rewrites the hooks' server.
+test("the Claude Code mod names the plugin's own server on one line", () => {
+  const server = `plugin:${manifests.claude.name}:${Object.keys(json(join(PLUGIN, '.mcp.json')).mcpServers)[0]}`;
+  const mod = readFileSync(join(PLUGIN, 'hooks', 'register.ts'), 'utf8');
+  assert.deepEqual(mod.match(/^export const OWN_SERVER = .*$/gm), [`export const OWN_SERVER = '${server}'`]);
 });
