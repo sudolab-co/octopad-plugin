@@ -2,7 +2,7 @@
 
 ## 38.2.1 - Unreleased
 
-- Pad 11.2.1: the Priorities section names the change to propose for each moment the work and the list part ways, where it used to send the AI to a reference file: a new stream or goal joins the refs of the priority whose result it serves, or becomes a new priority at its place in the order; a priority whose stream or goal ended is changed or retired; a dependency against the order moves the later priority up. Same rules, now in the section the AI reads.
+- Pad 11.2.1: the Priorities section now names, for each case where the work and the list part ways, the change the AI proposes: adding a new stream or goal to the refs of the priority whose result it serves, or as a new priority at its place in the order; changing or retiring a priority whose stream or goal ended; retiring one whose purpose is met or dropped; moving the later priority above the waiting one when a dependency runs against the order; moving the priority a fact fits, or adding one; adding another person's work at its place in the list. The rules are those the reference file held; each change is still saved only on the person's yes.
 
 ## 38.2.0 - 2026-12-02
 

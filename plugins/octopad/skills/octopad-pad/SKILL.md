@@ -120,8 +120,9 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 - Only the user dates a priority: keep their precise or vague words. Infer no date and borrow none from a task, stream or goal. Change or remove it only on their word.
 - Keep their priorities in step with their work: when the work and the list part ways, propose the change each case below names. Read [changes to their priorities](references/proposing-priorities.md#changes-to-their-priorities) before you propose.
   - A stream or goal of theirs is created that no priority names, nor any goal the stream serves, while they have priorities: propose adding it to the refs of the priority whose result it serves. When it serves none, propose it as a new priority at its place in the order.
-  - A stream a priority names completes, pauses, is cancelled, archived or deleted, a goal it names pauses, closes, is archived or deleted, or a priority's purpose is met or dropped: propose changing or retiring that priority.
-  - A dependency makes a priority's stream wait on the stream of a later priority: propose moving the later priority above it.
+  - A stream a priority names completes, pauses, is cancelled, archived or deleted, or a goal it names pauses, closes, is archived or deleted: propose changing or retiring that priority.
+  - A priority's purpose is met or dropped: propose retiring it.
+  - A dependency makes a priority's stream wait on the stream of a later priority: propose moving the later priority above the waiting one.
   - A fact about work they do, own or wait on changes what deserves their attention first: propose moving the priority it fits, or adding one if none fits.
   - Another person's work can affect theirs: propose adding it at its place in the list.
 - Say each proposal in the conversation, with its basis and their list as it would become, and save it only on their yes. After a no, propose it again only on a new fact.
