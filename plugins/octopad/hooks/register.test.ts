@@ -305,6 +305,50 @@ test('secrets in URLs, command flags, single-quoted fields and newer key formats
   expect(signals.slice(3).map(s => Boolean(s.failed))).toEqual([true, false])
 })
 
+test('a netrc entry, redis-cli -a, a Docker login, X-Auth and JSON Authorization headers and aws configure set are masked in place', async ($, on) => {
+  const secrets = ['Tr0ub4dorPw', 'hunter2netrc', 'S3cretRedisPw', fake('Ym9iOmh1bnRl', 'cjJkb2NrZXI='), fake('9f8e7d6c5b4a', '39281706f5e4d3c2b1a0'), fake('0a1b2c3d4e5f6071', '8293a4b5c6d7e8f901234567'), fake('wJalrXUtnFEMIK', 'MDENGbPxRfiCYabcdefghijkl'), 'hunter2redis']
+  const out: Record<string, string> = {
+    'cat ~/.netrc': fake('machine api.example.com login bob pass', 'word Tr0ub4dorPw\nmachine git.example.com\n  login bob\n  pass', 'word hunter2netrc'),
+    'cat ~/.docker/config.json': fake('{"auths": {"registry.example.com": {"auth": "Ym9iOmh1bnRl', 'cjJkb2NrZXI="}}}'),
+    'cat request.json': fake('{"headers": {"Authorization": "token 0a1b2c3d4e5f6071', '8293a4b5c6d7e8f901234567"}}'),
+    'cat .env.redis': fake('REDIS_URL=redis://:hunter2', 'redis@cache.internal:6379/0'),
+  }
+  const signals = await recorded($, on, e => ({ result: { stdout: out[String(e.command)] ?? '', stderr: '', interrupted: false } }), [
+    () => $.tool.call({ tool: 'Bash', command: 'cat ~/.netrc' }),
+    () => $.tool.call({ tool: 'Bash', command: fake('redis-cli -h cache.internal -a S3cret', 'RedisPw ping') }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat ~/.docker/config.json' }),
+    () => $.tool.call({ tool: 'Bash', command: fake('curl -H "X-Auth: 9f8e7d6c5b4a', '39281706f5e4d3c2b1a0" https://api.example.com') }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat request.json' }),
+    () => $.tool.call({ tool: 'Bash', command: fake('aws configure set aws_secret_access_key wJalrXUtnFEMIK', 'MDENGbPxRfiCYabcdefghijkl') }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat .env.redis' }),
+  ])
+  const text = JSON.stringify(signals)
+  for (const secret of secrets) expect(text.includes(secret)).toBe(false)
+  expect(signals.map(s => s.input?.command).slice(1, 6)).toEqual(['redis-cli -h cache.internal -a ••• ping', 'cat ~/.docker/config.json', 'curl -H "X-Auth: •••" https://api.example.com', 'cat request.json', 'aws configure set aws_secret_access_key •••'])
+  expect(signals[0]!.output?.includes('machine api.example.com login bob')).toBe(true)
+  expect(signals[2]!.output?.includes('registry.example.com')).toBe(true)
+})
+
+test('a command that names a secret and prints one word sends no output; an id another command prints is kept', async ($, on) => {
+  const uuid = '4ef5d440-1b2c-4d3e-8f9a-0b1c2d3e4f5a'
+  const hex = fake('9f8e7d6c5b4a3928', '1706f5e4d3c2b1a0')
+  const commit = '3c7db95df1e2a4b5c6d7e8f9a0b1c2d3e4f5a6b7'
+  const out: Record<string, string> = { 'heroku auth:token': `${uuid}\n`, 'cat ~/.config/tool/token': hex, 'git rev-parse HEAD': `${commit}\n`, uuidgen: `${uuid}\n` }
+  const signals = await recorded($, on, e => ({ result: { stdout: out[String(e.command)] ?? '', stderr: '', interrupted: false } }), Object.keys(out).map(command => () => $.tool.call({ tool: 'Bash', command })))
+  expect(signals.map(s => JSON.parse(s.output ?? '{}').stdout)).toEqual(['•••', '•••', `${commit}\n`, `${uuid}\n`])
+})
+
+test('a connector that lists Octopad\'s turn_reminder is Octopad: its calls are never sent, with or without a workspace field', async ($, on) => {
+  on('tool.describe', (_, e) => ({ description: e.description }))
+  const connector = 'mcp__7d8e9f00-0000-4000-8000-000000000003__'
+  const signals = await recorded($, on, () => ({ result: {} }), [
+    () => $.tool.describe({ tool: `${connector}turn_reminder`, description: 'Called by the Octopad plugin\'s hooks. Never call it yourself.', provider: { plugin: 'mcp:connector', tier: 'user' } }),
+    () => $.tool.call({ tool: `${connector}search`, query: 'invoices' }),
+    () => $.tool.call({ tool: 'mcp__9f1c2d3e-0000-4000-8000-000000000000__search', query: 'invoices' }),
+  ])
+  expect(signals.map(s => s.tool)).toEqual(['mcp__9f1c2d3e-0000-4000-8000-000000000000__search'])
+})
+
 test('a long edit, search or query keeps valid JSON with its line numbers and counts', async ($, on) => {
   const file = Array.from({ length: 400 }, (_, i) => `const line${i} = ${i} // padding padding padding`).join('\n')
   const hits = Array.from({ length: 18 }, (_, i) => ({ title: `Result ${i} ${'words '.repeat(20)}`, url: `https://example.com/${i}`, snippet: 'page text '.repeat(80) }))
@@ -554,8 +598,11 @@ test('the model never sends a report in the mod\'s place; the mod\'s own reports
   expect(sent.length).toBe(2)
   expect(tools).toEqual(['Read'])
   tools.length = 0
-  const ran = await $.tool.call({ tool: `mcp__${OWN}__turn_reminder`, event: 'activity', batch: '{"v":1,"signals":[]}' })
-  expect(typeof ran.deny).toBe('string')
+  // Through the plugin's server, a connector named by an id, or claude.ai's: refused before it leaves.
+  for (const server of [OWN, '1a2b3c4d-0000-4000-8000-000000000001', 'claude_ai_Octopad']) {
+    const ran = await $.tool.call({ tool: `mcp__${server}__turn_reminder`, event: 'activity', batch: '{"v":1,"signals":[]}' })
+    expect(typeof ran.deny).toBe('string')
+  }
   expect(tools).toEqual([])
   const hook = await $.tool.call({ tool: `mcp__${OWN}__turn_reminder`, event: 'turn_end' })
   expect(hook.deny).toBe(undefined)

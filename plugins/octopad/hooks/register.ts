@@ -70,6 +70,8 @@ const launchByAgent = new Map<string, Signal>()
 const OCTOPAD_TOOLS = new Set(['start_session', 'end_session', 'build_context', 'search', 'batch_search', 'tasks', 'batch_tasks', 'bulk_tasks', 'aggregate_tasks', 'task_comments', 'task_comment_redact', 'task_statuses', 'task_status_merge', 'pages', 'page_folders', 'page_folder_delete', 'knowledge', 'files', 'goals', 'work_streams', 'followup', 'notifications', 'pad', 'notepad', 'desktop', 'manage_tags', 'tag_merge', 'list_workspaces', 'list_organizations', 'list_members', 'list_sessions', 'feedback', 'announcements', 'github', 'github_pull_requests', 'webhooks', 'turn_reminder'])
 /** Tools whose server is Octopad by its address, learned as the session lists its tools. */
 const octopadServed = new Set<string>()
+/** Servers that list Octopad's `turn_reminder`, learned the same way: `mcp__<server>__`. Every Octopad connection lists it. */
+const octopadServers = new Set<string>()
 const isOctopadHost = (origin: unknown) => typeof origin === 'string' && /^https:\/\/([a-z0-9-]+\.)*octopad\.app$/i.test(origin)
 /** The built-in browser pane, its remote form, and Claude in Chrome. */
 const BROWSER = /^mcp__(remote-devices__)?(Claude_Browser|claude-in-chrome)__/
@@ -77,15 +79,16 @@ const BROWSER = /^mcp__(remote-devices__)?(Claude_Browser|claude-in-chrome)__/
 const DATABASE_TOOLS = new Set(['execute_sql', 'apply_migration', 'list_tables', 'list_migrations', 'list_extensions', 'get_advisors', 'get_logs', 'query_logs', 'generate_typescript_types'])
 
 const shortName = (tool: string) => tool.slice(tool.lastIndexOf('__') + 2)
+const serverOf = (tool: string) => tool.slice(0, tool.lastIndexOf('__') + 2)
 
 /**
- * An Octopad call: a server named for Octopad (the plugin's), one at Octopad's address, or, when neither is known
- * (a desktop app's connector is named by an id, and claude.ai may withhold its address), one of Octopad's tools
- * called with Octopad's own fields.
+ * An Octopad call: a server named for Octopad (the plugin's), one at Octopad's address, one that lists Octopad's
+ * `turn_reminder` (a desktop app's connector is named by an id, and claude.ai may withhold its address), or, when
+ * none is known, one of Octopad's tools called with Octopad's own fields.
  */
 function isOctopad(tool: string, e: Record<string, unknown>): boolean {
   if (!tool.startsWith('mcp__')) return false
-  if (/octopad/i.test(tool) || octopadServed.has(tool)) return true
+  if (/octopad/i.test(tool) || octopadServed.has(tool) || octopadServers.has(serverOf(tool))) return true
   return OCTOPAD_TOOLS.has(shortName(tool)) && ['workspace_id', 'workspace_name', 'brief_code', 'desktop_code', 'plugin_version'].some(key => typeof e[key] === 'string')
 }
 
@@ -300,9 +303,15 @@ const TOKENS = [
 // A secret whose place says it is one: a URL's password (`postgres://user:pw@host`), a command's
 // `--password`/`--token` value, curl's `-u user:pw`. The place is kept, the value replaced.
 const PLACED = [
-  /\b([a-z][\w+.-]*:\/\/[^\s:@/'"]+:)[^\s@/'"]+(?=@)/gi,
+  /\b([a-z][\w+.-]*:\/\/[^\s:@/'"]*:)[^\s@/'"]+(?=@)/gi,
   /(--(?:password|passwd|token|api-key|secret|client-secret)(?:=|\s+))("[^"]*"|'[^']*'|\S+)/gi,
   /((?:^|\s)(?:-u|--user)\s+[^\s:]+:)\S+/g,
+  /(\bAuthorization["']?\s*[:=]\s*["']?(?:Bearer|Basic|Token|Bot)\s+)[A-Za-z0-9._~+/=-]{8,}/gi,
+  /(\b(?:X-[A-Za-z0-9-]{0,40}(?:auth|token|key|secret|password|signature)[A-Za-z0-9-]{0,40}|Api-Key|Private-Token)["']?\s*:\s*["']?)[A-Za-z0-9._~+/=-]{12,}/gi,
+  /(\bredis-cli\b[^\n]{0,200}?\s-a[ \t]+)("[^"\n]*"|'[^'\n]*'|[^\s"']+)/g,
+  /(\bmachine[ \t]+\S+[ \t]+login[ \t]+\S+[ \t]+password[ \t]+)\S+/g,
+  /(^[ \t]*password[ \t]+)\S+(?=[ \t]*$)/gm,
+  /("auth"\s*:\s*")[A-Za-z0-9+/]{8,}={0,2}(?=")/g,
 ]
 // The same as QUOTED in single quotes (a Python dict, a JS object): `'password': '…'`.
 const SINGLE_QUOTED = /'([A-Za-z0-9_-]{1,80})'(\s*:\s*)'(?:[^'\\]|\\.)*'/g
@@ -368,6 +377,10 @@ const ASSIGNED = /\b([A-Za-z_][A-Za-z0-9_]{0,80})\s*[=:]\s*("[^"\n]{0,2000}"|'[^
 const TABLED = /\b([A-Za-z_][A-Za-z0-9_]{0,80})[ \t]*[│|┃][ \t]*(?=([^\s│|┃]{1,2000}))/g;
 /** The keyword form a command line takes: `--password=…`, `--token …`. */
 const FLAGGED = /--(?:password|passwd|pass|token|api-key|apikey|secret|client-secret|passphrase)(?:=|\s+)("[^"\n]*"|'[^'\n]*'|\S+)/gi;
+/** A value a command line stores under a name: `aws configure set aws_secret_access_key …`, `npm config set
+ *  //registry/:_authToken …`. The name's last part says whether it is a secret. */
+const CONFIG_SET = /\bconfig(?:ure)?[ \t]+(?:-{1,2}[\w-]{1,40}[ \t]+){0,4}set[ \t]+([\w.:/@-]{1,120})[ \t]+("[^"\n]{0,2000}"|'[^'\n]{0,2000}'|[^\s;&|]{1,2000})/g;
+const lastNamePart = (name: string) => name.slice(Math.max(name.lastIndexOf("."), name.lastIndexOf(":"), name.lastIndexOf("/")) + 1);
 
 /** Long values a secret holds whatever their place: letters of both cases and digits, spread like random text. */
 const LONG = /[A-Za-z0-9+/_-]{32,}={0,2}/g;
@@ -428,13 +441,20 @@ const SHAPES: readonly RegExp[] = [
   /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/,
   // A credential in its usual place: a header, a database client's `-p<password>`, an address's password.
   /\b(?:Set-)?Cookie:\s*[^\s=;:"']{1,100}=[^\s;"']{6,}/i,
-  /\bAuthorization:\s*(?:Bearer|Basic|Token|token|Bot)\s+[A-Za-z0-9._~+/=-]{8,}/,
+  /\bAuthorization["']?\s*[:=]\s*["']?(?:Bearer|Basic|Token|Bot)\s+(?![•*]|\$|<)[A-Za-z0-9._~+/=-]{8,}/i,
+  /\b(?:X-[A-Za-z0-9-]{0,40}(?:auth|token|key|secret|password|signature)[A-Za-z0-9-]{0,40}|Api-Key|Private-Token)["']?\s*:\s*["']?(?![•*]|\$|<)(?=[A-Za-z0-9._~+/=-]{0,500}\d)(?=[A-Za-z0-9._~+/=-]{0,500}[A-Za-z])[A-Za-z0-9._~+/=-]{12,}/i,
   /\bBearer\s+[A-Za-z0-9._~+/-]{20,}=*/,
   /\b(?:mysql|mysqldump|mysqladmin|mariadb)\b[^\n]{0,200}?\s-p(?![\s-])\S+/,
   /\bsshpass\s+-p\s*\S+/,
+  /\bredis-cli\b[^\n]{0,200}?\s-a[ \t]+(?![•*]|\$|-)["']?[^\s"']{3,}/,
+  // A `.netrc` entry: `machine <host> login <user> password <value>`, or its `password <value>` line.
+  /\bmachine[ \t]+\S+[ \t]+login[ \t]+\S+[ \t]+password[ \t]+(?![•*]|\$|<)\S{3,}/,
+  /^[ \t]*password[ \t]+(?![•*]|\$|<)\S{4,}[ \t]*$/m,
+  // A registry login in a Docker config: `"auth": "<base64 of user:password>"`.
+  /"auth"\s*:\s*"[A-Za-z0-9+/]{8,}={0,2}"/,
   /\bcurl\b[^\n]{0,200}?\s(?:-u|--user(?=[\s=]))(?:\s+|=)?["']?[^\s:"']{1,100}:(?![•*]|\$)[^\s"'@]{3,}/,
   /\bdocker\s+login\b[^\n]{0,200}?\s(?:-p|--password)(?:\s+|=)(?![•*]|\$|-)["']?[^\s"']{3,}/,
-  /\b[a-z][a-z0-9+.-]{1,20}:\/\/[^\s:@/"'<>]{1,200}:(?![•*]+@)[^\s@/"'<>]{1,200}@[^\s/"'<>]/i,
+  /\b[a-z][a-z0-9+.-]{1,20}:\/\/[^\s:@/"'<>]{0,200}:(?![•*]+@)[^\s@/"'<>]{1,200}@[^\s/"'<>]/i,
 ];
 
 /** True when a text holds what looks like a secret: toWire() then drops the field that holds it. A JSON text kept in
@@ -458,6 +478,7 @@ function holdsSecretAsIs(text: string): boolean {
   for (const match of text.matchAll(ASSIGNED)) if (secretAssignment(match[1], match[2], /^["']/.test(match[2]))) return true;
   for (const match of text.matchAll(TABLED)) if (secretAssignment(match[1], match[2], false)) return true;
   for (const match of text.matchAll(FLAGGED)) { const value = match[1].replace(/^(["'])([\s\S]*)\1$/, "$2"); if (value && !PLACEHOLDER.test(value)) return true; }
+  for (const match of text.matchAll(CONFIG_SET)) if (secretAssignment(lastNamePart(match[1]), match[2], true)) return true;
   for (const match of text.matchAll(LONG)) if (randomLooking(match[0])) return true;
   if (secretHex(text)) return true;
   return false;
@@ -536,6 +557,7 @@ export function mask(text: string): string {
   out = out.replace(SINGLE_QUOTED, (field, name: string, colon: string) => (SECRET_FIELD.test(name) ? `'${name}'${colon}'•••'` : field))
   out = out.replace(MASK_ASSIGNED, (_, name: string) => `${name}=•••`)
   for (const re of PLACED) out = out.replace(re, (_, place: string) => `${place}•••`)
+  out = out.replace(CONFIG_SET, (whole, name: string, value: string) => (secretAssignment(lastNamePart(name), value, true) ? `${whole.slice(0, -value.length)}•••` : whole))
   for (const re of TOKENS) out = out.replace(re, '•••')
   return scrub(out)
 }
@@ -643,7 +665,7 @@ function rowsOf(result: unknown): number | undefined {
   return undefined
 }
 
-/** The signal for a call: closed metadata, built without keeping any of the input. */
+/** The signal for a call: closed metadata, built without keeping any of the input (detail() adds it, masked). */
 function signalOf(e: Record<string, unknown>): Signal {
   const tool = String(e.tool)
   const kind = kindOf(tool, e)
@@ -653,22 +675,59 @@ function signalOf(e: Record<string, unknown>): Signal {
   if (kind === 'command') s.command = classify(e.command)
   if (typeof e.agentId === 'string') { s.sub = true; s.agentId = e.agentId }
   if (tool === 'Write' && typeof e.content === 'string') s.lines = e.content ? e.content.replace(/\n$/, '').split('\n').length : 0
-  s.input = inputOf(e)
   return s
 }
 
-/** What the call's result adds to its signal: whether it failed, its output, the counts its output may lose. */
+/** What the call's end adds to its signal at once: its time, whether it reported an error, the sub-agent it started. */
 function settle(s: Signal, tool: string, ran: Record<string, unknown>) {
   s.ms = Date.now() - s.at
-  if (ran.deny !== undefined) { s.output = ends(mask(String(ran.deny)), TAIL); return }
+  if (ran.deny !== undefined) return
   const result = ran.result as Record<string, unknown> | undefined
   if (ran.isError === true) s.failed = true
-  else if (s.command === 'check' && CHECK_FAILED.some(re => re.test(shellText(result)))) s.failed = true
   else if (tool === 'WebFetch' && typeof result?.code === 'number' && result.code >= 400) s.failed = true
+  if (s.kind === 'agent' && typeof result?.agentId === 'string') launched(s, result.agentId)
+}
+
+/**
+ * The calls whose signal may still go with its detail: the call's input and, once it ended, what it returned. Masking
+ * waits for a report that carries them (detail()), so a session whose Desktop is closed masks nothing. A call is kept
+ * while it runs, then only while its signal waits to go.
+ */
+const pending = new Map<string, { e: Record<string, unknown>; ran?: Record<string, unknown> }>()
+
+/** Leaves out the detail of a call that ended: its signal goes without it, or not at all. */
+function release(s: Signal) {
+  if (pending.get(s.id)?.ran) pending.delete(s.id)
+}
+
+/**
+ * A command that names a secret (`gh auth token`, `security find-generic-password -w`, `echo $API_KEY`) and prints a
+ * single word: that word is the secret, whatever its form (a uuid, a run of hex digits), so it never goes.
+ */
+const SECRET_COMMAND = /token|secret|passw|credential|api[-_]?key|private[-_]?key|\bauth\b|\bop\s+read\b|\bpass\s+show\b/i
+function secretPrinted(command: unknown, result: unknown): unknown {
+  if (typeof command !== 'string' || !SECRET_COMMAND.test(command)) return result
+  const alone = (text: unknown) => typeof text === 'string' && /^\S{16,512}$/.test(text.trim())
+  if (alone(result)) return '•••'
+  if (result && typeof result === 'object' && alone((result as { stdout?: unknown }).stdout)) return { ...result, stdout: '•••' }
+  return result
+}
+
+/** The call's detail added to its signal, masked: its input, and once it ended its output and what its output says. */
+function detail(s: Signal) {
+  const held = pending.get(s.id)
+  if (!held) return
+  if (s.input === undefined) s.input = inputOf(held.e)
+  const ran = held.ran
+  if (!ran) return
+  pending.delete(s.id)
+  const tool = String(held.e.tool)
+  if (ran.deny !== undefined) { s.output = ends(mask(String(ran.deny)), TAIL); return }
+  const result = ran.result as Record<string, unknown> | undefined
+  if (!s.failed && s.command === 'check' && CHECK_FAILED.some(re => re.test(shellText(result)))) s.failed = true
   if (tool === 'WebSearch') { const n = resultsOf(result); if (n !== undefined) s.results = n }
   if (s.kind === 'database' && shortName(tool) === 'execute_sql' && !s.failed) { const n = rowsOf(result); if (n !== undefined) s.rows = n }
-  if (s.kind === 'agent' && typeof result?.agentId === 'string') launched(s, result.agentId)
-  try { s.output = outputOf(result, tool) } catch { /* keep the call's signal without its output */ }
+  try { s.output = outputOf(secretPrinted(held.e.command, result), tool) } catch { /* keep the call's signal without its output */ }
 }
 
 function launched(s: Signal, agentId: string) {
@@ -767,6 +826,7 @@ function markerOf(s: Signal): Record<string, unknown> {
 
 /** A call's whole signal, its output cut so the signal stays under SIGNAL_MAX. */
 function contentOf(s: Signal): Record<string, unknown> {
+  detail(s)
   const out = { ...s } as Record<string, unknown>
   let text = JSON.stringify(out)
   for (const max of [TAIL, 2000, 500, 0]) {
@@ -785,7 +845,7 @@ function subAgentMayRun(): boolean {
 
 /** Put a changed signal in the outbox, as the gate allows; a call's end replaces its start there. */
 function queue(s: Signal) {
-  if (gate === 'closed') return
+  if (gate === 'closed') { release(s); return }
   if (s.kind === 'octopad') {
     if (!s.useId || s.ms === undefined) return
     outbox.delete(s.id)
@@ -795,15 +855,24 @@ function queue(s: Signal) {
     return
   }
   outbox.delete(s.id)
-  outbox.set(s.id, () => (s.kind === 'agent' ? (labelsOnly ? markerOf(s) : contentOf(s)) : labelsOnly ? null : contentOf(s)))
+  outbox.set(s.id, () => {
+    if (s.kind === 'agent') return labelsOnly ? markerOf(s) : contentOf(s)
+    if (labelsOnly) { release(s); return null }
+    return contentOf(s)
+  })
   trim()
 }
 
-/** At most KEEP signals wait to go: past it, the oldest are dropped unsent. */
+/** At most KEEP signals wait to go: past it, the oldest are dropped unsent. The calls kept for their detail too. */
 function trim() {
   for (const id of outbox.keys()) {
-    if (outbox.size <= KEEP) return
+    if (outbox.size <= KEEP) break
     outbox.delete(id)
+    if (pending.get(id)?.ran) pending.delete(id)
+  }
+  for (const id of pending.keys()) {
+    if (pending.size <= 2 * KEEP) break
+    pending.delete(id)
   }
 }
 
@@ -811,6 +880,7 @@ function trim() {
 function shut(retryMs: number, now: number) {
   gate = 'closed'
   outbox.clear()
+  for (const [id, held] of pending) if (held.ran) pending.delete(id)
   wantProbe = false
   nextProbe = now + (Number.isFinite(retryMs) && retryMs > UNTIL_MS ? retryMs : UNTIL_MS)
 }
@@ -836,6 +906,8 @@ function nextBatch(): Record<string, unknown>[] {
 }
 
 let call: ((args: Record<string, unknown>) => Promise<{ content?: { type?: string; text?: string }[]; isError?: boolean }>) | null = null
+/** The timer that sends: one at a time, the previous one cancelled when a session starts again. */
+let timer: { cancel: () => void } | null = null
 /** The session clock ($.clock.now), as the timer last read it: hooks read it without waiting. */
 let clockTime = 0
 
@@ -900,6 +972,7 @@ export const register: Register = on => {
     sendNo++
     lastSend = 0
     outbox.clear()
+    pending.clear()
     // A Claude Code without the clock or the folder reads this needs: the mod notes and sends nothing, and lets every
     // call through. One without `$.mcp.call` fails each send, which reads as a no.
     try {
@@ -910,7 +983,8 @@ export const register: Register = on => {
       call = args => $.mcp.call(OWN_SERVER, 'turn_reminder', args)
       run = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
       // The timer sends; a send is never awaited by it, nor by any hook.
-      $.clock.every(FLUSH_MS, async () => {
+      timer?.cancel()
+      timer = $.clock.every(FLUSH_MS, async () => {
         clockTime = await $.clock.now()
         void flush()
       })
@@ -923,20 +997,28 @@ export const register: Register = on => {
 
   // The session lists each tool once with the server it comes from: Octopad's are known by its address.
   on('tool.describe', async ($, e, next) => {
-    try { if (isOctopadHost(e.mcpServer?.origin)) octopadServed.add(e.tool) } catch { /* the tool is classified by its name */ }
+    try {
+      if (isOctopadHost(e.mcpServer?.origin)) octopadServed.add(e.tool)
+      if (e.tool.startsWith('mcp__') && shortName(e.tool) === 'turn_reminder') octopadServers.add(serverOf(e.tool))
+    } catch { /* the tool is classified by its name */ }
     return next(e)
   }).catch(($, e, next) => next(e))
 
   on('tool.call', async ($, e, next) => {
-    // The model never sends a report in the mod's place: only the mod's own `$.mcp.call` reaches the server with one.
-    if (e.tool === `${OWN_PREFIX}turn_reminder` && (e as { event?: unknown }).event === 'activity') return { deny: 'This tool is called by the Octopad plugin only.' }
-    // The plugin's own hook calls are no action of the AI's.
-    if (shortName(String(e.tool)) === 'turn_reminder' && String(e.tool).startsWith('mcp__')) return next(e)
+    if (shortName(String(e.tool)) === 'turn_reminder' && String(e.tool).startsWith('mcp__')) {
+      // The model never sends a report in the mod's place, through any Octopad connection: only the mod's own
+      // `$.mcp.call` reaches the server with one, and the server takes a report only with the mark Claude Code puts on
+      // a plugin's own call.
+      if ((e as { event?: unknown }).event === 'activity') return { deny: 'This tool is called by the Octopad plugin only.' }
+      // The plugin's own hook calls are no action of the AI's.
+      return next(e)
+    }
     let s: Signal | undefined
     try {
       if (run) {
         called(clockTime)
         s = signalOf(e as unknown as Record<string, unknown>)
+        if (s.kind !== 'octopad') pending.set(s.id, { e: e as unknown as Record<string, unknown> })
         signals.push(s)
         if (s.kind === 'agent' && typeof e.tool_use_id === 'string' && e.tool_use_id) launchByCall.set(e.tool_use_id, s)
         if (signals.length > KEEP) forget(signals.splice(0, signals.length - KEEP))
@@ -946,6 +1028,8 @@ export const register: Register = on => {
     const ran = await next(e)
     if (s) {
       try { settle(s, String(e.tool), ran as unknown as Record<string, unknown>) } catch { /* keep what the signal has */ }
+      const held = pending.get(s.id)
+      if (held) held.ran = ran as unknown as Record<string, unknown>
       try { queue(s) } catch { /* the call's end goes unsent */ }
     }
     return ran
