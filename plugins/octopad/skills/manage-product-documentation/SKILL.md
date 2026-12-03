@@ -2,7 +2,7 @@
 name: manage-product-documentation
 description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
 ---
-Version: 8.0.0
+Version: 8.1.0
 
 # Manage Product Documentation
 

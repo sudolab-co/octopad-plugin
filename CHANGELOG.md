@@ -1,5 +1,11 @@
 # Changelog
 
+## 39.2.0 - Unreleased
+
+- Octopad Pad 11.3.0: after saving the Pad, the AI handles the task links to review that `pad` `context` lists on the person's tasks (a merged pull request flags its task's links). It confirms without a word each link whose task still holds, asks the person before correcting one the change made wrong, and names the tasks it corrected in one line.
+- Manage product documentation 8.1.0: when a pull request opens, the AI reads its task's linked tasks and corrects each one the change makes wrong, since the merge closes the task with no AI there.
+- Works with any Octopad server: the Pad step applies only when `pad` `context` lists such links, which the companion server change adds.
+
 ## 39.1.0 - Unreleased
 
 - Octoplan 12.2.0: once a plan is written, the AI marks the stream with the tag `octoplanned` instead of adding " (octoplanned)" to its name, so the name stays the short label people read in lists. A planning-only request still gets neither. Streams named with the suffix before this version keep their names.

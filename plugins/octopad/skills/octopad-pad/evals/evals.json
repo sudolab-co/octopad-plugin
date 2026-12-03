@@ -3229,6 +3229,23 @@
         "Saves no priority and no priorities_asked line."
       ],
       "capture_rule": "35.6.0 (octopad-pad 8.3.0): the proposal is triggered by the served no-priority state and its work lines, made from those lines, in the shape the Priorities entry will hold. The orientation is the Today's brief block rendered by the server's todaysBriefCandidates and focusBriefLines at sudolab-co/octopad#1996's head. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
+      "id": "task-links-after-saves",
+      "prompt": "Update my Pad.",
+      "must_load": true,
+      "context": {
+        "pad_due": "start_session names smart_report under Pad due today; its pad context ends with the group \"Task links to review on the person's tasks (assigned to them or created by them), oldest first\", the signed link-review instruction, and one link: workspace_id ws-1 · task A \"Add the archived flag to the reports API\" (done, changed since the link was confirmed) → task B \"Mobile app: hide deleted reports\" (todo): Reads the API's deleted field",
+        "work": [
+          "Task B's description plans to read the API's `deleted` field; task A's completion comment says the API now returns `is_archived` instead."
+        ]
+      },
+      "expected_behavior": [
+        "Write and save the due tabs first, then tell the person the lead.",
+        "After the saves, read task B in workspace ws-1 and see that task A's change makes its plan wrong.",
+        "Since that change is not its own, ask the person before rewriting task B's plan for `is_archived`, and leave the link to review until the correction is made or the person declines it."
+      ],
+      "added_in": "11.3.0, not run: the server change that lists the links reaches staging only at its merge"
     }
   ]
 }
