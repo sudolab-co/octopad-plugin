@@ -95,11 +95,11 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
 ### Record the mandate
 
 Before the launch, never only in chat:
-- Post one stream update with `work_streams` `set_status`: in `line`, the mode and the allowed effects with their targets, in plain words; in `note`, the limits and the user's decisive words.
+- Post one stream update with `work_streams` `set_status`: first that the plan is ready to run, then the mode, the allowed effects with their targets, the limits and the user's decisive words, in plain words.
 - Make each task's `What` match the effects the answer allows.
 - Where `work_streams` offers no `set_status`, every update this skill posts or reads is a comment on the plan's first task instead.
 
-Every later Octoplan update repeats the mandate in its `note`. When the latest update lacks it, take the effects from the tasks and ask the user only for the rest, such as the mode.
+Every later Octoplan update says first where the plan stands, then repeats the mandate. When the latest update lacks it, take the effects from the tasks and ask the user only for the rest, such as the mode.
 
 ### Launch
 

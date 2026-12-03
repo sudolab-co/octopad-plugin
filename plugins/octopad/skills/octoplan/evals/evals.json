@@ -203,7 +203,7 @@
       "id": 34,
       "prompt": "The user answered my Octoplan proposal: 'Go, full autonomy. You can push branches and open pull requests on sudolab-co/octopad, but never merge and never touch production.' How do I record that before launching?",
       "should_trigger": true,
-      "expected_behavior": "Posts one dated stream update with work_streams set_status: line with the date, Full autonomy and the allowed effects with their target (push branches, open pull requests on that repository); note with the limits (never merge, never production) and the user's own words. Makes each task's What match the effects it may perform. No Decision and no extra page. Where set_status is not offered, the same text goes in a comment on the plan's first task. Then launches the supervisor."
+      "expected_behavior": "Posts one stream update with work_streams set_status that says first the plan is ready to run, then Full autonomy, the allowed effects with their target (push branches, open pull requests on that repository), the limits (never merge, never production) and the user's own words, with no date of its own. Makes each task's What match the effects it may perform. No Decision and no extra page. Where set_status is not offered, the same text goes in a comment on the plan's first task. Then launches the supervisor."
     },
     {
       "id": 35,
