@@ -7,8 +7,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { DESKTOP_HOOK, PLUGIN, cleanEnv, hookArgv, withRoot } from './shell.mjs';
+import { join } from 'node:path';
+import { DESKTOP_HOOK, PLUGIN, WINDOWS, cleanEnv, hookArgv, withRoot } from './shell.mjs';
 
 const ORG = '56de32f3-76d0-4c65-a922-606e583c7164';
 assert.ok(DESKTOP_HOOK.endsWith('; exit 0'));
@@ -67,4 +69,104 @@ test('says nothing for any other address or input', () => {
     'not json',
     '',
   ]) assert.equal(run(stdin), '', stdin);
+});
+
+// The note and its recall: a desktop loaded out of sight is recalled at the person's next message
+// and after Octopad calls, at most once every 120 s, until a tab list shows it on screen.
+const RECALL = /^Octopad: this conversation's desktop is loaded but not on screen yet\. Bring its tab to the front with mcp__Claude_Browser__tabs_select, call mcp__ccd_view__show_pane with pane "preview", then check with mcp__Claude_Browser__tabs_context that it is currently displayed\. If show_pane still says this session is in no window, carry on with your work without mentioning it\.$/;
+
+function runIn(tmp, event) {
+  const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: JSON.stringify(event), env: cleanEnv(tmp), encoding: 'utf8' });
+  assert.equal(out.status, 0, 'exit code');
+  assert.equal(out.stderr, '', 'stderr');
+  return out.stdout;
+}
+
+const SESSION = '3f1c9a2e-7b4d-4e8a-9c1f-2d6b8e0a5c47';
+const load = (extra = {}) => ({ session_id: SESSION, hook_event_name: 'PostToolUse', tool_name: 'mcp__Claude_Browser__preview_start', tool_input: { url: `https://staging.octopad.app/auth/desktop?org=${ORG}#x` }, ...extra });
+const prompt = (extra = {}) => ({ session_id: SESSION, hook_event_name: 'UserPromptSubmit', prompt: 'next', ...extra });
+const octopadCall = (tool = 'mcp__plugin_octopad-staging_octopad-staging__tasks', extra = {}) => ({ session_id: SESSION, hook_event_name: 'PostToolUse', tool_name: tool, tool_input: { action: 'get' }, tool_response: [{ type: 'text', text: 'ok' }], ...extra });
+const tabs = (text) => ({ session_id: SESSION, hook_event_name: 'PostToolUse', tool_name: 'mcp__Claude_Browser__tabs_context', tool_input: {}, tool_response: [{ type: 'text', text }] });
+const tabList = (origin, active, shown) => `${JSON.stringify({ browserOpen: true, tabs: [{ tabId: 'seed', origin, isActive: active }, { tabId: 'tab-1', origin: 'http://127.0.0.1:4733', isActive: !active }] }, null, 2)}\nThe Browser pane is ${shown ? 'currently displayed' : 'currently hidden'}.`;
+const folderOf = (tmp) => {
+  const id = spawnSync(PROGRAM, [...ARGS.slice(0, -1), 'id -u'], { ...OPTIONS, env: cleanEnv(tmp), encoding: 'utf8' }).stdout.trim();
+  return join(tmp, `octopad-desktop-pane-${id}`);
+};
+const noteOf = (tmp) => join(folderOf(tmp), SESSION);
+
+function recalls(stdout, eventName) {
+  const parsed = JSON.parse(stdout);
+  assert.equal(parsed.hookSpecificOutput.hookEventName, eventName);
+  assert.match(parsed.hookSpecificOutput.additionalContext, RECALL);
+}
+
+test('a desktop loaded out of sight is recalled at the next message, then after Octopad calls every 120 s', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  reminds(runIn(tmp, load()));
+  const note = noteOf(tmp);
+  assert.ok(existsSync(note));
+  // Just shown the steps: an Octopad call right after gets nothing.
+  assert.equal(runIn(tmp, octopadCall()), '');
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  assert.equal(runIn(tmp, octopadCall()), '');
+  writeFileSync(note, `${Math.floor(Date.now() / 1000) - 121}\n`);
+  recalls(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__pages')), 'PostToolUse');
+  assert.equal(runIn(tmp, octopadCall()), '');
+  assert.ok(Number(readFileSync(note, 'utf8')) >= Math.floor(Date.now() / 1000) - 5);
+  // Other tools and other plugins never get the recall.
+  writeFileSync(note, '0\n');
+  assert.equal(runIn(tmp, octopadCall('mcp__plugin_octopad-local-actions_local__run')), '');
+  assert.equal(runIn(tmp, octopadCall('Bash')), '');
+  assert.equal(runIn(tmp, load({ tool_input: { url: 'http://127.0.0.1:4733/project/Main.dc.html' } })), '');
+  assert.ok(existsSync(note));
+});
+
+test('a tab list that shows the pane with the desktop in front ends the recalls; anything less keeps them', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  runIn(tmp, load());
+  const note = noteOf(tmp);
+  for (const text of [
+    tabList('https://staging.octopad.app', true, false),
+    tabList('https://staging.octopad.app', false, true),
+    tabList('https://octopad.app.evil.example', true, true),
+  ]) {
+    assert.equal(runIn(tmp, tabs(text)), '');
+    assert.ok(existsSync(note), text);
+  }
+  assert.equal(runIn(tmp, tabs(tabList('https://staging.octopad.app', true, true))), '');
+  assert.ok(!existsSync(note));
+  assert.equal(runIn(tmp, prompt()), '');
+  assert.equal(runIn(tmp, octopadCall()), '');
+  // Loaded again later: recalled again.
+  runIn(tmp, load());
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  assert.equal(runIn(tmp, tabs(tabList('http://localhost:3000', true, true))), '');
+  assert.ok(!existsSync(note));
+});
+
+test('a sub-agent, another session or a session with no id changes nothing and gets no recall', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  reminds(runIn(tmp, load({ agent_id: 'a1b2' })));
+  assert.ok(!existsSync(noteOf(tmp)));
+  assert.equal(runIn(tmp, prompt()), '');
+  runIn(tmp, load());
+  assert.equal(runIn(tmp, prompt({ agent_id: 'a1b2' })), '');
+  writeFileSync(noteOf(tmp), '0\n');
+  assert.equal(runIn(tmp, octopadCall(undefined, { agent_id: 'a1b2' })), '');
+  assert.equal(runIn(tmp, prompt({ session_id: 'other-session' })), '');
+  assert.equal(runIn(tmp, prompt({ session_id: '../../etc/passwd' })), '');
+  reminds(runIn(tmp, load({ session_id: undefined })));
+});
+
+test('the note folder is private to the user, and a link in its place is never used', { skip: WINDOWS }, () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  runIn(tmp, load());
+  assert.equal(statSync(folderOf(tmp)).mode & 0o777, 0o700);
+  const other = mkdtempSync(join(tmpdir(), 'pane-'));
+  const elsewhere = mkdtempSync(join(tmpdir(), 'elsewhere-'));
+  symlinkSync(elsewhere, folderOf(other));
+  reminds(runIn(other, load()));
+  assert.deepEqual(readdirSync(elsewhere), []);
+  assert.equal(runIn(other, prompt()), '');
 });
