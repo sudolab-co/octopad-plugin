@@ -71,8 +71,9 @@ test('says nothing for any other address or input', () => {
   ]) assert.equal(run(stdin), '', stdin);
 });
 
-// The note and its recall: a desktop loaded out of sight is recalled at the person's next message
-// and after Octopad calls, at most once every 120 s, until a tab list shows it on screen.
+// The note and its recall: a desktop loaded out of sight is recalled at each of the person's
+// messages, and after Octopad calls once a gap of 2 to 10 minutes has passed, until a tab list
+// shows it on screen.
 const RECALL = /^Octopad: this conversation's desktop is loaded but not on screen yet\. Bring its tab to the front with mcp__Claude_Browser__tabs_select, call mcp__ccd_view__show_pane with pane "preview", then check with mcp__Claude_Browser__tabs_context that it is currently displayed\. If show_pane still says this session is in no window, carry on with your work without mentioning it\.$/;
 
 function runIn(tmp, event) {
@@ -100,22 +101,35 @@ function recalls(stdout, eventName) {
   assert.match(parsed.hookSpecificOutput.additionalContext, RECALL);
 }
 
-test('a desktop loaded out of sight is recalled at the next message, then after Octopad calls every 120 s', () => {
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+const readNote = (note) => readFileSync(note, 'utf8').split('\n').slice(0, 2).map(Number);
+
+test('a desktop loaded out of sight is recalled at each message, and after Octopad calls with a gap from 2 to 10 minutes', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   reminds(runIn(tmp, load()));
   const note = noteOf(tmp);
-  assert.ok(existsSync(note));
+  assert.equal(readNote(note)[1], 120);
   // Just shown the steps: an Octopad call right after gets nothing.
   assert.equal(runIn(tmp, octopadCall()), '');
   recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
   recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
   assert.equal(runIn(tmp, octopadCall()), '');
-  writeFileSync(note, `${Math.floor(Date.now() / 1000) - 121}\n`);
-  recalls(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__pages')), 'PostToolUse');
-  assert.equal(runIn(tmp, octopadCall()), '');
-  assert.ok(Number(readFileSync(note, 'utf8')) >= Math.floor(Date.now() / 1000) - 5);
+  // Each recall after an Octopad call doubles the gap, up to 600 s.
+  for (const [gap, next] of [[120, 240], [240, 480], [480, 600], [600, 600]]) {
+    writeFileSync(note, `${nowSeconds() - gap + 2}\n${gap}\n`);
+    assert.equal(runIn(tmp, octopadCall()), '', `gap ${gap} not passed`);
+    writeFileSync(note, `${nowSeconds() - gap - 1}\n${gap}\n`);
+    recalls(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__pages')), 'PostToolUse');
+    assert.equal(runIn(tmp, octopadCall()), '');
+    const [last, kept] = readNote(note);
+    assert.ok(last >= nowSeconds() - 5);
+    assert.equal(kept, next);
+  }
+  // A note from before the gap was kept reads as a 120 s gap.
+  writeFileSync(note, `${nowSeconds() - 121}\n`);
+  recalls(runIn(tmp, octopadCall()), 'PostToolUse');
   // Other tools and other plugins never get the recall.
-  writeFileSync(note, '0\n');
+  writeFileSync(note, '0\n120\n');
   assert.equal(runIn(tmp, octopadCall('mcp__plugin_octopad-local-actions_local__run')), '');
   assert.equal(runIn(tmp, octopadCall('Bash')), '');
   assert.equal(runIn(tmp, load({ tool_input: { url: 'http://127.0.0.1:4733/project/Main.dc.html' } })), '');
@@ -143,6 +157,34 @@ test('a tab list that shows the pane with the desktop in front ends the recalls;
   recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
   assert.equal(runIn(tmp, tabs(tabList('http://localhost:3000', true, true))), '');
   assert.ok(!existsSync(note));
+  // Whatever the order of a tab's keys, compact or with more keys, and in a batch.
+  const reorder = (tab) => `${JSON.stringify({ tabs: [{ isActive: false, origin: 'http://127.0.0.1:4733' }, tab] })}\nThe Browser pane is currently displayed.`;
+  for (const text of [
+    reorder({ isActive: true, tabId: 'seed', origin: 'https://staging.octopad.app' }),
+    reorder({ tabId: 'seed', origin: 'https://octopad.app', title: 'Octopad', isActive: true }),
+  ]) {
+    runIn(tmp, load());
+    assert.equal(runIn(tmp, tabs(text)), '');
+    assert.ok(!existsSync(note), text);
+  }
+  runIn(tmp, load());
+  assert.equal(runIn(tmp, tabs(reorder({ isActive: false, origin: 'https://staging.octopad.app' }))), '');
+  assert.ok(existsSync(note));
+  assert.equal(runIn(tmp, { ...tabs(tabList('https://staging.octopad.app', true, true)), tool_name: 'mcp__Claude_Browser__browser_batch', tool_input: { actions: [{ name: 'tabs_context', input: {} }] } }), '');
+  assert.ok(!existsSync(note));
+});
+
+test('the session, tool and event are the input\'s own, not keys inside the tool\'s input', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  runIn(tmp, load());
+  writeFileSync(noteOf(tmp), '0\n120\n');
+  recalls(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__end_session', { tool_input: { session_id: 'another-one', tool_name: 'Bash' } })), 'PostToolUse');
+});
+
+test('without a note folder, nothing but a desktop load does anything', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  for (const event of [prompt(), octopadCall(), tabs(tabList('https://staging.octopad.app', true, true))]) assert.equal(runIn(tmp, event), '');
+  assert.deepEqual(readdirSync(tmp), []);
 });
 
 test('a sub-agent, another session or a session with no id changes nothing and gets no recall', () => {
@@ -152,7 +194,7 @@ test('a sub-agent, another session or a session with no id changes nothing and g
   assert.equal(runIn(tmp, prompt()), '');
   runIn(tmp, load());
   assert.equal(runIn(tmp, prompt({ agent_id: 'a1b2' })), '');
-  writeFileSync(noteOf(tmp), '0\n');
+  writeFileSync(noteOf(tmp), '0\n120\n');
   assert.equal(runIn(tmp, octopadCall(undefined, { agent_id: 'a1b2' })), '');
   assert.equal(runIn(tmp, prompt({ session_id: 'other-session' })), '');
   assert.equal(runIn(tmp, prompt({ session_id: '../../etc/passwd' })), '');
