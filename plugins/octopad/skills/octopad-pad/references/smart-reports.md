@@ -9,6 +9,7 @@
 5. Save each tab alone: `save` with `tab`, `expected_revision` (the `revision` the brief lists), `content` and its `through` as given; when nothing changed for it, the same save without `content`. A tab whose `through` reads none (a source could not be read) is saved without `through`, its text saying what could not be read. When the instruction reads outside Octopad and the tab's entry lacks "reads outside Octopad: yes", add `selection` {reads_outside: true} to that save. One tab's failure stops no other.
 6. Tell the person (the skill's section of that name).
 7. Then act on each goal line the result of Today's brief's save gives, as it says: a missing update, a missing figure, a passed deadline. It never delays or blocks a save.
+8. Then handle each link `context` listed under "Task links to review on the person's tasks", as the signed line there says. In your final reply, name the tasks you corrected in one line. Leave out the links you only confirmed.
 
 - Attention `context` serves in Today's brief outside every priority belongs to its `outside` section: weigh it like the rest.
 - A `get` showing a newer `text_revision` than the brief's `revision`: another session saved first. If its `read_through` is not earlier than your `through`, leave it; otherwise `context` with that `tab` and write it again.

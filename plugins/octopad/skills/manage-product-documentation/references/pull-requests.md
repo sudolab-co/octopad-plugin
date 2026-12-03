@@ -31,6 +31,7 @@ Prove it for the maintained set of every affected product:
 1. Determine documentation impact: none, existing-system change, new system, or technical-only. Record it on the PR in the repository's normal way, naming affected documents or carrying the proven negative receipt. `technical-only` does not imply `none` when durable architecture or an Engineering Reference changed.
 2. Link the existing Task to the PR through the `Octopad-Task:` line of its body, and a stream through the repository's normal fields; the spec's Direction links that Task or stream when it serves an accepted direction. To link an open pull request to its task, or to fix its line, edit the body (for example `gh pr edit`): Octopad reads the line again whenever the body changes.
 3. Once a pull request to the repository's default branch is open and ready for review, set its task `pending_review`: merging it closes the task, so get its acceptance before the merge.
+   - In the same turn, read the task's **Linked tasks** and correct each one this change makes wrong: the merge will close the task with no AI there to check them.
 4. Record exact head and base revisions on the pull request or Task. Re-check after material drift.
 5. Change the Architecture Map only under [its rule](documentation-model.md#architecture-map).
 6. Verify coverage as [Work from product intent](../SKILL.md#work-from-product-intent) says, using code, tests and the actual diff rather than the PR description alone.

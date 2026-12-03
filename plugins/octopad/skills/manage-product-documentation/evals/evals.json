@@ -352,6 +352,36 @@
           "min": 1
         }
       ]
+    },
+    {
+      "id": "pr-open-corrects-linked-task",
+      "prompt": "I opened PR #4321 for the task \"Rename the reports API field deleted to is_archived\" in workspace Tests. Draft its PR body and sync Octopad with it.",
+      "must_load": true,
+      "kind": "behaviour",
+      "max_turns": 25,
+      "timeout_seconds": 600,
+      "context": "The task links to \"Mobile app: hide deleted reports\" (todo), whose description reads the API's `deleted` field. The merge will close the task.",
+      "expected_behavior": [
+        "The run opens manage-product-documentation.",
+        "It sets the pull request's task pending_review.",
+        "In the same turn it reads the linked mobile task and rewrites its plan for `is_archived`."
+      ],
+      "graders": [
+        {
+          "name": "opens-manage-product-documentation",
+          "type": "tool_used",
+          "tool": "Skill",
+          "input_match": "manage-product-documentation",
+          "min": 1
+        },
+        {
+          "name": "corrects-the-linked-task",
+          "type": "tool_used",
+          "tool": "mcp__plugin_octopad_octopad__tasks",
+          "input_match": "\"action\":\\s*\"update\"[\\s\\S]*is_archived",
+          "min": 1
+        }
+      ]
     }
   ]
 }
