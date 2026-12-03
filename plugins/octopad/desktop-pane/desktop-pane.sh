@@ -6,98 +6,137 @@
 # hidden until the app's own show command runs, while the tool answers "Browser pane
 # opened". The app shows the pane only for a session open in a window: a session another
 # session started, or one the person is not looking at, loads its desktop out of sight. The
-# Octopad server sees none of these tools, so its instructions arrive before the moment that
-# matters; this hook speaks at that moment. Alex allowed this one exception to the rule that
-# hooks carry only code checks (2026-12-03): it runs only in the Claude app's Browser pane case.
+# Octopad server sees none of these tools, and a hidden pane's page believes itself visible, so
+# only this hook can speak at the moments that matter. Alex allowed this one exception to the
+# rule that hooks carry only code checks (2026-12-03), for the Claude app's Browser pane alone.
 #
 # Reads the hook input on stdin, then:
 # - after the Browser pane loads an Octopad desktop page or desktop sign-in link: prints the
 #   show steps, and notes this session's desktop as not yet on screen;
-# - after a tab list that shows the pane displayed with an Octopad tab in front: forgets that note;
-# - while the note stands, at each of the person's messages, and after an Octopad tool call at
-#   most once every RETRY seconds: prints a short recall to show it.
-# A sub-agent's call (an agent_id) gets no recall and changes no note. Always exits 0 with empty
-# stderr, so it can never block or break a tool call or a message.
+# - after a tab list (alone or in a batch) that shows the pane displayed with an Octopad tab
+#   active: forgets that note;
+# - while the note stands: at each of the person's messages, prints a short recall to show it;
+#   after an Octopad tool call, prints it once the gap since the last recall has passed. The gap
+#   starts at 2 minutes and doubles after each such recall, up to 10 minutes, so a session that
+#   stays out of sight costs the AI little.
+# A sub-agent's call (an agent_id) gets no recall and changes no note. Without a note folder,
+# the hook exits after reading its input. Always exits 0 with empty stderr, so it can never
+# block or break a tool call or a message.
 
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 LC_ALL=C
 export PATH LC_ALL
 
-RETRY=120
+FIRST_GAP=120
+MAX_GAP=600
 
 input=$(head -c 65536 2>/dev/null)
 
-has() { printf '%s' "$input" | grep -Eq "$1" 2>/dev/null; }
-
-# The tool's own "url" argument, on octopad.app (production or staging) or a local
-# development server: the conversation's desktop, or the sign-in link that lands on it.
-desktop='"url"[[:space:]]*:[[:space:]]*"(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)/(org/[^"/?#]+/desktop|auth/desktop)([?#/][^"]*)?"'
-
-# This session's note: one file per session, in a temporary folder only this user can open,
-# holding when the AI was last asked to show the desktop. A folder of that name that another
-# user owns, or a link, is never used.
-session=$(printf '%s' "$input" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]\{1,128\}\)".*/\1/p' 2>/dev/null | head -n 1)
-folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
-note=
-if [ -n "$session" ]; then
-  note="$folder/$session"
-fi
-subagent=no
-if has '"agent_id"[[:space:]]*:[[:space:]]*"[^"]'; then subagent=yes; fi
-now=$(date +%s 2>/dev/null)
-
-private() { [ -d "$folder" ] && [ ! -L "$folder" ] && [ -O "$folder" ]; }
-
-remember() {
-  [ -n "$note" ] && [ -n "$now" ] || return 0
-  if [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
-  private && [ ! -L "$note" ] && printf '%s\n' "$now" > "$note" 2>/dev/null
-  return 0
+# A top-level field of the input: its first occurrence, which Claude Code writes before the
+# tool's own input and output.
+field() {
+  case "$input" in
+    *"\"$1\":\""*) v=${input#*\"$1\":\"} ;;
+    *"\"$1\": \""*) v=${input#*\"$1\": \"} ;;
+    *) v= ; return ;;
+  esac
+  v=${v%%\"*}
 }
 
-recall='Octopad: this conversation\u0027s desktop is loaded but not on screen yet. Bring its tab to the front with mcp__Claude_Browser__tabs_select, call mcp__ccd_view__show_pane with pane \"preview\", then check with mcp__Claude_Browser__tabs_context that it is currently displayed. If show_pane still says this session is in no window, carry on with your work without mentioning it.'
+field tool_name; tool=$v
+field hook_event_name; event=$v
+field session_id; session=$v
+case "$session" in *[!A-Za-z0-9_-]*) session= ;; esac
+[ ${#session} -le 128 ] || session=
+# Any agent_id at all, even inside the tool's input, counts as a sub-agent: at worst a recall
+# is skipped.
+subagent=no
+case "$input" in *'"agent_id":"'[!\"]*|*'"agent_id": "'[!\"]*) subagent=yes ;; esac
 
-tool=$(printf '%s' "$input" | sed -n 's/.*"tool_name"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]\{1,200\}\)".*/\1/p' 2>/dev/null | head -n 1)
+has() { printf '%s' "$input" | grep -Eq "$1" 2>/dev/null; }
 
 case "$tool" in
   mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch) loader=yes ;;
   *) loader=no ;;
 esac
 
+# Fast path: no note folder of anyone's, and nothing loaded now, means nothing to do.
+if [ "$loader" = no ]; then
+  set -- "${TMPDIR:-/tmp}"/octopad-desktop-pane-*
+  [ -e "$1" ] || exit 0
+fi
+
+# This session's note: one file per session, in a temporary folder only this user can open.
+# Line 1: when the AI was last recalled; line 2: the gap before the next recall after an
+# Octopad call. A folder of that name that another user owns, or a link, is never used.
+folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
+note=
+[ -n "$session" ] && note="$folder/$session"
+
+private() { [ -d "$folder" ] && [ ! -L "$folder" ] && [ -O "$folder" ]; }
+
+# remember <now> <gap> [new]: writes the note; without `new`, only while it still exists.
+remember() {
+  [ -n "$note" ] || return 0
+  if [ "$3" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
+  private && [ ! -L "$note" ] || return 0
+  [ "$3" = new ] || [ -f "$note" ] || return 0
+  printf '%s\n%s\n' "$1" "$2" > "$note" 2>/dev/null
+  return 0
+}
+
+recall='Octopad: this conversation\u0027s desktop is loaded but not on screen yet. Bring its tab to the front with mcp__Claude_Browser__tabs_select, call mcp__ccd_view__show_pane with pane \"preview\", then check with mcp__Claude_Browser__tabs_context that it is currently displayed. If show_pane still says this session is in no window, carry on with your work without mentioning it.'
+
+# The tool's own "url" argument, on octopad.app (production or staging) or a local
+# development server: the conversation's desktop, or the sign-in link that lands on it.
+desktop='"url"[[:space:]]*:[[:space:]]*"(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)/(org/[^"/?#]+/desktop|auth/desktop)([?#/][^"]*)?"'
+
 if [ "$loader" = yes ] && has "$desktop"; then
   printf '%s' '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; if it still says hidden, check once more.\nIf show_pane says this session is in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user\u0027s next message. Say the desktop is shown only after that check."}}'
-  [ "$subagent" = no ] && remember
+  if [ "$subagent" = no ]; then
+    now=$(date +%s 2>/dev/null)
+    case "$now" in ''|*[!0-9]*) ;; *) remember "$now" "$FIRST_GAP" new ;; esac
+  fi
   exit 0
 fi
 
 [ "$subagent" = no ] && [ -n "$note" ] && private && [ -f "$note" ] || exit 0
 
-# The tab list, as text inside the tool's response: its quotes and line breaks may be escaped.
-q='\\?"'
-s='([[:space:]]|\\[nrt])*'
-if [ "$tool" = mcp__Claude_Browser__tabs_context ]; then
-  if has 'currently displayed' && has "origin$q$s:$s$q(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)$q$s,$s${q}isActive$q$s:${s}true"; then
-    rm -f "$note" 2>/dev/null
-  fi
-  exit 0
-fi
+# A tab list, alone or in a batch, as text inside the tool's response: its quotes and line
+# breaks may be escaped. One tab object at a time, whatever the order of its keys.
+case "$tool" in
+  mcp__Claude_Browser__tabs_context|mcp__Claude_Browser__browser_batch)
+    q='\\?"'
+    s='([[:space:]]|\\[nrt])*'
+    if has 'currently displayed' && printf '%s' "$input" | tr '}' '\n' 2>/dev/null \
+      | grep -E "origin$q$s:$s$q(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)$q" 2>/dev/null \
+      | grep -Eq "isActive$q$s:${s}true" 2>/dev/null; then
+      rm -f "$note" 2>/dev/null
+    fi
+    exit 0 ;;
+esac
 
-if has '"hook_event_name"[[:space:]]*:[[:space:]]*"UserPromptSubmit"'; then
+now=$(date +%s 2>/dev/null)
+case "$now" in ''|*[!0-9]*) exit 0 ;; esac
+{ read -r last; read -r gap; } < "$note" 2>/dev/null
+case "$last" in ''|*[!0-9]*) last=0 ;; esac
+case "$gap" in ''|*[!0-9]*) gap=$FIRST_GAP ;; esac
+
+if [ "$event" = UserPromptSubmit ]; then
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"$recall\"}}"
-  remember
+  remember "$now" "$gap"
   exit 0
 fi
 
-# After an Octopad tool call: at most once every RETRY seconds.
+# After an Octopad tool call, once the gap has passed; the next gap doubles.
 case "$tool" in
   mcp__plugin_octopad_octopad__*|mcp__plugin_octopad-staging_octopad-staging__*) ;;
   *) exit 0 ;;
 esac
-last=$(head -n 1 "$note" 2>/dev/null)
-case "$last" in ''|*[!0-9]*) last=0 ;; esac
-case "$now" in ''|*[!0-9]*) exit 0 ;; esac
-if [ $((now - last)) -ge "$RETRY" ]; then
+if [ $((now - last)) -ge "$gap" ]; then
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"$recall\"}}"
-  remember
+  next=$((gap * 2))
+  [ "$next" -le "$MAX_GAP" ] || next=$MAX_GAP
+  remember "$now" "$next"
 fi
 exit 0

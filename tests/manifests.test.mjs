@@ -96,8 +96,10 @@ test('the desktop pane hook runs after the Claude app Browser pane loads a page 
   const matcher = 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch|mcp__Claude_Browser__tabs_context|mcp__plugin_octopad.*';
   // The other PostToolUse entry reports a skill opening (matcher `Skill`).
   assert.deepEqual(entries.map((entry) => entry.matcher).sort(), ['Skill', matcher]);
-  // Read as a regular expression: the Browser pane tools the hook needs and every Octopad tool, nothing else.
-  const pattern = new RegExp(`^(${matcher})$`);
+  // Claude Code tests this matcher as an unanchored regular expression: it reaches the Browser pane
+  // tools the hook needs and every Octopad tool (and any tool whose name contains one), and the
+  // script keeps only those (tests/desktop-pane.test.mjs).
+  const pattern = new RegExp(matcher);
   for (const tool of ['mcp__Claude_Browser__navigate', 'mcp__Claude_Browser__tabs_context', 'mcp__plugin_octopad_octopad__tasks', 'mcp__plugin_octopad-staging_octopad-staging__desktop']) assert.match(tool, pattern);
   for (const tool of ['Bash', 'mcp__Claude_Browser__computer', 'mcp__github__get_issue']) assert.doesNotMatch(tool, pattern);
   assert.deepEqual(entries.find((entry) => entry.matcher !== 'Skill'), {
