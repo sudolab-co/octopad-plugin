@@ -1,5 +1,10 @@
 # Changelog
 
+## 39.1.0 - Unreleased
+
+- Octoplan 12.2.0: once a plan is written, the AI marks the stream with the tag `octoplanned` instead of adding " (octoplanned)" to its name, so the name stays the short label people read in lists. A planning-only request still gets neither. Streams named with the suffix before this version keep their names.
+- Works with any Octopad server.
+
 ## 39.0.0 - Unreleased
 
 In Claude Code, your Octopad Desktop can now show what your AI does on your machine while the Desktop is open.

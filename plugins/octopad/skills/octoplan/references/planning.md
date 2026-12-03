@@ -75,7 +75,7 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
 ## Write the plan into Octopad
 
 - Write the tasks, subtasks and dependencies once. Reread each task as saved and fix any missing heading, route or reason.
-- Add ` (octoplanned)` to the stream's name. For a planning-only request, instead post a stream update saying the plan is `Not authorized for delivery`, and stop.
+- Add the tag `octoplanned` to the stream, keeping its other tags: `work_streams` `update` replaces the whole set. For a planning-only request, instead post a stream update saying the plan is `Not authorized for delivery`, and stop.
 
 ## Propose delivery
 
