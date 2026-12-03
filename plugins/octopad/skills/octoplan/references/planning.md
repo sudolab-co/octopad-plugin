@@ -95,7 +95,7 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
 ### Record the mandate
 
 Before the launch, never only in chat:
-- Post one stream update with `work_streams` `set_status`: in `line`, the date, the mode, and the allowed effects with their targets; in `note`, the limits and the user's decisive words.
+- Post one stream update with `work_streams` `set_status`: in `line`, the mode and the allowed effects with their targets, in plain words; in `note`, the limits and the user's decisive words.
 - Make each task's `What` match the effects the answer allows.
 - Where `work_streams` offers no `set_status`, every update this skill posts or reads is a comment on the plan's first task instead.
 

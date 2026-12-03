@@ -3,6 +3,7 @@
 ## 39.1.0 - Unreleased
 
 - Octoplan 12.2.0: once a plan is written, the AI marks the stream with the tag `octoplanned` instead of adding " (octoplanned)" to its name, so the name stays the short label people read in lists. A planning-only request still gets neither. Streams named with the suffix before this version keep their names.
+- Octoplan 12.2.0: the stream updates an Octoplan posts read as plain sentences. The mandate's update says the mode and what agents may do in its line, without the date Octopad already shows beside it; the supervisor's update says in its line that it now supervises the plan, and puts its session and runtime in the note, before the mandate.
 - Works with any Octopad server.
 
 ## 39.0.0 - Unreleased
