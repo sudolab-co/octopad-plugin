@@ -45,7 +45,11 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
   const server = Object.keys(json(join(PLUGIN, '.mcp.json')).mcpServers)[0];
   const handlers = (hooks) => (hooks.UserPromptSubmit ?? []).flatMap((entry) => entry.hooks);
   const claude = handlers(manifests.claude.hooks);
-  assert.deepEqual(claude, [{ type: 'mcp_tool', server: `plugin:${manifests.claude.name}:${server}`, tool: 'turn_reminder', timeout: 10 }]);
+  assert.deepEqual(claude, [
+    { type: 'mcp_tool', server: `plugin:${manifests.claude.name}:${server}`, tool: 'turn_reminder', timeout: 10 },
+    // The desktop pane hook's recall at the person's message (tests/desktop-pane.test.mjs).
+    { type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', shell: 'bash', timeout: 10 },
+  ]);
   assert.equal(manifests.codex.hooks, './hooks.codex.json');
   // Claude Code also loads hooks/hooks.json: it holds only the mod, so no classic hook runs twice.
   assert.deepEqual(json(join(PLUGIN, 'hooks', 'hooks.json')), { modules: ['./register.ts'] });
@@ -79,7 +83,7 @@ test('every command hook asks for bash, so Claude Code never runs it in PowerShe
   const commands = Object.values(manifests.claude.hooks)
     .flatMap((entries) => entries.flatMap((entry) => entry.hooks))
     .filter((hook) => hook.type === 'command');
-  assert.equal(commands.length, 2);
+  assert.equal(commands.length, 3);
   for (const hook of commands) {
     assert.equal(hook.shell, 'bash', hook.command);
     // The exec form (`args`) spawns `command` directly and skips `shell`.
@@ -87,12 +91,17 @@ test('every command hook asks for bash, so Claude Code never runs it in PowerShe
   }
 });
 
-test('the desktop pane hook runs after the Claude app Browser pane loads a page, in Claude Code only', () => {
+test('the desktop pane hook runs after the Claude app Browser pane loads a page or lists its tabs, and after Octopad calls, in Claude Code only', () => {
   const entries = manifests.claude.hooks.PostToolUse ?? [];
+  const matcher = 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch|mcp__Claude_Browser__tabs_context|mcp__plugin_octopad.*';
   // The other PostToolUse entry reports a skill opening (matcher `Skill`).
-  assert.deepEqual(entries.map((entry) => entry.matcher).sort(), ['Skill', 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch']);
+  assert.deepEqual(entries.map((entry) => entry.matcher).sort(), ['Skill', matcher]);
+  // Read as a regular expression: the Browser pane tools the hook needs and every Octopad tool, nothing else.
+  const pattern = new RegExp(`^(${matcher})$`);
+  for (const tool of ['mcp__Claude_Browser__navigate', 'mcp__Claude_Browser__tabs_context', 'mcp__plugin_octopad_octopad__tasks', 'mcp__plugin_octopad-staging_octopad-staging__desktop']) assert.match(tool, pattern);
+  for (const tool of ['Bash', 'mcp__Claude_Browser__computer', 'mcp__github__get_issue']) assert.doesNotMatch(tool, pattern);
   assert.deepEqual(entries.find((entry) => entry.matcher !== 'Skill'), {
-    matcher: 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch',
+    matcher,
     hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', shell: 'bash', timeout: 10 }],
   });
   assert.ok(existsSync(join(PLUGIN, 'desktop-pane', 'desktop-pane.sh')));

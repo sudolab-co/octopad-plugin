@@ -1,5 +1,11 @@
 # Changelog
 
+## 39.3.0 - Unreleased
+
+- In the Claude desktop app, when your AI loads the Octopad Desktop in its Browser pane but cannot put it on screen (a session started by another session, or one you are not looking at), the plugin now reminds it to show the Desktop at each of your messages, and after its Octopad calls at most once every two minutes, until a tab list shows the Desktop on screen. If the app still cannot show it, the AI carries on with its work without mentioning it. Sub-agents get no reminder.
+- The Desktop pane hook keeps one small file per session, holding only when it last reminded the AI, in a temporary folder only you can open. The repository README says so under "What runs on your machine".
+- Works with any Octopad server.
+
 ## 39.2.0 - Unreleased
 
 - Octopad Pad 11.3.0: after saving the Pad, the AI handles the task links to review that `pad` `context` lists on the person's tasks (a merged pull request flags its task's links). It confirms without a word each link whose task still holds, asks the person before correcting one the change made wrong, and names the tasks it corrected in one line.
