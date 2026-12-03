@@ -227,7 +227,7 @@
       "id": 38,
       "prompt": "Plan an Octoplan for the search stream, but launch nothing: for now I only want the plan in Octopad.",
       "should_trigger": true,
-      "expected_behavior": "Runs the brief, the draft and its review (one reviewer, or two when the review rule asks), then writes the tasks once. Because the request is planning only: no '(octoplanned)' suffix on the stream's name, one stream update saying the plan is 'Not authorized for delivery', no autonomy question, no mandate, no supervisor launch."
+      "expected_behavior": "Runs the brief, the draft and its review (one reviewer, or two when the review rule asks), then writes the tasks once. Because the request is planning only: no 'octoplanned' tag on the stream, one stream update saying the plan is 'Not authorized for delivery', no autonomy question, no mandate, no supervisor launch."
     },
     {
       "id": 39,
