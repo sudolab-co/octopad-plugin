@@ -2,7 +2,7 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or how a system works as an analysis establishes it. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 4.0.0
+Version: 5.0.0
 
 # Where knowledge is written
 
@@ -25,18 +25,21 @@ Choose where each piece of durable workspace context belongs:
 
 - Never keep or offer research or analysis for one decision as an ordinary page: cite the decisive sources in that Decision's rationale.
 - Put material later sessions need for bounded work on a working page of its real task or active stream.
-- Keep on a working page only what another session, or a person working on that task or stream, will need and cannot find elsewhere.
+- Open each working page with one line on what it is for, then organize it by that purpose: a research by question, sources and findings; a test by protocol, runs and verdict; a design by options, criteria and choice.
+- Write each finding with the conditions it holds under and its exact reference. When a finding changes, edit it in place.
+- Write a next step on a working page only when no field of its task or stream gives it.
 - Move lasting findings to their proper home: Key Information, a reference page, or an open task they inform.
 - When you record a limit of a product system that whoever designs or judges it must take into account, open the `manage-product-documentation` skill, section "Record what work establishes about a system", and put the limit where it says, never on the working page.
 - When lasting knowledge has no home, create one (a page, in the folder that fits if one does, or Key Information) and say where.
-- Keep operational consent, supervision and receipts with their work, where they stay readable after archiving.
-- When you hand the work over:
-  1. Finish moving lasting findings.
-  2. Keep as an ordinary page each working page that is, as a whole, reference that outlives the effort: `pages` `update` with `working_page: false`.
-  3. Archive the rest: `pages` `update` with `folder_id` set to the Archive folder.
-- When a delivery ends inside a stream that goes on, archive only that delivery's own pages, and leave the stream and its other work active.
-- When the work reopens, take the pages it needs out of Archive.
-- Never delete a working page silently: when the workspace needs room, propose to the user deleting archived working pages.
+- When you set a task `pending_review`, `done` or `cancelled`, or a stream `completed` or `cancelled`, review each of its working pages:
+  1. Move each finding later work needs to its home, and read that home back.
+  2. Point each record that cites the page to that home.
+  3. Keep as an ordinary page each working page that is, as a whole, reference that outlives the effort: `pages` `update` with `working_page: false`.
+  4. Tell the user what moved where.
+  5. Record the review with `working_pages: "reviewed"` in the task's or stream's update.
+- When a delivery ends inside a stream that goes on, review only that delivery's own pages, skip step 5, and move each page you did not keep to the trash with `pages` `delete`. Leave the stream and its other work active.
+- Where `working_pages` offers no `"reviewed"`, archive each working page you did not keep, instead of step 5 or the trash: `pages` `update` with `folder_id` set to the Archive folder.
+- When the work reopens, take the pages it needs out of Archive, or out of the trash with `pages` `restore`.
 
 Octopad keeps only processed information. Raw material is a source not yet worked down to what matters: a transcript, a recording, an export, an email thread, a screenshot of messages, the full output of a research or an analysis.
 - Record what matters from it, and tell the user you kept the extract, not the original.
