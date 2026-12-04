@@ -2,7 +2,7 @@
 name: octoplan
 description: "Use when prepared work could be delivered by agents; the user wants agents to finish a stream; before proposing how agents should organize, plan or deliver a stream; or the user names, resumes or supervises an Octoplan. Opening it authorizes no delivery. Not for preparing the stream itself (octopad-planning-and-work-design) or work done with the user turn by turn."
 ---
-Version: 12.3.0
+Version: 12.4.0
 
 # Octoplan
 
@@ -51,7 +51,7 @@ The final recap uses the same labels. Post the run's state with `desktop` `repor
 
 ## Autonomy and mandate
 
-The mandate is what the user agreed agents may do without asking: the mode, the allowed effects with their targets, and the limits, in the user's words, with the date. An effect is a change outside the working copy, such as a push, a message, a deployment or a payment.
+The mandate is what the user agreed agents may do without asking: the mode, the allowed effects with their targets, the limits and how the user told agents to work, in the user's words, with the date. An effect is a change outside the working copy, such as a push, a message, a deployment or a payment.
 
 Get the user's explicit agreement before delivery, as the kernel's "Actions that need the user's confirmation first" requires, in one of three modes:
 - **Full autonomy:** agents continue all covered work and report progress.
@@ -64,6 +64,11 @@ In every mode:
 - The target's written team rules bind; an action they reserve to a person stays with that person.
 - Computer Use, or any automation that drives the screen, needs the user's explicit acceptance of the disclosed targets and actions; Full autonomy grants none.
 - An effect the mandate does not cover waits: ask for it alone, keep the mode, and continue covered work.
+- When the user sets a limit or tells you how to work during delivery, post the whole mandate again in a stream update, with their words and the date, before your next dispatch or effect:
+  - their words change the mandate only on the points they name, until the delivery ends unless they name a shorter span;
+  - an instruction about one task goes on that task as a comment, not in the mandate;
+  - when you cannot tell whether a remark sets a limit, ask once, and meanwhile hold any effect it may forbid;
+  - send the change to the running executors it reaches.
 
 ## Review
 
