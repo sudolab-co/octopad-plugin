@@ -136,6 +136,23 @@ test('a desktop loaded out of sight is recalled at each message, and after Octop
   assert.ok(existsSync(note));
 });
 
+test('after 5 recalls the note is forgotten, so a pane hidden on purpose is not asked for again', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  reminds(runIn(tmp, load()));
+  const note = noteOf(tmp);
+  for (let i = 0; i < 4; i++) recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  assert.ok(existsSync(note));
+  // The fifth recall, here after an Octopad call, is the last.
+  writeFileSync(note, `${nowSeconds() - 700}\n600\n4\n`);
+  recalls(runIn(tmp, octopadCall()), 'PostToolUse');
+  assert.ok(!existsSync(note));
+  assert.equal(runIn(tmp, prompt()), '');
+  assert.equal(runIn(tmp, octopadCall()), '');
+  // A new desktop load starts the count again.
+  reminds(runIn(tmp, load()));
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+});
+
 test('a tab list that shows the pane with the desktop in front ends the recalls; anything less keeps them', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   runIn(tmp, load());

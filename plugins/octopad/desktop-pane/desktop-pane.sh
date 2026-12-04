@@ -7,8 +7,8 @@
 # opened". The app shows the pane only for a session open in a window: a session another
 # session started, or one the person is not looking at, loads its desktop out of sight. The
 # Octopad server sees none of these tools, and a hidden pane's page believes itself visible, so
-# only this hook can speak at the moments that matter. Alex allowed this one exception to the
-# rule that hooks carry only code checks (2026-12-03), for the Claude app's Browser pane alone.
+# only this hook can speak at the moments that matter. It is the one exception to the rule that
+# hooks carry only code checks, for the Claude app's Browser pane alone.
 #
 # Reads the hook input on stdin, then:
 # - after the Browser pane loads an Octopad desktop page or desktop sign-in link: prints the
@@ -18,7 +18,8 @@
 # - while the note stands: at each of the person's messages, prints a short recall to show it;
 #   after an Octopad tool call, prints it once the gap since the last recall has passed. The gap
 #   starts at 2 minutes and doubles after each such recall, up to 10 minutes, so a session that
-#   stays out of sight costs the AI little.
+#   stays out of sight costs the AI little. After 5 recalls the note is forgotten: a person who
+#   hid the pane or closed the desktop on purpose is not asked again for the rest of the session.
 # A sub-agent's call (an agent_id) gets no recall and changes no note. Without a note folder,
 # the hook exits after reading its input. Always exits 0 with empty stderr, so it can never
 # block or break a tool call or a message.
@@ -29,6 +30,7 @@ export PATH LC_ALL
 
 FIRST_GAP=120
 MAX_GAP=600
+MAX_RECALLS=5
 
 input=$(head -c 65536 2>/dev/null)
 
@@ -68,20 +70,22 @@ fi
 
 # This session's note: one file per session, in a temporary folder only this user can open.
 # Line 1: when the AI was last recalled; line 2: the gap before the next recall after an
-# Octopad call. A folder of that name that another user owns, or a link, is never used.
+# Octopad call; line 3: how many recalls it has had. A folder of that name that another user owns, or a link, is never used.
 folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
 note=
 [ -n "$session" ] && note="$folder/$session"
 
 private() { [ -d "$folder" ] && [ ! -L "$folder" ] && [ -O "$folder" ]; }
 
-# remember <now> <gap> [new]: writes the note; without `new`, only while it still exists.
+# remember <now> <gap> <recalls> [new]: writes the note; without `new`, only while it still
+# exists. Past MAX_RECALLS recalls, forgets it instead.
 remember() {
   [ -n "$note" ] || return 0
-  if [ "$3" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
+  if [ "$4" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
   private && [ ! -L "$note" ] || return 0
-  [ "$3" = new ] || [ -f "$note" ] || return 0
-  printf '%s\n%s\n' "$1" "$2" > "$note" 2>/dev/null
+  [ "$4" = new ] || [ -f "$note" ] || return 0
+  if [ "$3" -ge "$MAX_RECALLS" ]; then rm -f "$note" 2>/dev/null; return 0; fi
+  printf '%s\n%s\n%s\n' "$1" "$2" "$3" > "$note" 2>/dev/null
   return 0
 }
 
@@ -95,7 +99,7 @@ if [ "$loader" = yes ] && has "$desktop"; then
   printf '%s' '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; if it still says hidden, check once more.\nIf show_pane says this session is in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user\u0027s next message. Say the desktop is shown only after that check."}}'
   if [ "$subagent" = no ]; then
     now=$(date +%s 2>/dev/null)
-    case "$now" in ''|*[!0-9]*) ;; *) remember "$now" "$FIRST_GAP" new ;; esac
+    case "$now" in ''|*[!0-9]*) ;; *) remember "$now" "$FIRST_GAP" 0 new ;; esac
   fi
   exit 0
 fi
@@ -118,13 +122,14 @@ esac
 
 now=$(date +%s 2>/dev/null)
 case "$now" in ''|*[!0-9]*) exit 0 ;; esac
-{ read -r last; read -r gap; } < "$note" 2>/dev/null
+{ read -r last; read -r gap; read -r count; } < "$note" 2>/dev/null
 case "$last" in ''|*[!0-9]*) last=0 ;; esac
 case "$gap" in ''|*[!0-9]*) gap=$FIRST_GAP ;; esac
+case "$count" in ''|*[!0-9]*) count=0 ;; esac
 
 if [ "$event" = UserPromptSubmit ]; then
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"$recall\"}}"
-  remember "$now" "$gap"
+  remember "$now" "$gap" $((count + 1))
   exit 0
 fi
 
@@ -137,6 +142,6 @@ if [ $((now - last)) -ge "$gap" ]; then
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"$recall\"}}"
   next=$((gap * 2))
   [ "$next" -le "$MAX_GAP" ] || next=$MAX_GAP
-  remember "$now" "$next"
+  remember "$now" "$next" $((count + 1))
 fi
 exit 0
