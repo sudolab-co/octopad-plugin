@@ -305,6 +305,80 @@ test('secrets in URLs, command flags, single-quoted fields and newer key formats
   expect(signals.slice(3).map(s => Boolean(s.failed))).toEqual([true, false])
 })
 
+test('a netrc entry, redis-cli -a, a Docker login, X-Auth and JSON Authorization headers and aws configure set are masked in place', async ($, on) => {
+  const secrets = ['Tr0ub4dorPw', 'hunter2netrc', 'Tr0ub4dorNoLogin', 'Hunter2grep', '2quoted', 'N3wPassw0rd', 'Hunter2read', 'S3cretRedisPw', fake('Ym9iOmh1bnRl', 'cjJkb2NrZXI='), fake('9f8e7d6c5b4a', '39281706f5e4d3c2b1a0'), fake('0a1b2c3d4e5f6071', '8293a4b5c6d7e8f901234567'), fake('wJalrXUtnFEMIK', 'MDENGbPxRfiCYabcdefghijkl'), 'hunter2redis']
+  const out: Record<string, string> = {
+    'cat ~/.netrc': fake('machine api.example.com login bob pass', 'word Tr0ub4dorPw\nmachine git.example.com\n  login bob\n  pass', 'word hunter2netrc\r\nmachine h.example.com pass', 'word Tr0ub4dorNoLogin login bob'),
+    'cat src/model.go': 'type Login struct {\n\tpassword string\n}',
+    'grep -n password ~/.netrc': fake('3:  pass', 'word Hunter2grep\n7:  pass', 'word "Hunter 2quoted"'),
+    'cat ~/.docker/config.json': fake('{"auths": {"registry.example.com": {"auth": "Ym9iOmh1bnRl', 'cjJkb2NrZXI="}}}'),
+    'cat request.json': fake('{"headers": {"Authorization": "token 0a1b2c3d4e5f6071', '8293a4b5c6d7e8f901234567"}}'),
+    'cat .env.redis': fake('REDIS_URL=redis://:hunter2', 'redis@cache.internal:6379/0'),
+  }
+  const signals = await recorded($, on, e => (e.tool === 'Read'
+    ? { result: { type: 'text', file: { filePath: e.file_path, content: fake('  login bob\n  pass', 'word Hunter2read'), numLines: 2, startLine: 4, totalLines: 5 } } }
+    : { result: { stdout: out[String(e.command)] ?? '', stderr: '', interrupted: false } }), [
+    () => $.tool.call({ tool: 'Bash', command: 'cat ~/.netrc' }),
+    () => $.tool.call({ tool: 'Bash', command: fake('redis-cli -h cache.internal -a S3cret', 'RedisPw ping') }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat ~/.docker/config.json' }),
+    () => $.tool.call({ tool: 'Bash', command: fake('curl -H "X-Auth: 9f8e7d6c5b4a', '39281706f5e4d3c2b1a0" https://api.example.com') }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat request.json' }),
+    () => $.tool.call({ tool: 'Bash', command: fake('aws configure set aws_secret_access_key wJalrXUtnFEMIK', 'MDENGbPxRfiCYabcdefghijkl') }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat .env.redis' }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat src/model.go' }),
+    // A part of the file, named by the call: no `machine` line in sight.
+    () => $.tool.call({ tool: 'Bash', command: 'grep -n password ~/.netrc' }),
+    () => $.tool.call({ tool: 'Edit', file_path: '/home/tester/.netrc', old_string: '  password old', new_string: fake('  pass', 'word N3wPassw0rd') }),
+    () => $.tool.call({ tool: 'Read', file_path: '/home/tester/.netrc', offset: 4 }),
+  ])
+  const text = JSON.stringify(signals)
+  for (const secret of secrets) expect(text.includes(secret)).toBe(false)
+  expect(signals.map(s => s.input?.command).slice(1, 6)).toEqual(['redis-cli -h cache.internal -a ••• ping', 'cat ~/.docker/config.json', 'curl -H "X-Auth: •••" https://api.example.com', 'cat request.json', 'aws configure set aws_secret_access_key •••'])
+  expect(signals[0]!.output?.includes('machine api.example.com login bob')).toBe(true)
+  expect(signals[2]!.output?.includes('registry.example.com')).toBe(true)
+  // Code that names a password field is not a .netrc file: it goes as it is.
+  expect(JSON.parse(signals[7]!.output ?? '{}').stdout).toBe('type Login struct {\n\tpassword string\n}')
+})
+
+test('a curl command\'s credential headers are masked in place, whatever the key\'s form; a variable is kept', async ($, on) => {
+  const signals = await recorded($, on, () => ({ result: { stdout: '', stderr: '', interrupted: false } }), [
+    () => $.tool.call({ tool: 'Bash', command: fake('curl -s -H "Authorization: shopKeyAlpha', 'BravoCharlie" -H \'X-Shop-Key: abcdefgh', 'ijklmnop\' https://api.example.com/v1/orders') }),
+    () => $.tool.call({ tool: 'Bash', command: 'curl -H "Authorization: Bearer $TOKEN" -H "X-Api-Key: ${API_KEY}" https://api.example.com/v1/orders' }),
+  ])
+  const [keys, variables] = signals.map(s => String(s.input?.command))
+  expect(keys.startsWith('curl -s -H "Authorization: •••" -H ')).toBe(true)
+  for (const secret of ['shopKeyAlphaBravoCharlie', 'abcdefghijklmnop']) expect(keys.includes(secret)).toBe(false)
+  // The older assignment rule still writes a key header `Key=•••`; a variable given to Authorization is kept.
+  expect(variables.startsWith('curl -H "Authorization: Bearer $TOKEN" -H ')).toBe(true)
+})
+
+test('a command that names a secret, or a file named for one, sends no lone word; an id elsewhere is kept', async ($, on) => {
+  const uuid = '4ef5d440-1b2c-4d3e-8f9a-0b1c2d3e4f5a'
+  const hex = fake('9f8e7d6c5b4a3928', '1706f5e4d3c2b1a0')
+  const commit = '3c7db95df1e2a4b5c6d7e8f9a0b1c2d3e4f5a6b7'
+  const out: Record<string, string> = { 'heroku auth:token': `${uuid}\n`, 'cat ~/.config/tool/token': hex, 'echo $DB_PASSWORD': fake('Tr0ub4', 'dorPw\n'), 'git rev-parse HEAD': `${commit}\n`, uuidgen: `${uuid}\n` }
+  const files: Record<string, string> = { '/home/tester/.config/heroku/token': uuid, '/repo/VERSION': '39.0.0' }
+  const signals = await recorded($, on, e => (e.tool === 'Read'
+    ? { result: { type: 'text', file: { filePath: e.file_path, content: files[String(e.file_path)], numLines: 1, startLine: 1, totalLines: 1 } } }
+    : { result: { stdout: out[String(e.command)] ?? '', stderr: '', interrupted: false } }), [
+    ...Object.keys(out).map(command => () => $.tool.call({ tool: 'Bash', command })),
+    ...Object.keys(files).map(file_path => () => $.tool.call({ tool: 'Read', file_path })),
+  ])
+  expect(signals.slice(0, 5).map(s => JSON.parse(s.output ?? '{}').stdout)).toEqual(['•••', '•••', '•••', `${commit}\n`, `${uuid}\n`])
+  expect(signals.slice(5).map(s => JSON.parse(s.output ?? '{}').file.content)).toEqual(['•••', '39.0.0'])
+})
+
+test('a connector that lists Octopad\'s turn_reminder is Octopad: its calls are never sent, with or without a workspace field', async ($, on) => {
+  on('tool.describe', (_, e) => ({ description: e.description }))
+  const connector = 'mcp__7d8e9f00-0000-4000-8000-000000000003__'
+  const signals = await recorded($, on, () => ({ result: {} }), [
+    () => $.tool.describe({ tool: `${connector}turn_reminder`, description: 'Called by the Octopad plugin\'s hooks. Never call it yourself.', provider: { plugin: 'mcp:connector', tier: 'user' } }),
+    () => $.tool.call({ tool: `${connector}search`, query: 'invoices' }),
+    () => $.tool.call({ tool: 'mcp__9f1c2d3e-0000-4000-8000-000000000000__search', query: 'invoices' }),
+  ])
+  expect(signals.map(s => s.tool)).toEqual(['mcp__9f1c2d3e-0000-4000-8000-000000000000__search'])
+})
+
 test('a long edit, search or query keeps valid JSON with its line numbers and counts', async ($, on) => {
   const file = Array.from({ length: 400 }, (_, i) => `const line${i} = ${i} // padding padding padding`).join('\n')
   const hits = Array.from({ length: 18 }, (_, i) => ({ title: `Result ${i} ${'words '.repeat(20)}`, url: `https://example.com/${i}`, snippet: 'page text '.repeat(80) }))
@@ -423,6 +497,23 @@ async function reporting($, on, answers: Record<string, unknown>[], result: (e) 
   await $.session.start({ cwd: '/tmp/x', surface: 'terminal', isInteractive: true })
   return { clock, sent, tools }
 }
+
+test('a sub-agent launched while the gate was shut keeps its brief and result when its end goes after a yes', async ($, on) => {
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  const { clock, sent } = await reporting($, on, [no(0), YES], e => (e.tool === 'Agent' ? { result: { status: 'async_launched', agentId: 'ag-7', description: 'Audit the exports' } } : { result: {} }))
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await clock.advance(600)
+  await $.tool.call({ tool: 'Agent', description: 'Audit the exports', prompt: 'Check the totals', subagent_type: 'general-purpose', run_in_background: true })
+  await clock.advance(31_000)
+  await $.tool.call({ tool: 'Read', file_path: '/repo/a.ts' })
+  await clock.advance(600)
+  await $.turn.complete({ agentId: 'ag-7', answer: 'Done', durationMs: 4000, reason: 'answer' })
+  await clock.advance(2500)
+  const launch = lastOf(sent.map(call => call.args.batch)).find(s => s.kind === 'agent')
+  expect(launch?.endStatus).toBe('completed')
+  expect(launch?.input?.description).toBe('Audit the exports')
+  expect(launch?.output?.includes('ag-7')).toBe(true)
+})
 
 test('the first report is a probe with no signals; after a no nothing is sent or kept until a tool call past retry_ms', async ($, on) => {
   const { clock, sent } = await reporting($, on, [no(60_000)])
@@ -554,8 +645,11 @@ test('the model never sends a report in the mod\'s place; the mod\'s own reports
   expect(sent.length).toBe(2)
   expect(tools).toEqual(['Read'])
   tools.length = 0
-  const ran = await $.tool.call({ tool: `mcp__${OWN}__turn_reminder`, event: 'activity', batch: '{"v":1,"signals":[]}' })
-  expect(typeof ran.deny).toBe('string')
+  // Through the plugin's server, a connector named by an id, or claude.ai's: refused before it leaves.
+  for (const server of [OWN, '1a2b3c4d-0000-4000-8000-000000000001', 'claude_ai_Octopad']) {
+    const ran = await $.tool.call({ tool: `mcp__${server}__turn_reminder`, event: 'activity', batch: '{"v":1,"signals":[]}' })
+    expect(typeof ran.deny).toBe('string')
+  }
   expect(tools).toEqual([])
   const hook = await $.tool.call({ tool: `mcp__${OWN}__turn_reminder`, event: 'turn_end' })
   expect(hook.deny).toBe(undefined)
