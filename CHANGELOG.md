@@ -2,7 +2,7 @@
 
 ## 39.5.0 - Unreleased
 
-- Octoplan 12.4.0: when you set a limit or tell the supervisor how agents should work during a delivery, it posts the whole mandate again on the stream, with your words and the date, before its next dispatch, and passes the change to the running agents. The mandate now includes how you told agents to work, and each agent's report says which choices it settled and from what source, so only choices that are yours reach you.
+- Octoplan 12.4.0: when you set a limit or tell the supervisor how agents should work during a delivery, it posts the whole mandate again on each stream of the plan, with your words, before its next dispatch, and passes the change to the running agents; when it cannot tell whether a remark sets a limit, it asks once and holds what the remark may forbid until you answer. The mandate now includes how you told agents to work, and each agent's report says which choices it settled and from what source, so the supervisor can bring you only the choices that are yours.
 
 ## 39.4.0 - Unreleased
 

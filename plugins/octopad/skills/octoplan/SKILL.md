@@ -64,10 +64,10 @@ In every mode:
 - The target's written team rules bind; an action they reserve to a person stays with that person.
 - Computer Use, or any automation that drives the screen, needs the user's explicit acceptance of the disclosed targets and actions; Full autonomy grants none.
 - An effect the mandate does not cover waits: ask for it alone, keep the mode, and continue covered work.
-- When the user sets a limit or tells you how to work during delivery, post the whole mandate again in a stream update, with their words and the date, before your next dispatch or effect:
+- When the user sets a limit or tells you how to work during delivery, post the whole mandate again, with their words, in an update on each stream of the plan before your next dispatch or effect:
   - their words change the mandate only on the points they name, until the delivery ends unless they name a shorter span;
-  - an instruction about one task goes on that task as a comment, not in the mandate;
-  - when you cannot tell whether a remark sets a limit, ask once, and meanwhile hold any effect it may forbid;
+  - an instruction about one task goes on that task as a comment and to its running executor, with no repost of the mandate;
+  - when you cannot tell whether a remark sets a limit, ask once; until the answer, hold anything it may forbid and have the running executors hold it too;
   - send the change to the running executors it reaches.
 
 ## Review
