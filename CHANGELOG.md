@@ -2,7 +2,7 @@
 
 ## 39.4.0 - Unreleased
 
-- Octoplan 12.3.0: before the supervisor shows you a proposal from an agent's report, such as a test protocol, its cost, a design or a wording, it tests it against Octopad's working principles, efficiency first, and corrects what fails, such as runs a later task already repeats.
+- Octoplan 12.3.0: before the supervisor shows you a proposal from an agent's report, such as a test protocol, its cost, a design or a wording, it tests it against Octopad's working principles, efficiency first, and corrects what fails, such as test runs that a later task already repeats.
 - Octoplan 12.3.0: every agent's brief now carries the working principles word for word, not only the brief of an agent without Octopad access.
 - Works with any Octopad server.
 
