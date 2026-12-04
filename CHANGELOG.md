@@ -1,5 +1,12 @@
 # Changelog
 
+## 39.6.0 - Unreleased
+
+- `octopad-knowledge-evidence` 5.0.0: when your AI sets a task `pending_review`, `done` or `cancelled`, or a stream `completed` or `cancelled`, it reviews that work's working pages: it moves each finding later work needs to its home and reads it back, points each record that cites a page to that home, keeps as an ordinary page a page that is reference as a whole, tells you what moved where, and records the review. Where the Octopad server offers `working_pages: "reviewed"`, a reviewed page goes to the trash once its work closes and can be restored for 30 days; elsewhere the AI archives it as before. It no longer keeps working pages for you to delete later.
+- `octopad-knowledge-evidence` 5.0.0: each working page opens with one line on what it is for and is organized by that purpose (a research, a test, a design); a finding carries the conditions it holds under and its exact reference, and is edited in place when it changes; a next step goes on the page only when no field of its task or stream gives it.
+- `manage-market-intelligence` 5.0.1: its pointer to working pages now says what becomes of them when the work ends.
+- Works with any Octopad server: the review and trash at close apply only where the server offers `working_pages: "reviewed"`, which the companion server change adds for early-access organizations.
+
 ## 39.5.0 - Unreleased
 
 - Octoplan 12.4.0: when you set a limit or tell the supervisor how agents should work during a delivery, it posts the whole mandate again on each stream of the plan, with your words, before its next dispatch, and passes the change to the running agents; when it cannot tell whether a remark sets a limit, it asks once and holds what the remark may forbid until you answer. The mandate now includes how you told agents to work, and each agent's report says which choices it settled and from what source, so the supervisor can bring you only the choices that are yours.
