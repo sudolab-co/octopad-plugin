@@ -1,5 +1,9 @@
 # Changelog
 
+## 39.7.0 - Unreleased
+
+- Octoplan 12.5.0: an agent that delivers a task now gives its reviewer the working principles from its own brief, so a reviewer launched where no plugin hook supplies them, as in Codex, reviews by the same principles.
+
 ## 39.6.0 - Unreleased
 
 - `octopad-knowledge-evidence` 5.0.0: when your AI sets a task `pending_review`, `done` or `cancelled`, or a stream `completed` or `cancelled`, it reviews that work's working pages: it moves each finding later work needs to its home and reads it back, points each record that cites a page to that home, keeps as an ordinary page a page that is reference as a whole, tells you what moved where, and records the review. Where the Octopad server offers `working_pages: "reviewed"`, a reviewed page goes to the trash once its work closes and can be restored for 30 days; elsewhere the AI archives it as before. It no longer keeps working pages for you to delete later.
