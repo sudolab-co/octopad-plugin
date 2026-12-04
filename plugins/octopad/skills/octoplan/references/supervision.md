@@ -49,7 +49,7 @@ Deliver one Octopad task: <task title>.
 Octopad: <organization and its ID> / <workspace> / <stream>.
 Model and effort: <saved route>: <how this launch sets them, such as `pinned by your lane definition`>.
 Review: <none; or one reviewer at <route for this runtime>, attacking <focus>>.
-Mandate: <the effects and targets this task may perform, and the limits>.
+Mandate: <the effects and targets this task may perform, the limits and how the user told agents to work>.
 Working judgment: <the methodology's Working principles, verbatim>.
 Human gates not yet cleared: <relevant ones, or none>.
 Computer Use: <accepted targets and actions with their source, or not authorized>.
@@ -67,7 +67,7 @@ How you work:
 - After two failed fix cycles, stop and report why.
 - After a compaction, stay this task's executor in this session. Before your next effect, reread this brief, the target's rules and the current work, uncommitted changes included; with Octopad access, call start_session first. A summary never supplies consent or turns an unrun check into a pass: ask the supervisor for what is missing. Then continue, with no new executor or review.
 
-Report: the commit or result, the checks and their outcome, the review verdict and each finding's handling, decisions, blockers, missing context, user-facing strings, and the exact text of any spec or record change the task needs. For long evidence, give a command or a lasting path, not a paste.
+Report: the commit or result, the checks and their outcome, the review verdict and each finding's handling, each choice you settled with its source (the task, the mandate or what you read), each choice none of these settles whose consequence the user owns, with your recommendation, blockers, missing context, user-facing strings, and the exact text of any spec or record change the task needs. For long evidence, give a command or a lasting path, not a paste.
 ```
 
 ## Finish

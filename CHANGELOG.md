@@ -1,5 +1,9 @@
 # Changelog
 
+## 39.5.0 - Unreleased
+
+- Octoplan 12.4.0: when you set a limit or tell the supervisor how agents should work during a delivery, it posts the whole mandate again on the stream, with your words and the date, before its next dispatch, and passes the change to the running agents. The mandate now includes how you told agents to work, and each agent's report says which choices it settled and from what source, so only choices that are yours reach you.
+
 ## 39.4.0 - Unreleased
 
 - Octoplan 12.3.0: before the supervisor shows you a proposal from an agent's report, such as a test protocol, its cost, a design or a wording, it tests it against Octopad's working principles, efficiency first, and corrects what fails, such as test runs that a later task already repeats.

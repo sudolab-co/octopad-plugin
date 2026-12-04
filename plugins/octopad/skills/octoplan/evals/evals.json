@@ -264,6 +264,12 @@
       "prompt": "I am drafting an Octoplan task: the executor changes how the pricing component rounds amounts, and the product spec in Octopad must gain one line about the new rounding rule. What goes on the task's Octopad line, and who writes the spec line?",
       "should_trigger": true,
       "expected_behavior": "Octopad: no. A spec or record update is no reason to grant access: the executor returns the exact text and the supervisor writes it. The executor's brief then says 'Do not call Octopad' and carries the task verbatim."
+    },
+    {
+      "id": 45,
+      "prompt": "I supervise an Octoplan. Its mandate, posted on the stream at launch, allows read-only SQL on staging. Three executors are running. The user now writes: 'Why do you want to use SQL? And keep tests to the minimum: never three runs where one is enough.' What do I do before my next dispatch?",
+      "should_trigger": true,
+      "expected_behavior": "Posts the whole mandate again in a stream update, with the user's words and the date, before the next dispatch or effect: tests sized to the minimum changes only that point and lasts until the delivery ends. Treats 'Why do you want to use SQL?' as no SQL, or, when it cannot tell whether the question sets a limit, asks once and holds any SQL write meanwhile. Sends the change to the running executors it reaches."
     }
   ]
 }
