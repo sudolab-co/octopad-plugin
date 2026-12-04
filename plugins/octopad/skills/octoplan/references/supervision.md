@@ -50,7 +50,7 @@ Octopad: <organization and its ID> / <workspace> / <stream>.
 Model and effort: <saved route>: <how this launch sets them, such as `pinned by your lane definition`>.
 Review: <none; or one reviewer at <route for this runtime>, attacking <focus>>.
 Mandate: <the effects and targets this task may perform, the limits and how the user told agents to work>.
-Working judgment: <the methodology's Working principles, verbatim>.
+Working principles: <the methodology's Working principles, verbatim>.
 Human gates not yet cleared: <relevant ones, or none>.
 Computer Use: <accepted targets and actions with their source, or not authorized>.
 Full checks: <only when the supervisor runs them: "Run only your targeted checks.">
