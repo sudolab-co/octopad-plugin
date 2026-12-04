@@ -2,7 +2,7 @@
 
 ## 39.7.0 - Unreleased
 
-- Octoplan 12.5.0: an agent that delivers a task now gives its reviewer the working principles from its own brief, so a reviewer launched where no plugin hook supplies them, as in Codex, reviews by the same principles.
+- Octoplan 12.5.0: an agent that delivers a task now gives its reviewer the working principles from its own brief, so a reviewer launched where no plugin hook supplies them, as in Codex, reviews by the same principles. The executor brief's field that carries them is now named `Working principles`, the name the reviewer line uses.
 
 ## 39.6.0 - Unreleased
 
