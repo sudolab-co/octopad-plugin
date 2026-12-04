@@ -1,5 +1,11 @@
 # Changelog
 
+## 39.4.0 - Unreleased
+
+- Octoplan 12.3.0: before the supervisor shows you a proposal from an agent's report, such as a test protocol, its cost, a design or a wording, it tests it against Octopad's working principles, efficiency first, and corrects what fails, such as runs a later task already repeats.
+- Octoplan 12.3.0: every agent's brief now carries the working principles word for word, not only the brief of an agent without Octopad access.
+- Works with any Octopad server.
+
 ## 39.3.0 - Unreleased
 
 - In the Claude desktop app, when your AI loads the Octopad Desktop in its Browser pane but cannot put it on screen (a session started by another session, or one you are not looking at), the plugin now reminds it to show the Desktop at each of your messages, and after its Octopad calls once a gap has passed (2 minutes, then doubling after each reminder up to 10 minutes), until a tab list shows the Desktop on screen, for at most 5 reminders, so a Desktop you hid or closed on purpose is not asked for again. If the app still cannot show it, the AI carries on with its work without mentioning it. Sub-agents get no reminder.
