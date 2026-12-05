@@ -48,7 +48,7 @@ In Claude Code, your Octopad Desktop can now show what your AI does on your mach
 
 Needs the server changes that answer the mod's reports and the sub-agent's end, and that take a report only from the mod (the companion server pull requests). All three distributions move to 39.0.0; only Claude Code runs the mod and these hooks. It runs the mod only in versions and sessions where it runs mods (checked from 2.1.270), and Octopad takes the mod's reports only where Claude Code marks them as the plugin's own (checked on 2.1.332; the mark is present in 2.1.328 and later, the oldest version checked); Claude Code 2.1.234 and older (checked) report that they could not load `hooks/hooks.json` and run the rest of the plugin.
 
-## 38.2.1 - Unreleased
+## 38.2.1 - 2026-12-03
 
 - Pad 11.2.1: the Priorities section now names, for each case where the work and the list part ways, the change the AI proposes: adding a new stream or goal to the refs of the priority whose result it serves, or as a new priority at its place in the order; changing or retiring a priority whose stream or goal ended; retiring one whose purpose is met or dropped; moving the later priority above the waiting one when a dependency runs against the order; moving the priority a fact fits, or adding one; adding another person's work at its place in the list. The rules are those the reference file held; each change is still saved only on the person's yes.
 
