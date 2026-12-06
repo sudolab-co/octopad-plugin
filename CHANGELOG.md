@@ -1,5 +1,10 @@
 # Changelog
 
+## 39.8.0 - Unreleased
+
+- In Codex Code Mode, `octopad-session` 39.8.0 tells the AI to call `start_session` and `build_context` each alone in its cell, with a 25,000-token cell budget, and to print every text block of the result. Before, Codex cut many briefings before the model read them, mostly because the AI printed a briefing beside other results in one cell, and an AI that printed `start_session` at the default budget lost part of it and had to call again. Octoplan 12.6.0's Codex runtime keeps batching other reads, but points to that rule for these two.
+- Works with any Octopad server.
+
 ## 39.7.0 - 2026-12-05
 
 - Octoplan 12.5.0: an agent that delivers a task now gives its reviewer the working principles from its own brief, so a reviewer launched where no plugin hook supplies them, as in Codex, reviews by the same principles. The executor brief's field that carries them is now named `Working principles`, the name the reviewer line uses.

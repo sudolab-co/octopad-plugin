@@ -22,7 +22,7 @@ Astra (`gpt-6-astra`), unless the user chose it, serves only a bounded intervent
 ## Native work
 
 - Create executors, reviewers and planner helpers with `collaboration.spawn_agent`, `fork_turns: "none"`, and the saved model and effort.
-- Batch independent reads in one `functions.exec` call with `Promise.allSettled`, and inspect every result. Await every started command before ending the turn.
+- Batch independent reads in one `functions.exec` call with `Promise.allSettled`, and inspect every result; read `start_session` and `build_context` each alone in its cell, as `octopad-session` says. Await every started command before ending the turn.
 - Ask with `request_user_input_async` where exposed and allowed; otherwise ask in chat.
 - Local, cloud and remote sessions do not share capabilities: move work only where its sources, rules and checks are proved present. Computer Use cannot control ChatGPT itself.
 
