@@ -11,6 +11,22 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "octopad",
+            "tool": "turn_reminder",
+            "timeout": 10,
+            "input": {
+              "event": "session_compact"
+            }
+          }
+        ]
+      }
     ]
   }
 }

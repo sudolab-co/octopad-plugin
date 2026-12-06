@@ -110,7 +110,7 @@ test('the desktop pane hook runs after the Claude app Browser pane loads a page 
   assert.equal(json(join(PLUGIN, 'hooks.codex.json')).hooks.PostToolUse, undefined);
 });
 
-test('the moment hooks call turn_reminder with their event, in Claude Code only', () => {
+test('the moment hooks call turn_reminder with their event; Codex runs only the compact reload', () => {
   const server = `plugin:${manifests.claude.name}:${Object.keys(json(join(PLUGIN, '.mcp.json')).mcpServers)[0]}`;
   const call = (input, extra = {}) => ({ type: 'mcp_tool', ...extra, server, tool: 'turn_reminder', timeout: 10, input });
   const agent = { agent_id: '${agent_id}' };
@@ -129,8 +129,12 @@ test('the moment hooks call turn_reminder with their event, in Claude Code only'
   assert.deepEqual(compact, [{ matcher: 'compact', hooks: [call({ event: 'session_compact', ...agent })] }]);
   const skill = (manifests.claude.hooks.PostToolUse ?? []).filter((entry) => entry.matcher === 'Skill');
   assert.deepEqual(skill, [{ matcher: 'Skill', hooks: [call({ event: 'skill_opened', skill: '${tool_input.skill}', ...agent })] }]);
+  // Codex runs only the reload after a summary: its SessionStart event carries no agent_id, and a
+  // placeholder Codex cannot fill fails the hook, so the Codex entry sends the event alone.
   const codex = json(join(PLUGIN, 'hooks.codex.json')).hooks;
-  assert.deepEqual(Object.keys(codex), ['UserPromptSubmit']);
+  assert.deepEqual(Object.keys(codex), ['UserPromptSubmit', 'SessionStart']);
+  const codexServer = Object.keys(json(join(PLUGIN, '.mcp.codex.json')).mcpServers)[0];
+  assert.deepEqual(codex.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'session_compact' } }] }]);
 });
 
 test('the Cursor manifest references files that exist', () => {
