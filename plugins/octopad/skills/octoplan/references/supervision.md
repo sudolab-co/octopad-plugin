@@ -13,7 +13,7 @@ Under the Step 3 banner, give one progress line in everyday words, counted from 
 
 Repeat until every task is done or no safe work remains:
 
-1. **Pick** a ready task: prerequisites done, no placeholder, claimed by no one else. Load `build_context(mode: "task")` before claiming or updating it; follow its start and confirmation instructions, then set it `in_progress`.
+1. **Pick** a ready task: prerequisites done, no placeholder, claimed by no one else, and in a stream with phases, from the lowest phase that holds one. Load `build_context(mode: "task")` before claiming or updating it; follow its start and confirmation instructions, then set it `in_progress`.
 2. **Brief** one fresh executor on the task's saved route for this runtime, with the [executor brief](#executor-brief). Pass the loaded context, source revisions and attached files at readable paths to an executor without Octopad access. An executor granted access loads its own task context.
 3. **Check** its report: confirm the decisive checks on the exact commit or result from a source the executor did not write (hosted results, or one rerun), and that any review the `Review` line names came back with each finding handled.
    - Before you show the user a proposal from the report, such as a test protocol, its cost, a design or a wording, test it against the working principles, Efficient first, and correct what fails, such as runs a later task repeats.

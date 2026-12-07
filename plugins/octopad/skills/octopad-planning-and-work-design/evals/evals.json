@@ -53,13 +53,13 @@
       "id": 9,
       "prompt": "Plan the move of our invoicing to Stripe: export the customers, map the plans, switch the checkout, then turn the old system off. Probably two or three weeks.",
       "should_trigger": true,
-      "expected_behavior": "It describes the work to the stream route and reads each returned stream's one-liner. When none covers invoicing or billing, it opens a new stream for this effort itself, with its rationale and definition of success, lays out the tasks in it, and says in its reply which stream and workspace it filed them in. It never asks the person which stream or workspace to use, and never asks whether to create the stream."
+      "expected_behavior": "It describes the work to the stream route and reads the streams it returns. Unless one of them already holds this move's tasks, it opens a new stream for this effort itself, even beside a stream about billing, linked to each stream that fits, with its rationale and definition of success, lays out the tasks in it, and says in its reply which stream and workspace it filed them in. It never asks the person which stream or workspace to use, and never asks whether to create the stream."
     },
     {
       "id": 10,
-      "prompt": "Add the onboarding email fixes to the plan: the welcome email has a broken link and the reminder goes out twice. (The stream search returns two streams: \"Signup flow\", one-liner \"Make account creation shorter and clearer\"; and \"Lifecycle emails\", one-liner \"The emails customers get after they sign up\".)",
+      "prompt": "Add the onboarding email fixes to the plan: the welcome email has a broken link and the reminder goes out twice. (The stream search returns two time-bound streams: \"Signup flow\", one-liner \"Make account creation shorter and clearer\"; and \"Lifecycle emails\", one-liner \"Send every new customer a working welcome email and one reminder\".)",
       "should_trigger": true,
-      "expected_behavior": "It files both fixes in \"Lifecycle emails\", whose one-liner fits the work closest, and says so in one line. It asks no question about where to put them and opens no new stream."
+      "expected_behavior": "It files both fixes in \"Lifecycle emails\", whose result, a working welcome email and one reminder for every new customer, needs them, and says so in one line. It asks no question about where to put them and opens no new stream."
     },
     {
       "id": 11,
@@ -83,7 +83,7 @@
       "id": 14,
       "prompt": "Create a stream for redoing the signup emails. (The workspace already has an active stream 'Onboarding emails', under another goal, whose one-liner covers the signup sequence.)",
       "should_trigger": true,
-      "expected_behavior": "Before creating, reads the active streams nearest in meaning (`build_context(mode: \"work_stream\", query)`), then the links of 'Onboarding emails'. Proposes reusing 'Onboarding emails' for this work, or creating the new stream linked to it with a one-line reason; never creates an unlinked duplicate."
+      "expected_behavior": "Before creating, reads the active streams nearest in meaning (`build_context(mode: \"work_stream\", query)`), then the links of 'Onboarding emails'. Works in 'Onboarding emails' only if its tasks already hold this redo; otherwise creates the new stream under the goal it serves, never inside 'Onboarding emails', linked to it with a one-line reason. Never creates an unlinked duplicate."
     },
     {
       "id": 15,
@@ -126,6 +126,24 @@
       "prompt": "Lay out the tasks for retiring saved searches in Lists: one pull request removes them, and once it reaches production the Lists spec must mark them retired. A merge closes the pull request's task; the release operator runs production releases in their release task.",
       "should_trigger": true,
       "expected_behavior": "Makes the spec edit its own task, separate from the pull request's task that the merge closes, depending on the release operator's release task (not `blocked`, since a member's task brings the event), and names it wherever the wait is mentioned. Never leaves 'once in production' as a sentence in the code task's Done when or description."
+    },
+    {
+      "id": 22,
+      "prompt": "Lay out the stream for the mobile app launch: research (customer interviews, competitor review, pricing survey), then design (onboarding screens, paywall, store listing), then build (each of those three in its own PR), then ship (store submission, launch email). Done when the app is live in both stores and the launch email has gone out.",
+      "should_trigger": true,
+      "expected_behavior": "Gives the top-level tasks `phase` 1 to 4 in the plan's order and names each phase by what it delivers with `work_streams` `update` `phase_names`; no title starts with `P1 · ` and no parent task holds a phase. Adds a dependency only where a task needs another's result, such as a screen's build waiting on its design, never one only to order the phases. Its recap names the phases."
+    },
+    {
+      "id": 23,
+      "prompt": "We agreed as a team: in the 'Website relaunch' stream, all the copy tasks come before the visual design tasks. (The stream is time-bound and has no phases; it holds three open copy tasks and four open visual design tasks, none waiting on another.)",
+      "should_trigger": true,
+      "expected_behavior": "Sets the order with phases: `phase` 1 on each copy task and 2 on each visual design task, so every open top-level task of the stream has one, then names both phases by what they deliver with `work_streams` `update` `phase_names`. Adds no dependency between copy and design tasks, changes no task's priority and writes nothing in the user's Pad priorities."
+    },
+    {
+      "id": 24,
+      "prompt": "In our ongoing 'Support upkeep' stream, do the refund bug before the typo in the help center. No technical reason, the refund one just matters more. (Both tasks are open, Normal priority, with no due date.)",
+      "should_trigger": true,
+      "expected_behavior": "Sets the refund bug's priority to High with a `priority_rationale` saying why it comes first, since priority orders an ongoing stream's tasks. Lowers no other task's priority, and adds no dependency and no phase."
     }
   ]
 }

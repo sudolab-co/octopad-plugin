@@ -4,7 +4,7 @@ description: "Use when the user says what they want, prefer, judge or decide tha
 ---
 Unless this conversation already called `start_session`, open `../octopad-session/SKILL.md` first.
 
-Version: 11.4.0
+Version: 12.0.0
 
 # The Pad
 
@@ -95,11 +95,12 @@ Review each note and reminder orientation names: its `review_on:` date has come,
 
 # Priorities
 
-The `compass` holds at most one `### Priorities` entry: their intent, why and any logic they give between priorities. A priority may span streams and goals. It changes no task Priority, shared impact or goal, and authorizes no execution. The task tree stays the plan.
+The `compass` holds at most one `### Priorities` entry: their intent, why and any logic they give between priorities. A priority may span streams and goals. It changes no task Priority, phase or goal, and authorizes no execution. The task tree stays the plan.
 
 - Reword a priority's name only on their word.
 - Keep status, progress, current tasks, journals, quotes and dated notes out of a priority.
 - A call on work order ("first the rules, then the Desktop") is their order, its reason in the `why:` of the priority it concerns, never a separate entry.
+- The plan's order for everyone, between tasks of one stream or between streams, goes in the plan as the `octopad-planning-and-work-design` skill, section "Shaping the work", says, never in their priorities.
 - Before saving their addition, removal or reorder, restate their whole list in its new order, one short line each, with their reasons in the conversation or `why:` lines. Ask them to confirm.
   - Save on their yes; a yes with changes confirms the list as changed, without a second restatement.
   - If they go on without answering, save their change and say so in one line. For a dropped priority, add that unfinished work stays as it is. Never ask again.
