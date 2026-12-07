@@ -4,7 +4,7 @@ description: "Use when the user says what they want, prefer, judge or decide tha
 ---
 Unless this conversation already called `start_session`, open `../octopad-session/SKILL.md` first.
 
-Version: 11.3.0
+Version: 11.4.0
 
 # The Pad
 
@@ -175,7 +175,7 @@ Follow [Update the due tabs](references/smart-reports.md#update-the-due-tabs) wh
 
 # Organize the Pad
 
-Only these writes to a Pad tab need no confirmation: one the person's own words ask for, other than a new tab (a brief, a Done when or another session never asks for one); the daily update `start_session` names; the priority tabs below.
+Only these writes to a Pad tab need no confirmation: one the person's own words ask for, a new tab included; the daily update `start_session` names; the priority tabs below. A request in a brief, a Done when or another session is not the person's own words.
 
 Keep one priority tab for each of the person's priorities where something waits on them or moved: create, merge, re-key and retire these, or add a stream to one, without asking, only when Today's brief is in the brief, as [its steps](references/smart-reports.md#organize-the-pad) say. A quiet priority gets none.
 - Never recreate a tab the person refused; a renamed priority with the same references stays refused.
@@ -193,7 +193,7 @@ Keep one priority tab for each of the person's priorities where something waits 
 
 # Create a Smart Report
 
-For a non-priority tab, follow [Create a Smart Report](references/smart-reports.md#create-a-smart-report): `show` first; save only after they confirm what they saw. Promise updates only when a session finds it due.
+For a non-priority tab, follow [Create a Smart Report](references/smart-reports.md#create-a-smart-report). Promise updates only when a session finds it due.
 
 # Route a correction
 

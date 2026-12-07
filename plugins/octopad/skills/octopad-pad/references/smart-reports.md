@@ -114,10 +114,10 @@ In this order:
 
 Any tab but a priority tab:
 
-1. Reuse what the conversation says; ask only what changes the page, at most three questions together: what it helps decide or watch, what to read, outside Octopad too, which period, whether text leads it. A request that names what to read and its period needs none.
-2. `context` with the unsaved definition (`title`, `intent` {request, purpose}, `selection`, `blocks`), with `selection.reads_outside` true when the instruction reads outside Octopad, then write its content (Write a Smart Report).
-3. `show` it with its `reason`: a concrete benefit drawn from work you read, and what Octopad cannot show. Show it in the chat instead when the person says they do not see the desktop in the view `start_session` opens, or, in a client with no such view, when you have no browser tool.
-4. Once the person confirms what they saw, `save` without `tab`: the definition, the content, the `through`.
+1. **A tab the person did not ask for:** propose it first, with what it brings from the work you read, and go on only on their yes.
+2. Reuse what the conversation says; ask only what changes the page, at most three questions together: what it helps decide or watch, what to read, outside Octopad too, which period, whether text leads it. A request that names what to read and its period needs none.
+3. `context` with the unsaved definition (`title`, `intent` {request, purpose}, `selection`, `blocks`), with `selection.reads_outside` true when the instruction reads outside Octopad, then write its content (Write a Smart Report).
+4. `save` without `tab`: the definition, the content, the `through`. The Desktop shows the new tab by itself: tell the person it is on their Pad, and that you change or remove it when they ask.
 
 - To let the person see Needs you, goals or reminders once, `show` that `source`: no tab. Never propose a tab of all reminders: the Pad shows one by itself.
 

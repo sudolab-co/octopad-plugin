@@ -1,5 +1,10 @@
 # Changelog
 
+## 39.10.0 - Unreleased
+
+- `octopad-pad` 11.4.0: the AI saves at once a Pad tab the person asks for, and the Desktop shows it; it no longer shows an unsaved tab with `show` and waits for the person to keep it. A tab the AI suggests on its own waits for the person's yes in the conversation. The person changes or removes a tab by asking their AI: the Desktop has no proposal banner, tab editor or tab menu any more.
+- Needs the Octopad server that refuses `show` with a tab, as staging does once its companion change merges; on an older server the new steps still work, since they create the tab with `save`.
+
 ## 39.9.0 - 2026-12-07
 
 - In Codex, after a context compaction, the plugin now asks Octopad for the line that has the AI call `start_session` again, as it already does in Claude Code: a SessionStart hook with matcher `compact` calls `turn_reminder` with `event: "session_compact"`, and Codex adds the answer to the next model turn. Before, a Codex AI kept working without the methodology once a summary replaced the conversation. Like the per-message hook, Codex runs it only once you trust it (`/hooks`, or Settings > Hooks in the desktop app). It sends no `agent_id`: Codex's SessionStart event has none, and Codex fails a hook whose input names a field its event lacks.

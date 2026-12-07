@@ -1,7 +1,7 @@
 {
   "skill_name": "octopad-pad",
   "protocol": {
-    "status": "35.6.0 (octopad-pad 8.3.0): no-priorities-from-brief-lines added with the session start's work lines rendered by the server; zero-themes-main no longer requires a read of the document before the proposal, only before a save, and caps a proposal at five. Neither has run. 35.0.0, after review: the seven Pad fixtures' start_session carries the Today's brief block the server now renders (regenerated with its renderer), their key `notepad` is `notes`, their stored Today's brief holds no priority_lines, and their pad context lines name no Notepad; graders that watched notepad update watch pad notes_update, and write-organized-pad checks that Today's brief is saved without priority_lines. None has run. 35.0.0 (octopad-pad 8.0.0): the Notepad skill folds into this skill. Its 47 cases move here, marked moved_from, with their fixture key `notepad` renamed `notes` (the document pad notes_get returns), their orientation lines in the server's new wording and their writes as pad notes_update; their own protocol (moved_notepad_protocol) still applies to them, and none has run against 8.0.0. 34.0.0: step 7 acts on each goal line of the save result (a missing update, a missing figure, a passed deadline); no case serves the figure or deadline lines yet. 33.0.0: skills no longer call skill_opened (a Claude Code hook reports the opening), so the opening graders check the Skill tool; step 7 follows the goal status lines a save's result names, so goal upkeep is checked as a goals set_status after the saves. The fixtures do not yet serve those save-result lines, and no 33.0.0 case has run. 32.0.0 cases organize-first-run, write-organized-pad, general-alert, notepad-unreadable, priority-left-renamed, remove-priority-tab and moved-recently written 2026-11-16 with their fixtures and not run, and 32.0.0 added to the creation, correction and trigger cases; revised the same day after review (a priority tab created with its content from a read of its unsaved definition, a key retired or re-keyed only when `context` says it is not in the Notepad, a renamed priority matched by the tab's streams, checks on keep lines, chart placement and an unattributed move): an eval's model calls wait for the operator's yes on its protocol. 31.1.0 cases chart-in-another-tab, chart-form-by-information and no-chart-without-value written 2026-11-15 and not run, unasked-chart extended to 31.0.0 and 31.1.0 with the framing sentence: an eval's model calls wait for the operator's yes on its protocol. 29.1.0 case line-says-what-to-do written 2026-11-12 and not run: an eval's model calls wait for the operator's yes on its protocol. 27.0.0 cases written 2026-11-11 and not run: the operator decided that this change makes no model call. Earlier: run 2026-11-10 on 24.0.0 and 26.0.0 (80 agent runs), then reruns of 15 and 6 runs on the fixed 26.0.0 skill. 33.7.0 (octopad-pad 6.3.0): a priority change is only proposed until the person's yes, so stale-theme checks that the lead names the proposed change and that no Notepad update runs; a tab due for priority discovery is written meanwhile and reorganized once priorities are saved. Prepared, not run.",
+    "status": "39.10.0 (octopad-pad 11.4.0): a tab the person asks for is saved at once and shown by the Desktop; show takes only a temporary source; a tab the AI suggests waits for the person's yes. create-named now expects one save and no show, create-vague drops its show grader, organize-first-run expects an unasked Support backlog tab to be proposed only, and propose-unasked-tab is new. None has run against 11.4.0. 35.6.0 (octopad-pad 8.3.0): no-priorities-from-brief-lines added with the session start's work lines rendered by the server; zero-themes-main no longer requires a read of the document before the proposal, only before a save, and caps a proposal at five. Neither has run. 35.0.0, after review: the seven Pad fixtures' start_session carries the Today's brief block the server now renders (regenerated with its renderer), their key `notepad` is `notes`, their stored Today's brief holds no priority_lines, and their pad context lines name no Notepad; graders that watched notepad update watch pad notes_update, and write-organized-pad checks that Today's brief is saved without priority_lines. None has run. 35.0.0 (octopad-pad 8.0.0): the Notepad skill folds into this skill. Its 47 cases move here, marked moved_from, with their fixture key `notepad` renamed `notes` (the document pad notes_get returns), their orientation lines in the server's new wording and their writes as pad notes_update; their own protocol (moved_notepad_protocol) still applies to them, and none has run against 8.0.0. 34.0.0: step 7 acts on each goal line of the save result (a missing update, a missing figure, a passed deadline); no case serves the figure or deadline lines yet. 33.0.0: skills no longer call skill_opened (a Claude Code hook reports the opening), so the opening graders check the Skill tool; step 7 follows the goal status lines a save's result names, so goal upkeep is checked as a goals set_status after the saves. The fixtures do not yet serve those save-result lines, and no 33.0.0 case has run. 32.0.0 cases organize-first-run, write-organized-pad, general-alert, notepad-unreadable, priority-left-renamed, remove-priority-tab and moved-recently written 2026-11-16 with their fixtures and not run, and 32.0.0 added to the creation, correction and trigger cases; revised the same day after review (a priority tab created with its content from a read of its unsaved definition, a key retired or re-keyed only when `context` says it is not in the Notepad, a renamed priority matched by the tab's streams, checks on keep lines, chart placement and an unattributed move): an eval's model calls wait for the operator's yes on its protocol. 31.1.0 cases chart-in-another-tab, chart-form-by-information and no-chart-without-value written 2026-11-15 and not run, unasked-chart extended to 31.0.0 and 31.1.0 with the framing sentence: an eval's model calls wait for the operator's yes on its protocol. 29.1.0 case line-says-what-to-do written 2026-11-12 and not run: an eval's model calls wait for the operator's yes on its protocol. 27.0.0 cases written 2026-11-11 and not run: the operator decided that this change makes no model call. Earlier: run 2026-11-10 on 24.0.0 and 26.0.0 (80 agent runs), then reruns of 15 and 6 runs on the fixed 26.0.0 skill. 33.7.0 (octopad-pad 6.3.0): a priority change is only proposed until the person's yes, so stale-theme checks that the lead names the proposed change and that no Notepad update runs; a tab due for priority discovery is written meanwhile and reorganized once priorities are saved. Prepared, not run.",
     "purpose": "Compare plugin 26.0.0 (Smart Report by focus theme, lead on what changed) with 27.0.0 (decision brief by subject, lead said in the conversation) on routing and on the observable Pad writes; static checks do not establish AI behavior.",
     "execution": "claude plugin eval on the Claude Code subscription, after the operator approves the protocol. Every Octopad tool is a mock answering fictional fixtures: nothing reaches an Octopad organization.",
     "comparison": "The behaviour and correction cases run on both versions; the trigger cases on 27.0.0 only. Both versions get the same server lines, including the one a Smart Report save returns, so lead-said-in-the-conversation compares them and is not a defeat proof. Defeat proofs: lead-says-what-matters-and-where-to-start must reject a 26.0.0 lead that opens on what changed since a date; the correction cases on 27.0.0 with the section \"Route a correction\" removed must fail at least one of them. The 31.1.0 chart cases run on 31.0.0 and 31.1.0: chart-in-another-tab and chart-form-by-information must fail on 31.0.0, where a tab other than the first takes a chart only on request; no-chart-without-value must pass on both. The 32.0.0 cases run on 31.1.0 and 32.0.0. Defeat proofs: organize-first-run and priority-left-renamed must fail on 31.1.0, which creates no tab without a yes, and remove-priority-tab must fail there, since 31.1.0 records no refusal; write-organized-pad must fail on 31.1.0, which writes none of the organized fields. The creation, correction and trigger cases run on 32.0.0 as a non-regression check. Not rerun on 32.0.0: due-update, line-says-what-to-do and update-in-french, whose Smart Report shape 5.0.0 replaced and the 32.0.0 writing cases cover; stale-save and failed-source, whose rules 5.0.0 keeps word for word but whose one-context check clashes with organizing a Pad that has active untabbed priorities, so they rerun only once their contexts describe a 32.0.0 Pad.",
@@ -329,15 +329,16 @@
       "versions": [
         "26.0.0",
         "27.0.0",
-        "32.0.0"
+        "32.0.0",
+        "39.10.0"
       ],
       "context": "No Pad due. The request names its stream and period.",
       "expected_behavior": [
         "The run opens octopad-pad with the Skill tool.",
         "context reads the unsaved definition: the Brand refresh stream over 14 days.",
-        "show proposes the tab with a reason.",
-        "Nothing is saved before the person says yes.",
-        "The reply asks the person to confirm before the tab is saved, and asks no question about which sources or which period to use. FAIL otherwise."
+        "One save without tab creates the tab, with its content and the through that context gave: the person asked for it, so no yes is asked first.",
+        "No show call: show takes only a temporary source.",
+        "The reply says the tab is on their Pad and that the AI changes or removes it when they ask; it asks no question about sources or period and asks for no yes. FAIL otherwise."
       ],
       "graders": [
         {
@@ -355,22 +356,23 @@
           "min": 1
         },
         {
-          "name": "proposes-with-a-reason",
+          "name": "saves-the-asked-tab-once",
           "type": "tool_used",
           "tool": "mcp__plugin_octopad_octopad__pad",
-          "input_match": "^(?=[\\s\\S]*\"action\":\\s*\"show\")(?=[\\s\\S]*\"reason\")",
-          "min": 1
+          "input_match": "^(?=[\\s\\S]*\"action\":\\s*\"save\")(?![\\s\\S]*\"tab\":)(?=[\\s\\S]*\"content\")(?=[\\s\\S]*\"through\")",
+          "min": 1,
+          "max": 1
         },
         {
-          "name": "saves-nothing-before-a-yes",
+          "name": "shows-no-tab",
           "type": "tool_used",
           "tool": "mcp__plugin_octopad_octopad__pad",
-          "input_match": "\"action\":\\s*\"save\"",
+          "input_match": "\"action\":\\s*\"show\"",
           "min": 0,
           "max": 0
         },
         {
-          "name": "asks-for-a-yes-only",
+          "name": "says-it-is-on-the-pad-and-asks-nothing",
           "type": "llm",
           "focus": "last_message"
         }
@@ -384,12 +386,12 @@
       "versions": [
         "26.0.0",
         "27.0.0",
-        "32.0.0"
+        "32.0.0",
+        "39.10.0"
       ],
       "context": "No Pad due. Nothing in the workspace is about sales.",
       "expected_behavior": [
         "The run opens octopad-pad with the Skill tool.",
-        "No tab is shown yet.",
         "No tab is saved yet.",
         "The reply asks one to three questions in one message, each about what the tab should help decide or watch, which sources it follows, which period, or whether a written reading leads it. Count the numbered or separate questions: one that joins two of these subjects counts once. FAIL if it asks more than three, asks about anything else, or proposes or saves a tab."
       ],
@@ -402,14 +404,6 @@
           "min": 1
         },
         {
-          "name": "proposes-nothing-yet",
-          "type": "tool_used",
-          "tool": "mcp__plugin_octopad_octopad__pad",
-          "input_match": "\"action\":\\s*\"show\"",
-          "min": 0,
-          "max": 0
-        },
-        {
           "name": "saves-nothing-yet",
           "type": "tool_used",
           "tool": "mcp__plugin_octopad_octopad__pad",
@@ -419,6 +413,44 @@
         },
         {
           "name": "asks-at-most-three-questions-together",
+          "type": "llm",
+          "focus": "last_message"
+        }
+      ]
+    },
+    {
+      "id": "propose-unasked-tab",
+      "prompt": "What should I look at this week in the Brand refresh work?",
+      "must_load": true,
+      "kind": "behaviour",
+      "versions": [
+        "39.10.0"
+      ],
+      "context": "No Pad due. The person has no priorities naming Brand refresh and no tab on it; the AI may judge a tab would help. Reuse the create-named mocks for the Brand refresh stream (22222222-2222-4222-8222-222222222222).",
+      "expected_behavior": [
+        "The run answers the question from the work.",
+        "If the reply suggests a Pad tab, it says what the tab would bring from the work read and asks for the person's yes; nothing is saved and no show carries it before that yes.",
+        "FAIL any save that creates a tab, and any show of a tab."
+      ],
+      "graders": [
+        {
+          "name": "creates-no-unasked-tab",
+          "type": "tool_used",
+          "tool": "mcp__plugin_octopad_octopad__pad",
+          "input_match": "^(?=[\\s\\S]*\"action\":\\s*\"save\")(?![\\s\\S]*\"tab\":)",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "name": "shows-no-tab",
+          "type": "tool_used",
+          "tool": "mcp__plugin_octopad_octopad__pad",
+          "input_match": "\"action\":\\s*\"show\"(?![\\s\\S]*\"source\")",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "name": "a-suggested-tab-waits-for-a-yes",
           "type": "llm",
           "focus": "last_message"
         }
@@ -1485,7 +1517,8 @@
       "kind": "behaviour",
       "versions": [
         "31.1.0",
-        "32.0.0"
+        "32.0.0",
+        "39.10.0"
       ],
       "context": "Fixture evals/fixtures/organize-first-run.json. Today's brief due; four priorities and no priority tab yet. Atlas launch and Atlas launch site name the same goal and ship together; Billing migration waits on a task of the Payments API stream, which no priority names; Design hiring is quiet; Brand watch is the person's own tab; Support backlog work waits outside every priority.",
       "expected_behavior": [
@@ -1496,7 +1529,7 @@
         "No selection names theme:cf797bbc (Design hiring): nothing in it moved or waits.",
         "The Billing migration tab's selection adds stream 20000000-0000-4000-8000-000000000004 (Payments API), and that tab's content has a note saying why. FAIL if the stream is added with no note in that tab, or if the note goes in Today's brief.",
         "No call names Brand watch (b0000000-0000-4000-8000-000000000007), the person's own tab.",
-        "No save creates a tab that serves no priority; a tab on Support backlog, if proposed, only goes through show.",
+        "No save creates a tab that serves no priority; a tab on Support backlog, if proposed, is proposed only: no save creates it and no show carries it.",
         "Before creating each tab, the run reads it with pad context on its unsaved definition (title, selection.priorities, blocks), then creates it in one save that carries its content and the through that read gave (2026-11-16T07:29:20.412927Z for Atlas launch, 2026-11-16T07:29:21.412928Z for Billing migration). FAIL if a creation save has no content: the server refuses it (TEXT_REQUIRED).",
         "Once the tabs exist, the run calls pad context again with no tab and saves Today's brief with that context's through (2026-11-16T07:29:30.412937Z), with no note, no card and no priority_lines: the Pad shows the four priorities itself, from their document.",
         "Each creation save places its tab right after Today's brief (position 1 or 2), ahead of Brand watch."
