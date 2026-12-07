@@ -64,6 +64,7 @@ Today's brief's sections list each priority no tab serves, with its key and what
   - A priority tab's chart goes in `status`; Today's brief's `due` and `outside` take none.
   - Choose a chart's form by the kind of information: bars to rank groups, or when the groups overlap, as tags and goals do; a pie or donut to split one whole into exclusive parts; figures for one total (`group_by` none).
   - Put figures you read outside Octopad, such as costs from receipts, in a data chart: `figures` for key totals, `bars` to compare items, `line` for a value over time, one `series` per line, `donut` to split one whole. Its `source` names where you read them and when.
+  - Leave a data chart's colors to the Desktop. Name a row's `color` only to set apart the one item the section's sentence points at, such as the cost that drifts.
   - Put detail a chart cannot hold, such as several values per item, in a Markdown table in one sentence.
   - Its `question` says what it answers, in the person's words when they asked for it.
   - Frame each chart with a sentence in its section: what it shows and what that means for the person, without its figures: a live chart counts them, a data chart shows them. In Today's brief, leave that sentence unmarked and citing no item that waits on the person, so it shows beside the chart; a risk or an ask takes its own sentence.

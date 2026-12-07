@@ -2,7 +2,7 @@
 
 ## 40.0.0 - Unreleased
 
-- `octopad-pad` 12.0.0: a Smart Report can now show figures the AI read outside Octopad. A section holds a data chart of the AI's own figures (key figures, bars, a line or a donut) with a line saying where and when they were read, a tab the person asked for takes one titled section per subject, detail goes in a Markdown table, and the report lists its outside sources in `sources`, which the Desktop shows as one line of logos atop the report.
+- `octopad-pad` 12.0.0: a Smart Report can now show figures the AI read outside Octopad. A section holds a data chart of the AI's own figures (key figures, bars, a line or a donut) with a line saying where and when they were read, a tab the person asked for takes one titled section per subject, detail goes in a Markdown table, and the report lists its outside sources in `sources`, which the Desktop shows as one line of logos atop the report. The AI leaves a data chart's colors to the Desktop, and names one of seven only to set apart the item a sentence points at.
 - Needs the Octopad server that takes `data_chart` blocks and `sources`, as staging does once its companion change merges; an older server refuses them.
 
 ## 39.10.0 - Unreleased

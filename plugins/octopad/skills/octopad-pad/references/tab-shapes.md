@@ -140,7 +140,7 @@ Its definition; the request names what to read, and `reads_outside` makes it due
         { "text": "| Item | November | December, expected |\n|---|--:|--:|\n| Hosting | $620 | $705 |\n| Design tools | $280 | $280 |\n| Domains | $48 | $48 |" } ],
       "blocks": [ { "kind": "data_chart", "question": "What each item cost in November", "form": "bars", "unit": "USD",
         "source": "Receipts in Gmail, read on 7 December 2026",
-        "rows": [ { "label": "Hosting", "value": 620 }, { "label": "Design tools", "value": 280 }, { "label": "Domains", "value": 48 } ] } ] } ] }
+        "rows": [ { "label": "Hosting", "value": 620, "color": "orange" }, { "label": "Design tools", "value": 280 }, { "label": "Domains", "value": 48 } ] } ] } ] }
 ```
 
 - One row per label in each series; a `line` draws its labels in the order you send them. The Desktop counts nothing in a data chart: it draws the rows as written.
