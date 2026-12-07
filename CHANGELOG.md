@@ -1,11 +1,11 @@
 # Changelog
 
-## 39.9.0 - Unreleased
+## 39.9.0 - 2026-12-07
 
 - In Codex, after a context compaction, the plugin now asks Octopad for the line that has the AI call `start_session` again, as it already does in Claude Code: a SessionStart hook with matcher `compact` calls `turn_reminder` with `event: "session_compact"`, and Codex adds the answer to the next model turn. Before, a Codex AI kept working without the methodology once a summary replaced the conversation. Like the per-message hook, Codex runs it only once you trust it (`/hooks`, or Settings > Hooks in the desktop app). It sends no `agent_id`: Codex's SessionStart event has none, and Codex fails a hook whose input names a field its event lacks.
 - Needs a Codex that runs plugin `mcp_tool` hooks, as the per-message hook already does, and SessionStart hooks after a compaction (openai/codex#21272, merged 2026-05-20); an older Codex never fires this one. Works with any Octopad server that answers `session_compact`, as production does.
 
-## 39.8.0 - Unreleased
+## 39.8.0 - 2026-12-07
 
 - In Codex Code Mode, `octopad-session` 39.8.0 tells the AI to call `start_session` and `build_context` each alone in its cell, with a 25,000-token cell budget, and to print every text block of the result. Before, Codex cut many briefings before the model read them, mostly because the AI printed a briefing beside other results in one cell, and an AI that printed `start_session` at the default budget lost part of it and had to call again. Octoplan 12.6.0's Codex runtime keeps batching other reads, but points to that rule for these two.
 - Works with any Octopad server.
