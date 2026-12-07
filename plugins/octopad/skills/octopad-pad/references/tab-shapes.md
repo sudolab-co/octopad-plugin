@@ -125,7 +125,7 @@ Its definition; the request names what to read, and `reads_outside` makes it due
 ## A report on figures read outside Octopad
 
 ```json
-{ "lead": "December should close near $1,240, up 8% on November, almost all of it from hosting.",
+{ "lead": "December should close near $1,030, up 9% on November, all of it from hosting.",
   "sources": [
     { "name": "Gmail", "kind": "mail", "read": "Receipts and invoices since January", "date": "2026-12-07" },
     { "name": "Hosting console", "kind": "console", "read": "Usage from December 1 to 7", "date": "2026-12-07" } ],
@@ -134,7 +134,7 @@ Its definition; the request names what to read, and `reads_outside` makes it due
       "sentences": [ { "text": "The second region doubled hosting usage in the first week of December." } ],
       "blocks": [ { "kind": "data_chart", "question": "Where December stands", "form": "figures", "unit": "USD",
         "source": "Receipts in Gmail and the hosting console, read on 7 December 2026",
-        "rows": [ { "label": "Paid so far", "value": 310 }, { "label": "Expected by month end", "value": 1240, "note": "Estimate" } ] } ] },
+        "rows": [ { "label": "Paid so far", "value": 310 }, { "label": "Expected by month end", "value": 1033, "note": "Estimate" } ] } ] },
     { "title": "By item", "tldr": "Hosting doubled since June; design tools and domains are flat.",
       "sentences": [ { "text": "Hosting is the only item that grows." },
         { "text": "| Item | November | December, expected |\n|---|--:|--:|\n| Hosting | $620 | $705 |\n| Design tools | $280 | $280 |\n| Domains | $48 | $48 |" } ],
