@@ -1,5 +1,10 @@
 # Changelog
 
+## 40.0.0 - Unreleased
+
+- `octopad-pad` 12.0.0: a Smart Report can now show figures the AI read outside Octopad. A section holds a data chart of the AI's own figures (key figures, bars, a line or a donut) with a line saying where and when they were read, a tab the person asked for takes one titled section per subject, detail goes in a Markdown table, and the report lists its outside sources in `sources`, which the Desktop shows as one line of logos atop the report.
+- Needs the Octopad server that takes `data_chart` blocks and `sources`, as staging does once its companion change merges; an older server refuses them.
+
 ## 39.10.0 - Unreleased
 
 - `octopad-pad` 11.4.0: the AI saves at once a Pad tab the person asks for, and the Desktop shows it; it no longer shows an unsaved tab with `show` and waits for the person to keep it. A tab the AI suggests on its own waits for the person's yes in the conversation. The person changes or removes a tab by asking their AI: the Desktop has no proposal banner, tab editor or tab menu any more.
