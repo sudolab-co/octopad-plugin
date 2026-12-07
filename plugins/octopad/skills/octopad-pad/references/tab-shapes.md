@@ -122,6 +122,29 @@ Its definition; the request names what to read, and `reads_outside` makes it due
   "blocks": [ { "kind": "text" } ] }
 ```
 
+## A report on figures read outside Octopad
+
+```json
+{ "lead": "December should close near $1,030, up 9% on November, all of it from hosting.",
+  "sources": [
+    { "name": "Gmail", "kind": "mail", "read": "Receipts and invoices since January", "date": "2026-12-07" },
+    { "name": "Hosting console", "kind": "console", "read": "Usage from December 1 to 7", "date": "2026-12-07" } ],
+  "sections": [
+    { "title": "This month", "tldr": "Hosting carries the rise; every other item holds.",
+      "sentences": [ { "text": "The second region doubled hosting usage in the first week of December." } ],
+      "blocks": [ { "kind": "data_chart", "question": "Where December stands", "form": "figures", "unit": "USD",
+        "source": "Receipts in Gmail and the hosting console, read on 7 December 2026",
+        "rows": [ { "label": "Paid so far", "value": 310 }, { "label": "Expected by month end", "value": 1033, "note": "Estimate" } ] } ] },
+    { "title": "By item", "tldr": "Hosting doubled since June; design tools and domains are flat.",
+      "sentences": [ { "text": "Hosting is the only item that grows." },
+        { "text": "| Item | November | December, expected |\n|---|--:|--:|\n| Hosting | $620 | $705 |\n| Design tools | $280 | $280 |\n| Domains | $48 | $48 |" } ],
+      "blocks": [ { "kind": "data_chart", "question": "What each item cost in November", "form": "bars", "unit": "USD",
+        "source": "Receipts in Gmail, read on 7 December 2026",
+        "rows": [ { "label": "Hosting", "value": 620, "color": "orange" }, { "label": "Design tools", "value": 280 }, { "label": "Domains", "value": 48 } ] } ] } ] }
+```
+
+- One row per label in each series; a `line` draws its labels in the order you send them. The Desktop counts nothing in a data chart: it draws the rows as written.
+
 ## A reference
 
 A Gmail, Slack or Drive item the content cites:
