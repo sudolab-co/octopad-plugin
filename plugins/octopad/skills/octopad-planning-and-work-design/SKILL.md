@@ -49,9 +49,11 @@ Version: 10.0.0
 - To bring sooner a task of a stream that is not ongoing, find the task that truly needs its result and make that one wait on it, or ask for the user's call on its phase, never raise its priority.
 - Add a preparation task only for a real prerequisite the others cannot start without, such as a shared contract they must all follow; two unrelated fixes stay independent, whatever order they are done in.
 - When the user wants an order no prerequisite imposes, never invent a prerequisite for it, and never lower a sibling's priority to push it down:
-  - between tasks of a stream that is not ongoing, when it is the plan's order for everyone: set it with their `phase` as "Laying out a plan" says, giving every open top-level task of the stream one;
+  - an order only for their own work, where the `pad` tool is offered: open the `octopad-pad` skill, section "Priorities", and keep it in their priorities, with its reason in the `why:` of the priority it concerns;
+  - between goals, when the team chose it: write it in each goal's `description`, as "What a goal carries" says;
   - between two streams, when it is the plan's order for everyone: link the later one to the earlier with `depends_on`;
-  - an order only for their own work, or between their goals or efforts, where the `pad` tool is offered: open the `octopad-pad` skill, section "Priorities", and keep it in their priorities, with its reason in the `why:` of the priority it concerns;
+  - between stages of a stream that is not ongoing, when it is the plan's order for everyone: set it with their `phase` as "Laying out a plan" says, giving every open top-level task of the stream one;
+  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: tell the user the plan cannot hold that order, and keep to it while you work on those tasks;
   - between tasks with no stream or in an ongoing stream: set it with their priority, or a due date the user gives.
 - Link two subtasks by a dependency only where one truly blocks the other, which is rare. That link never replaces a dependency between their parent tasks: where the parents need one, link them too.
 
@@ -75,13 +77,13 @@ Version: 10.0.0
 - File any other task under the goal it serves, outside streams, such as ongoing work, a small fix or a defect found on the way. Link work found on the way to the task where you found it, wherever you file it.
 - Make a list of tasks a stream only when it has a checkable result or an approval: give it no phases, and hold its categories in tags.
 - When tasks under a goal come to share one checkable result, make them a stream under that goal: a goal is a destination, never a place to park work.
-- Before you create a stream or a goal, read the active streams nearest to it in meaning, whatever their goal (`build_context(mode: "work_stream", query)`), then the links of each that fits (`work_stream_name`), the paused streams `work_streams` `list` shows, and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each that fits, rather than duplicate it.
+- Before you create a stream or a goal, read the active streams nearest to it in meaning, whatever their goal (`build_context(mode: "work_stream", query)`), then the links of each that fits (`work_stream_name`), the paused streams `work_streams` `list` shows, and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
 - Where no goal fits the work, propose the one that would, with its outcome and why, and create it on the user's confirmation.
 - For work that repeats, create the repeating task itself and file it like any task: a stream is where work sits, never the work.
 
 # Links between pieces of work
 
-- Between two tasks, use `depends_on` only for a real prerequisite: one cannot start before the other's result. Between two streams, `depends_on` means one comes after the other. Use a link (kind `link`) for any other tie that passes the test below. Give each a one-line reason.
+- Between two tasks, use `depends_on` only for a real prerequisite: one cannot start before the other's result. Use a link (kind `link`) for any other tie that passes the test below. Give each a one-line reason.
 - Link two items when, if one changed or ended tomorrow, the AI working on the other would need to know. Write the link when you create work that comes from another item, such as a fix opened after a review, and when a result or a decision shows that one item changes what another assumes.
 - When one stream comes after another, link them `depends_on` through `work_streams` `links`. Weigh that link when you choose what to pick up next; it never blocks.
 - Send the link with the write that creates the work: in the `tasks` create call for one task, in the `work_streams` create call for a stream; after `batch_tasks`, add each link with `tasks` `link_dependency` in the same turn.
@@ -95,11 +97,11 @@ Version: 10.0.0
 - Settle the brief before layout, as "Brief only what the request needs" says.
 - The plan is the task tree: top-level tasks with their phases, dependencies, priority and real due dates. Keep it there, not in a page or a list of your own.
 - Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
-- Lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
+- Where `tasks` offers `phase`, lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
 - In a stream laid out in phases, give each top-level task its phase with `phase`, 1 first, never a prefix in its title. A subtask follows its parent's phase, and a phase is never a parent task.
 - Name each phase of several tasks by what it delivers, with `work_streams` `update` `phase_names`.
-- Make a part its own stream under the same goal when someone outside the stream uses or checks its result, or when it has its own approval or its own dates. Link it `depends_on` when it comes after another stream, or by a link whose line says what one takes from the other. A single step another person runs, such as a migration apply, stays a task.
-- A plan of several results is several streams under one goal, each with phases only where its work goes through stages, never one stream of many phases.
+- Make a part its own stream under the same goal, never a phase of another stream, when someone outside the stream uses or checks its result, or when it has its own approval or its own dates. A single step another person runs, such as a migration apply, stays a task.
+- Link a part made its own stream `depends_on` when it comes after another stream, or by a link whose line says what one takes from the other.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
 - After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, its phases by name and the order of its tasks. Give the recap even when the desktop shows the stream.
@@ -118,7 +120,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 - Check its tasks, phases and **Definition of Success** against the user's instructions and the actual results, not only against each other.
 - Run the check in three steps:
   1. Read only its Definition of Success and, for each open top-level task, its title, one-liner, status, phase, status line and the rationale of its dependencies, and its links to other streams marked to review; open a task's description only where the check touches it.
-  2. Put right what no longer matches and nothing else: the phases and the dependencies; a task made false, rewritten in place; a task left short, made precise now that what it waited for exists; a task made useless, `cancelled`; a task the stream's result does not need, moved as "Which stream work belongs to" says; a missing task, created; each link to review, handled as the read's line on links to review says; work already started on the old basis, checked before it goes further. Change a Done when or the Definition of Success only as the Octopad methodology and the `work_streams` tool say.
+  2. Put right what no longer matches and nothing else: the phases and the dependencies; a task made false, rewritten in place; a task left short, made precise now that what it waited for exists; a task made useless, `cancelled`; in a stream that is not ongoing, a task its result does not need, moved as "Which stream work belongs to" says; a missing task, created; each link to review, handled as the read's line on links to review says; work already started on the old basis, checked before it goes further. Change a Done when or the Definition of Success only as the Octopad methodology and the `work_streams` tool say.
   3. Tell the user in one line what moved; when nothing moved, write nothing.
 - Keep the tracker's Scope and Rationale true: correct them in place when the work shows they no longer hold.
 - Record a split, merge or move in the links and Decisions it changes, not as a dated line on a tracker.

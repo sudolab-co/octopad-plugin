@@ -4,7 +4,7 @@
 
 1. Read [Record the mandate](planning.md#record-the-mandate), then the latest update, the tasks' status and comments, and the target. Where stream updates are unavailable, read and post this delivery's updates as comments on the plan's first task.
 2. If the latest update says another supervisor runs this delivery, or tasks this session did not start are in progress, ask the user before you take over.
-3. One supervisor runs the whole plan, even across several streams. Before dispatch, on each post with `work_streams` `set_status` one update: first that you now supervise the plan, then your session and runtime, then the mandate. When unavailable, post the same supervisor claim, date, session, runtime and mandate as a comment on the plan's first task ([Record the mandate](planning.md#record-the-mandate)).
+3. One supervisor runs the whole plan, even across several streams. Before dispatch, post on each stream with `work_streams` `set_status` one update: first that you now supervise the plan, then your session and runtime, then the mandate. When unavailable, post the same supervisor claim, date, session, runtime and mandate as a comment on the plan's first task ([Record the mandate](planning.md#record-the-mandate)).
 4. Do what your runtime profile asks of a starting supervisor.
 
 Under the Step 3 banner, give one progress line in everyday words, counted from the tasks' status in Octopad: `Progress: 2 of 9 tasks done, 1 in progress, 6 waiting · waiting for your review of the pricing page`.
@@ -13,7 +13,7 @@ Under the Step 3 banner, give one progress line in everyday words, counted from 
 
 Repeat until every task is done or no safe work remains:
 
-1. **Pick** a ready task: prerequisites done, no placeholder, claimed by no one else, and in a stream with phases, from the lowest phase that holds one. Load `build_context(mode: "task")` before claiming or updating it; follow its start and confirmation instructions, then set it `in_progress`.
+1. **Pick** a ready task: prerequisites done, no placeholder, claimed by no one else; in a stream with phases, from the lowest phase that holds one; and from a stream that comes after another only once that one holds no ready task. Load `build_context(mode: "task")` before claiming or updating it; follow its start and confirmation instructions, then set it `in_progress`.
 2. **Brief** one fresh executor on the task's saved route for this runtime, with the [executor brief](#executor-brief). Pass the loaded context, source revisions and attached files at readable paths to an executor without Octopad access. An executor granted access loads its own task context.
 3. **Check** its report: confirm the decisive checks on the exact commit or result from a source the executor did not write (hosted results, or one rerun), and that any review the `Review` line names came back with each finding handled.
    - Before you show the user a proposal from the report, such as a test protocol, its cost, a design or a wording, test it against the working principles, Efficient first, and correct what fails, such as runs a later task repeats.

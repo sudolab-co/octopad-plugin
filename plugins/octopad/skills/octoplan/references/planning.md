@@ -28,7 +28,7 @@ Get the user's explicit confirmation of a brief scaled to the work:
 
 ## Draft the plan
 
-- When the work holds several results, plan one stream per result under one goal, never one stream of many phases, as the `octopad-planning-and-work-design` skill, section "Laying out a plan", says. Give a stream phases only for its stages, and a task dependencies only for real prerequisites.
+- When parts of the work each have a result someone outside the stream uses or checks, or their own approval or dates, plan one stream per part under one goal, never a phase per part, as the `octopad-planning-and-work-design` skill, section "Laying out a plan", says. Give a stream phases only for its stages, and a task dependencies only for real prerequisites.
 - Give each deliverable one task. Cut it into the smallest coherent units, each built and checked alone, at natural seams (schema, server, client, AI-facing text), never mid-change.
 - Make several units subtasks with `What`, `How` and `Verify`, built in order by one executor. In code, each is a commit of the task's pull request. One pull request finishes its task; split work too large for one reviewer into more tasks.
 - Create no task for a read, a login, a review or a merge unless a person owns a distinct result. Give each dependency a one-line reason, and each user-facing text one owner task.
@@ -75,7 +75,7 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
 
 ## Write the plan into Octopad
 
-- Write the streams, their phases and phase names, the tasks, subtasks and dependencies once. Reread each task as saved and fix any missing heading, route or reason.
+- Write the streams with their `depends_on` links, their phases and phase names, the tasks, subtasks and dependencies once. Reread each task as saved and fix any missing heading, route or reason.
 - Add the tag `octoplanned` to each stream of the plan, keeping its other tags: `work_streams` `update` replaces the whole set. For a planning-only request, instead post an update on each stream of the plan saying the plan is `Not authorized for delivery`, and stop.
 
 ## Propose delivery
