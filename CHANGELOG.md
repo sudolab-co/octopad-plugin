@@ -1,5 +1,10 @@
 # Changelog
 
+## 40.1.0 - Unreleased
+
+- Planning and work design 10.1.0: a new section, "Handing work to another session", takes over the Octopad method's rules for a handoff to a session a person can answer, and adds three. When no task holds the work yet, the AI agrees its Why, What and Done when with the user and creates the task before the handoff. The handoff names the task, or the stream, and where that session works, and restates nothing the task holds: anything else that session needs goes on the task first. When the tool that starts the session asks for a goal, files or what done looks like, the AI answers with the task's name.
+- Needs the companion server change (kernel 4.15.0), whose router sends a handoff to this section; with an older server the method still holds its own handoff rules, and this section only adds to them.
+
 ## 40.0.0 - Unreleased
 
 - Planning and work design 10.0.0: the skill teaches the work model the Octopad method now serves. Where `tasks` offers `phase` (connections on early access), a stream lays out phases only when its work goes through stages, at least two of them holding several tasks; in such a stream the AI sets each top-level task's phase with `phase` and names each phase by what it delivers with `work_streams` `phase_names`, instead of a `P1 · ` prefix in titles. Phases and "comes after" links between streams carry the plan's order; a task dependency marks only a real prerequisite; priority orders only the tasks with no stream or in an ongoing stream.
