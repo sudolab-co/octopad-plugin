@@ -64,7 +64,7 @@ Version: 10.1.0
 
 # Which stream work belongs to
 
-- Start new work in a stream of its own as the kernel's **Stream** says, even when an existing stream shares its subject, and reuse a goal that fits it.
+- Start new work that has an end state and needs three or more tasks over more than one conversation in a stream of its own, never inside an existing stream, even one on the same subject. Reuse a goal that fits it.
 - Put a task in the stream whose result needs it, as its one-liner and **Definition of Success** say; put any other task where the kernel's **Goal** says.
 - Link work found on the way to the task where you found it, wherever you file it.
 - Before you create a stream or a goal, read the active streams nearest to it in meaning, whatever their goal (`build_context(mode: "work_stream", query)`), then the links of each that fits (`work_stream_name`), the paused streams `work_streams` `list` shows, and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
