@@ -2,7 +2,7 @@
 
 ## Brief
 
-- Read [Brief only what the request needs](../../octopad-planning-and-work-design/SKILL.md#brief-only-what-the-request-needs) and [Prepare enough to choose how to deliver](../../octopad-planning-and-work-design/references/choosing-delivery.md#prepare-enough-to-choose-how-to-deliver) before briefing. Keep the brief there; reuse its confirmation while the outcome is unchanged.
+- Read [Brief only what the request needs](../../octopad-planning-and-work-design/SKILL.md#brief-only-what-the-request-needs) and [Prepare enough to choose how to deliver](choosing-delivery.md#prepare-enough-to-choose-how-to-deliver) before briefing. Keep the brief there; reuse its confirmation while the outcome is unchanged.
 - Read the stream, its tasks and the sources first, and settle yourself what they settle. Ask only about choices costly to change later, one question at a time, stating reasonable assumptions. Never make the user design the implementation.
 - When the outcome names a population (every user, AI client, platform or plan), list its variants and give each a task, a measurement or a named limit; a task covering only some names them.
 

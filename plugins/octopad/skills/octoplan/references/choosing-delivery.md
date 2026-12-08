@@ -14,6 +14,7 @@
 
 - When useful agent delivery is plausible, open the `octoplan` skill to qualify the actual runtime route and have its draft plan reviewed.
 - Before the user chooses how much autonomy agents get, show the Plan's summary: what agents can finish without the user, and every known intervention, access, proof and continuation limit.
+- A stream's task count and duration never set how much autonomy agents get.
 - Offer it in plain words: the user need not know the name Octoplan.
 - Accepting a brief grants no delivery authority.
 - When the benefit or the capability is unproved, continue authorized preparation or collaboration, name the concrete gap, and promise no unattended delivery through it.
@@ -27,6 +28,6 @@ When work moves from collaboration to agent delivery:
 - Carry forward a valid explicit brief confirmation; Octoplan checks its source and fills only the missing preparation and authority.
 - A stream name or an existing graph proves neither a confirmation nor a mandate.
 - Never restart completed work: a done task stays settled unless evidence contradicts its completion.
-- Open a new stream only when the work's actual scope calls for one under [the stream rules](../SKILL.md#which-stream-work-belongs-to), never just to turn on agent delivery.
+- Open a new stream only when the work's actual scope calls for one under the `octopad-planning-and-work-design` skill, section "Which stream work belongs to", never just to turn on agent delivery.
 - On resume, check current state and ownership; an existing valid Octoplan follows its own resume rules, without a duplicate choice.
-- Before work returns to direct collaboration, stop the delivery as the `octoplan` skill (section "Stop or hand over") says; never leave agents or pending effects running under a superseded mandate.
+- Before work returns to direct collaboration, stop the delivery as [Stop or hand over](supervision.md#stop-or-hand-over) says; never leave agents or pending effects running under a superseded mandate.

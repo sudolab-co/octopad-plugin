@@ -1,5 +1,11 @@
 # Changelog
 
+## 40.2.0 - Unreleased
+
+- Planning and work design 10.1.0: the skill no longer repeats what the Octopad method (kernel 4.15.0) states whole: what a stream and the order of the work are, where a task goes outside streams, when a part is its own stream, the stream check's moments, what brings later work back and the confirmation before a stream that holds tasks ends. It states each of its own rules once, drops the line asking for a task tree only when the work needs one, and its description stays under 1,024 characters. The rare umbrella repair moves to a reference the skill links. The skill falls from about 19,300 to about 16,100 characters, so a compaction keeps all of it.
+- Octoplan 13.1.0: "Choosing how to deliver", the choice between delivery by agents and direct collaboration, moves here from the planning skill, with the rule that a stream's task count and duration never set agents' autonomy. The AI reads it before it offers agent delivery or changes how work is delivered.
+- Needs the server that serves kernel 4.15.0 (the companion server change of 40.1.0): with an older kernel, the lines this version drops from the planning skill reach the AI from neither text.
+
 ## 40.1.0 - Unreleased
 
 - Session 40.1.0: a new section, "Handing work to another session", takes over the Octopad method's rules for a handoff to a session a person can answer, and adds three. When no task holds the work yet, the AI agrees its Why, What and Done when with the user and creates the task before the handoff. The handoff names the task, or the stream, and where that session works, and restates nothing the task holds: anything that session needs and the task lacks goes on the task first. When the tool that starts the session asks for a goal, files or what done looks like, the AI fills it with the handoff, never with the task's content.
