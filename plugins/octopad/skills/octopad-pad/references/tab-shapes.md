@@ -70,7 +70,7 @@ Its first save; the `context` before it takes the same definition without `posit
 }
 ```
 
-- `about`, `card`, each `detail`, phase label and stream line is one line. A phase cites tasks or streams only.
+- `about`, `card`, each `detail`, phase label and stream line is one line. A phase cites tasks or streams only, and its label names it in words, with no number: the Pad shows the phases in order.
 - A refusal of a priority's tab, by its key and the priority's references:
 
 ```json

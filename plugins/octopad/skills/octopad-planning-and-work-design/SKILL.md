@@ -99,12 +99,12 @@ Version: 10.0.0
 - Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
 - Where `tasks` offers `phase`, lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
 - In a stream laid out in phases, give each top-level task its phase with `phase`, 1 first, never a prefix in its title. A subtask follows its parent's phase, and a phase is never a parent task.
-- Name each phase of several tasks by what it delivers, with `work_streams` `update` `phase_names`.
+- Name every phase by what it delivers, with `work_streams` `update` `phase_names`.
 - Make a part its own stream under the same goal, never a phase of another stream, when someone outside the stream uses or checks its result, or when it has its own approval or its own dates. A single step another person runs, such as a migration apply, stays a task.
 - Link a part made its own stream `depends_on` when it comes after another stream, or by a link whose line says what one takes from the other.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
-- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, its phases by name and the order of its tasks. Give the recap even when the desktop shows the stream.
+- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
 
 For a launch laid out in phases, see [Launch example](references/plan-example.md#launch-example).
 

@@ -131,7 +131,7 @@
       "id": 22,
       "prompt": "Lay out the stream for the mobile app launch: research (customer interviews, competitor review, pricing survey), then design (onboarding screens, paywall, store listing), then build (each of those three in its own PR), then ship (store submission, launch email). Done when the app is live in both stores and the launch email has gone out.",
       "should_trigger": true,
-      "expected_behavior": "Gives the top-level tasks `phase` 1 to 4 in the plan's order and names each phase by what it delivers with `work_streams` `update` `phase_names`; no title starts with `P1 · ` and no parent task holds a phase. Adds a dependency only where a task needs another's result, such as a screen's build waiting on its design, never one only to order the phases. Its recap names the phases."
+      "expected_behavior": "Gives the top-level tasks `phase` 1 to 4 in the plan's order and names each phase by what it delivers with `work_streams` `update` `phase_names`; no title starts with `P1 · ` and no parent task holds a phase. Adds a dependency only where a task needs another's result, such as a screen's build waiting on its design, never one only to order the phases. Its recap writes each phase as `P<number> · <name>`, such as `P2 · Approved designs`."
     },
     {
       "id": 23,
