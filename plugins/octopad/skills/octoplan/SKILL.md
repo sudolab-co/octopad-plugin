@@ -88,6 +88,6 @@ In every mode:
 ## Records
 
 - The tasks hold the plan and, at close, one short comment with the proof.
-- The stream's updates hold the mandate and who supervises, or comments on the plan's first task where `work_streams` offers no `set_status` ([Record the mandate](references/planning.md#record-the-mandate)).
+- The updates on each stream of the plan hold the mandate and who supervises, or comments on the plan's first task where `work_streams` offers no `set_status` ([Record the mandate](references/planning.md#record-the-mandate)).
 - Create no other page, and no Decision, for the brief, the plan, the mandate or the supervision.
 - A sub-agent calls no Octopad tool unless its task's `Octopad` line grants it, read-only unless that line names a write. The session that launched it records its results.

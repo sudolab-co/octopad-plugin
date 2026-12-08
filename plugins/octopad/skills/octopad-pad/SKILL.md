@@ -123,7 +123,7 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
   - A stream or goal of theirs is created that no priority names, nor any goal the stream serves, while they have priorities: propose adding it to the refs of the priority whose result it serves. When it serves none, propose it as a new priority at its place in the order.
   - A stream a priority names completes, pauses, is cancelled, archived or deleted, or a goal it names pauses, closes, is archived or deleted: propose changing or retiring that priority.
   - A priority's purpose is met or dropped: propose retiring it.
-  - A dependency makes a priority's stream wait on the stream of a later priority: propose moving the later priority above the waiting one.
+  - A priority's stream comes after the stream of a later priority: propose moving the later priority above the first.
   - A fact about work they do, own or wait on changes what deserves their attention first: propose moving the priority it fits, or adding one if none fits.
   - Another person's work can affect theirs: propose adding it at its place in the list.
 - Say each proposal in the conversation, with its basis and their list as it would become, and save it only on their yes. After a no, propose it again only on a new fact.

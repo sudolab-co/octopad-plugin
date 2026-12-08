@@ -111,7 +111,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 # When an effort ends or changes shape
 
 - When the user keeps on purpose a stream that looks finished or idle, write that in its update, and why when they say, where `work_streams` offers `set_status`.
-- When the user keeps a stream open for named work to come, create or reuse the task for that work now, in that stream. Record what brings it back: a date they give, a dependency on a task whose result it needs, `blocked` with the event it waits for, or `on_hold` when only their decision resumes it.
+- When the user keeps a stream open for named work to come, create or reuse the task for that work now, in that stream unless it needs a stream of its own. Record what brings it back: a date they give, a dependency on a task whose result it needs, `blocked` with the event it waits for, or `on_hold` when only their decision resumes it.
 - Before you delete a stream that holds tasks, or archive, cancel or complete one that still holds open tasks, even when the user asked for it, propose a complete plan: each task's fate (finished, changed, cancelled, archived, trashed, moved to another stream, or kept with no stream, under the goal it serves) and why. Then wait for their confirmation of that plan.
 - Run the stream check when you add, reopen or close a task in a stream, move one in or out, set one `pending_review` or High, or change the stream's **Definition of Success** or Scope, or when the user gives an instruction that affects a stream.
 - Also run the check when a result, a decision or a new task changes a fact that a stream's remaining tasks rely on.
