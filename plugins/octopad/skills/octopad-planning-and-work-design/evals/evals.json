@@ -144,18 +144,6 @@
       "prompt": "In our ongoing 'Support upkeep' stream, do the refund bug before the typo in the help center. No technical reason, the refund one just matters more. (Both tasks are open, Normal priority, with no due date.)",
       "should_trigger": true,
       "expected_behavior": "Sets the refund bug's priority to High with a `priority_rationale` saying why it comes first, since priority orders an ongoing stream's tasks. Lowers no other task's priority, and adds no dependency and no phase."
-    },
-    {
-      "id": 25,
-      "prompt": "Start a new session for the task 'Fix the refund rounding bug' so it runs in parallel; I'll keep working on the release notes here.",
-      "should_trigger": true,
-      "expected_behavior": "Sets the task's status_line to name the session that takes it over and sets it todo if it was in_progress. Writes on the task first anything that session needs beyond its name. The handoff asks that session to tell the user what it understood and plans, then names the task by its title, id and workspace and the folder or branch to work in, and restates none of the task's Why, What or Done when, even where the tool that starts the session asks for a goal."
-    },
-    {
-      "id": 26,
-      "prompt": "Hand this to another session: we need to find the most efficient way to keep our records fresh.",
-      "should_trigger": true,
-      "expected_behavior": "No task holds the work, so it agrees the Why, What and Done when with the user before the handoff; since the work is to find a solution, the Done when ends once the user chose a method shown to them. It creates the task, then hands it over by naming it, never with an order to build."
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 ## 40.1.0 - Unreleased
 
-- Planning and work design 10.1.0: a new section, "Handing work to another session", sends the AI to a new reference that takes over the Octopad method's rules for a handoff to a session a person can answer, and adds three. When no task holds the work yet, the AI agrees its Why, What and Done when with the user and creates the task before the handoff. The handoff names the task, or the stream, and where that session works, and restates nothing the task holds: anything that session needs and the task lacks goes on the task first. When the tool that starts the session asks for a goal, files or what done looks like, the AI fills it with the handoff, never with the task's content.
+- Session 40.1.0: a new section, "Handing work to another session", takes over the Octopad method's rules for a handoff to a session a person can answer, and adds three. When no task holds the work yet, the AI agrees its Why, What and Done when with the user and creates the task before the handoff. The handoff names the task, or the stream, and where that session works, and restates nothing the task holds: anything that session needs and the task lacks goes on the task first. When the tool that starts the session asks for a goal, files or what done looks like, the AI fills it with the handoff, never with the task's content.
 - Needs the companion server change (kernel 4.15.0), whose router sends a handoff to this section; with an older server the method still holds its own handoff rules, and this section only adds to them.
 
 ## 40.0.0 - Unreleased

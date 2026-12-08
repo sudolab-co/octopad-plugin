@@ -1,8 +1,8 @@
 ---
 name: octopad-planning-and-work-design
-description: "Use when agreed work has an end state and needs three or more tasks over more than one conversation; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create or change a stream or goal, learn of a change, or a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; you are about to hand work to another session; a result, decision or new task changes a fact that a stream's remaining tasks rely on; the number of tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take a person's time or cost money, or fails. Changes include completing, cancelling, deleting, renaming, merging, splitting and archiving. When prepared work could benefit from delivery by agents, open the `octoplan` skill."
+description: "Use when agreed work has an end state and needs three or more tasks over more than one conversation; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create or change a stream or goal, learn of a change, or a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact that a stream's remaining tasks rely on; the number of tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take a person's time or cost money, or fails. Changes include completing, cancelling, deleting, renaming, merging, splitting and archiving. When prepared work could benefit from delivery by agents, open the `octoplan` skill."
 ---
-Version: 10.1.0
+Version: 10.0.0
 
 # From a need to prepared work
 
@@ -21,10 +21,6 @@ Version: 10.1.0
 ## Choosing how to deliver
 
 - When agents could usefully deliver the prepared work, the user asks for agent delivery, or work moves between agents and direct collaboration, read [Choosing how to deliver](references/choosing-delivery.md#choosing-how-to-deliver) before you offer agent delivery or change how work is delivered.
-
-# Handing work to another session
-
-- Before you hand work to another session, read [Handing work to another session](references/handing-work.md#handing-work-to-another-session).
 
 # Shaping the work
 
