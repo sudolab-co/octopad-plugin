@@ -11,7 +11,10 @@ Version: 10.1.0
 ## Brief only what the request needs
 
 - Read the existing stream, tasks, decisions and relevant sources first.
-- Before laying out a stream or its Octoplan, ask the user what the request and workspace leave open about its **Definition of Success**, scope and limits: its purpose, the intended result and its proof, the boundaries and constraints, the unknowns that matter and who decides the consequences.
+- Before laying out a stream or its Octoplan, ask the user what the request and workspace leave open about its **Definition of Success**, scope and limits:
+  - its purpose, the intended result and its proof;
+  - the boundaries and constraints;
+  - the unknowns that matter and who decides the consequences.
 - Play back the intended result and confirm it before you lay out the work.
 
 ## Choosing how to deliver
@@ -61,8 +64,8 @@ Version: 10.1.0
 
 # Which stream work belongs to
 
-- Start new work that has an end state and needs three or more tasks over more than one conversation in a stream of its own, never inside an existing stream, even one on the same subject. Reuse a goal that fits it.
-- Put a task in the stream whose result needs it, as its one-liner and **Definition of Success** say.
+- Start new work in a stream of its own as the kernel's **Stream** says, even when an existing stream shares its subject, and reuse a goal that fits it.
+- Put a task in the stream whose result needs it, as its one-liner and **Definition of Success** say; put any other task where the kernel's **Goal** says.
 - Link work found on the way to the task where you found it, wherever you file it.
 - Before you create a stream or a goal, read the active streams nearest to it in meaning, whatever their goal (`build_context(mode: "work_stream", query)`), then the links of each that fits (`work_stream_name`), the paused streams `work_streams` `list` shows, and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
 - Where no goal fits the work, propose the one that would, with its outcome and why, and create it on the user's confirmation.

@@ -28,7 +28,7 @@ Get the user's explicit confirmation of a brief scaled to the work:
 
 ## Draft the plan
 
-- When parts of the work each have a result someone outside the stream uses or checks, or their own approval or dates, plan one stream per part under one goal, never a phase per part, as the `octopad-planning-and-work-design` skill, section "Laying out a plan", says. Give a stream phases only for its stages, and a task dependencies only for real prerequisites.
+- When parts of the work each have a result someone outside the stream uses or checks, or their own approval or dates, plan one stream per part under one goal, never a phase per part, as the kernel's **Stream** says. Give a stream phases only for its stages, and a task dependencies only for real prerequisites.
 - Give each deliverable one task. Cut it into the smallest coherent units, each built and checked alone, at natural seams (schema, server, client, AI-facing text), never mid-change.
 - Make several units subtasks with `What`, `How` and `Verify`, built in order by one executor. In code, each is a commit of the task's pull request. One pull request finishes its task; split work too large for one reviewer into more tasks.
 - Create no task for a read, a login, a review or a merge unless a person owns a distinct result. Give each dependency a one-line reason, and each user-facing text one owner task.

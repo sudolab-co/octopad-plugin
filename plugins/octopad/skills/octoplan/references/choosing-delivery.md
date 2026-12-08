@@ -12,7 +12,7 @@
 - When the next meaningful steps depend on repeated user choices, continue direct collaboration, and reconsider once those choices settle.
 - Do not offer agent delivery on every turn.
 
-- When useful agent delivery is plausible, open the `octoplan` skill to qualify the actual runtime route and have its draft plan reviewed.
+- When useful agent delivery is plausible, qualify the actual runtime route and have its draft plan reviewed.
 - Before the user chooses how much autonomy agents get, show the Plan's summary: what agents can finish without the user, and every known intervention, access, proof and continuation limit.
 - A stream's task count and duration never set how much autonomy agents get.
 - Offer it in plain words: the user need not know the name Octoplan.
