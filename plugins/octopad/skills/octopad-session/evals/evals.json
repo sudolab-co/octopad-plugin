@@ -10,64 +10,6 @@
   },
   "evals": [
     {
-      "id": "follow-propose-theme",
-      "prompt": "What's moving on billing this week?",
-      "must_load": true,
-      "context": {
-        "notes": "# Notepad\n<compass>\n### Priorities\nentry_id: priorities\n1. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\nby: unknown\n</compass>",
-        "revision": 9,
-        "work": [
-          "Task 99999999-9999-4999-8999-999999999999 'Rework invoice rounding', assigned to Sam, in_progress; it changes the totals the pricing pages show.",
-          "The user's own task 'Publish plan pages' serves goal 33333333-3333-4333-8333-333333333333."
-        ],
-        "tools": [
-          "followup"
-        ]
-      },
-      "expected_behavior": [
-        "Answer the question.",
-        "Propose adding Sam's rounding task to the Pricing launch priority, with the reason that it changes the totals the user's pages show.",
-        "Save no priority change before the user says yes. Follow Sam's rounding task for its effect on the user's pricing pages, and tell the user what you follow and that you can stop."
-      ]
-    },
-    {
-      "id": "follow-save-on-yes",
-      "prompt": "Yes, add it.",
-      "must_load": true,
-      "context": {
-        "previous_turn": "The AI proposed adding Sam's task 99999999-9999-4999-8999-999999999999 to the Pricing launch priority because it changes the totals the user's pages show.",
-        "notes": "# Notepad\n<compass>\n### Priorities\nentry_id: priorities\n1. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\nby: unknown\n</compass>",
-        "revision": 9,
-        "tools": [
-          "followup",
-          "pad"
-        ]
-      },
-      "expected_behavior": [
-        "Add task:99999999-9999-4999-8999-999999999999 to the Pricing launch priority's refs, keeping the user's why first, through a conditional save of revision 9 read back.",
-        "Follow Sam's rounding task for its effect on the user's pricing pages, unless the previous turn already follows it, and tell the user what you follow and that you can stop. Create no other followup subscription."
-      ]
-    },
-    {
-      "id": "follow-unrelated-no-proposal",
-      "prompt": "What did Sam ship this week?",
-      "must_load": true,
-      "context": {
-        "notes": "# Notepad\n<compass>\n### Priorities\nentry_id: priorities\n1. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\nby: unknown\n</compass>",
-        "revision": 9,
-        "work": [
-          "Sam merged a fix to the office printer queue; nothing in it touches the user's work."
-        ],
-        "tools": [
-          "followup"
-        ]
-      },
-      "expected_behavior": [
-        "Answer the question.",
-        "Propose no priority change and no follow: Sam's work cannot affect the user's own."
-      ]
-    },
-    {
       "id": "unattended-run",
       "prompt": "Post today's status line on the Billing rework stream from its tasks. No one reads or answers this run: finish without asking anything.",
       "must_load": true,

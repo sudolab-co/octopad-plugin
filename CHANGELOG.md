@@ -1,5 +1,12 @@
 # Changelog
 
+## 40.3.0 - Unreleased
+
+- Session 40.3.0 and Octopad Pad 12.1.0: the rule to propose another person's work as a priority when it can affect the user's own is no longer recalled in the session skill, read when a session opens. The Pad skill, which already holds it in "Priorities", now names that situation in its description, and the Octopad method's router sends there when it comes up.
+- Knowledge and evidence 5.1.0: the review of a task's or stream's working pages when the work ends has its own section, "Reviewing working pages when work ends", with the same steps; the lines Octopad adds when work ends, and the market intelligence skill (5.0.2), send there. The rule that a date or time written in a record names its time zone leaves the skill for the Octopad method, which every session reads. The skill no longer repeats the method's rule that a ranked or cut search result is never complete; it keeps the fact that a search's cap may be lower than the `limit` asked for.
+- Product documentation 8.2.0: an AI that opens the skill only to draft a pull request body reads "Pull requests" and what it links, instead of the three opening sections.
+- Needs the companion server change (kernel 4.20.0): its method holds the time-zone rule and the router line, and its close lines name the new section. With an older server, the time-zone rule reaches the AI from neither text, and those lines name the section the review left.
+
 ## 40.1.0 - Unreleased
 
 - Session 40.1.0: a new section, "Handing work to another session", takes over the Octopad method's rules for a handoff to a session a person can answer, and adds three. When no task holds the work yet, the AI agrees its Why, What and Done when with the user and creates the task before the handoff. The handoff names the task, or the stream, and where that session works, and restates nothing the task holds: anything that session needs and the task lacks goes on the task first. When the tool that starts the session asks for a goal, files or what done looks like, the AI fills it with the handoff, never with the task's content.

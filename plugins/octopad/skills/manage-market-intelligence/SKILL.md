@@ -2,7 +2,7 @@
 name: manage-market-intelligence
 description: "Use when a competitor, an alternative customers use, a review of an offer, a customer's words about the market, a rival's launch or pricing move, or a public mention comes up; when asked what rivals or the market say; or when the market report is set up, audited or refreshed. Keeps the market report (the Market Overview) and competitor pages, from sourced and cross-checked research. Not for one customer's record (octopad-crm) or for choosing positioning, target or price (manage-product-marketing)."
 ---
-Version: 5.0.1
+Version: 5.0.2
 
 # Manage market intelligence
 
@@ -40,7 +40,7 @@ Keep three kinds of pages in the Market folder of each market scope (organizatio
 
 - Keep market-wide customer voice and trends in the report, and what customers say about one competitor on its page or entry, each as a short expression with source and date.
 - Keep a customer's own words with their source: their CRM record where the CRM is on, otherwise the task or working page of the work that heard them.
-- Put collection notes, long lists and unread leads on the task’s working page; open the `octopad-knowledge-evidence` skill, section "Where knowledge is written", for what becomes of it when the work ends.
+- Put collection notes, long lists and unread leads on the task’s working page; open the `octopad-knowledge-evidence` skill, section "Reviewing working pages when work ends", for what becomes of it when the work ends.
 - Keep assumptions, calculations and decisive sources beside the figures and findings they support.
 - From raw research, scrapes or review dumps, keep only what matters in these pages. Advise keeping the original outside Octopad, linked from the work; for the rest, open the `octopad-knowledge-evidence` skill, section "Where knowledge is written".
 

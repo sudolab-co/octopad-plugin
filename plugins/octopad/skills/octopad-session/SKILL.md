@@ -2,7 +2,7 @@
 name: octopad-session
 description: "Use first when the user asks for Octopad or onboarding, and as soon as the conversation concerns something the user organizes or follows over time, at work or in their own life (a company, a project, a product, code, customers, a team, plans, or their own affairs: paperwork, a move, a household), even if they never name Octopad. Loads their workspace's context and method. Also use when you are about to hand work to another session. A sub-agent opens it only when its brief grants Octopad access."
 ---
-Version: 40.1.0
+Version: 40.3.0
 
 # Start an Octopad plugin session
 
@@ -12,8 +12,6 @@ Version: 40.1.0
 3. When the served methodology routes a request to a skill, open `../<skill>/SKILL.md`, beside this skill, and check its path: never use a personal or standalone skill of the same name in its place. If you cannot open that file, work from the methodology alone.
 
 In kernel 4.1.0, the skill router is "Situations: which skill section to read".
-
-Where the `pad` tool is offered, when another person's work can affect the user's own, offer to add it to their priorities as the `octopad-pad` skill (section "Priorities") says.
 
 # Handing work to another session
 
