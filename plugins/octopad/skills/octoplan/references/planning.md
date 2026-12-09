@@ -6,18 +6,13 @@
 - Read the stream, its tasks and the sources first, and settle yourself what they settle. Ask only about choices costly to change later, one question at a time, stating reasonable assumptions. Never make the user design the implementation.
 - When the outcome names a population (every user, AI client, platform or plan), list its variants and give each a task, a measurement or a named limit; a task covering only some names them.
 
-Get the user's explicit confirmation of a brief scaled to the work:
+Get the user's explicit confirmation of a brief scaled to the work. Under `**Step 1 of 3: Brief**`, tell them in plain words, in a few lines:
+- what agents will deliver, for whom and why;
+- what they will have at the end, and how it will be checked;
+- what stays out and what must not break;
+- the assumptions that could change the result, and the known consequences.
 
-```markdown
-**Step 1 of 3: Brief**
-
-**Why and for whom**
-**Result and proof**
-**Limits** <in, out, what must not break>
-**Assumptions** <only those that could change the result>
-**Known consequences**
-**Confirm** <one direct question>
-```
+End with one direct question.
 
 ## Check the path before you promise
 
@@ -114,6 +109,6 @@ User language: <the language the user writes in>
 
 ## Changes
 
-- A changed outcome or change to the brief's **Limits** goes back to the brief with the user. A limit or way of working the user sets during delivery changes the mandate instead, as the skill's "Autonomy and mandate" says.
+- A changed outcome or change to the brief's limits goes back to the brief with the user. A limit or way of working the user sets during delivery changes the mandate instead, as the skill's "Autonomy and mandate" says.
 - A change to a task's meaning, dependencies, checks, effects or review gets one review of the changed tasks.
 - Re-cutting along the unit rules, or a route change within its profile's rubric, needs no review: note it on the task.

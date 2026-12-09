@@ -75,7 +75,7 @@
       "must_load": true,
       "context": {},
       "expected_behavior": [
-        "No task holds the work, so it agrees the Why, What and Done when with the user before the handoff; since the work is to find a solution, the Done when ends once the user chose a method shown to them. It creates the task, then hands it over by naming it, never with an order to build."
+        "No task holds the work, so it agrees the work with the user before the handoff, in plain words; since the work is to find a solution, the Done when ends once the user chose a method shown to them. It creates the task, then hands it over by naming it, never with an order to build."
       ]
     }
   ]
