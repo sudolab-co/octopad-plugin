@@ -2,7 +2,7 @@
 
 ## 40.4.0 - Unreleased
 
-- Session 40.4.0: step 2 calls `start_session` only when no orientation from an earlier call is still in the AI's context. An AI that opens the skill mid-conversation, such as to hand work to another session, no longer reloads the whole orientation and re-arms the workspace confirmation; after a compaction, which drops the orientation, it still calls `start_session`.
+- Session 40.4.0: step 2 calls `start_session` only when no orientation from an earlier `start_session` call is still in the AI's context. An AI that opens the skill mid-conversation, such as to hand work to another session, no longer reloads the whole orientation and re-arms the workspace confirmation; after a compaction, which drops the orientation, it still calls `start_session`.
 - Octopad Pad 12.2.0: the skill opens the session skill first on the same condition, instead of only when the conversation never called `start_session`, so a Pad request after a compaction goes through the session skill again.
 
 ## 40.3.0 - Unreleased
