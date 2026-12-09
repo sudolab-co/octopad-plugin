@@ -83,7 +83,7 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
 ## Ideas
 - [idea <date>] <idea>, <the problem it addresses>; <its `idea` task, when one exists>. (One sentence; never a settled choice: Choices, Decision.)
 ## Links
-<Product Map> · <Architecture Map> · <Decisions> · <supporting records> · <contracts> · <related specs> · <design document> · <code entry point>. (Nothing else.)
+<Product Map> · <Architecture Map> · <Decisions> · <contracts> · <related specs> · <design document> · <code entry point>. (Nothing else.)
 ```
 
 - Put in each section only its own content.

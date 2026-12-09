@@ -91,7 +91,7 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 - Never claim a system is built or released beyond what a Known limits line establishes with its source and date; put that claim in user documentation or a Product Fact, with its evidence.
 - Use the headings Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word. Always write Need and Outcome, `[open]` while unknown; omit other empty sections.
 - Mark what is undecided `[open]`, never guessed. Use only two labels, `[open]` and `[idea <date>]`; neither label is delivery.
-- Put each open question about the system, an idea's included, in a Key Information Question linked to the spec, or on the open task that will settle it.
+- Put each open question about the system, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
 - Write each idea in Ideas as one sentence, `[idea <date>] <idea>, <the problem it addresses>`, linking its `idea` task, a task tagged `idea`, when one exists.
 - Each edit keeps the whole spec coherent: in the same edit, rewrite or remove what your change makes false, redundant or outdated, under the preservation rule below.
 - When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why.
@@ -123,7 +123,7 @@ When the user explores how the product behaves, or an idea about it comes up for
 - At the end of a brainstorm, and whenever an idea comes up in passing during other work, park each remaining passing idea the user engaged with and left open, without asking, as [Parking](references/lifecycle-playbooks.md#parking) says.
 
 When the user settles how the product behaves, read the owning spec before you answer:
-- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there; work tracking owns its execution.
+- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there and closing its `idea` task as [What a spec holds](#what-a-spec-holds) says; work tracking owns its execution.
 - Log it as a Decision with the `knowledge` tool too.
 
 ## Record what work establishes about a system
