@@ -4,7 +4,7 @@ description: "Use when the user says what they want, prefer, judge or decide tha
 ---
 Unless this conversation already called `start_session`, open `../octopad-session/SKILL.md` first.
 
-Version: 12.1.0
+Version: 12.2.0
 
 # The Pad
 

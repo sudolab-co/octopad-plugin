@@ -1,5 +1,14 @@
 # Changelog
 
+## 41.0.0 - Unreleased
+
+- Product documentation 9.0.0: a Product Spec's section "Open questions" becomes "Ideas". An idea is one sentence, `[idea <date>] <idea>, <the problem it addresses>`, linking its `idea` task when one exists. An open question about a system goes in a Key Information Question linked to the spec, or on the open task that will settle it; the undecided line keeps its `[open]` mark.
+- Product documentation 9.0.0: each edit keeps the whole spec coherent: the same edit rewrites or removes what the change makes false, redundant or outdated. An edit that concerns an idea checks whether the idea is now accepted or dropped: an accepted one moves to Direction, Choices or Promises, a dropped one leaves with a Decision saying why, and its `idea` task closes, `done` or `cancelled`.
+- Product documentation 9.0.0: lasting exploration or detailed design of an idea goes on a working page of the idea's own task, tagged `idea`, `on_hold`, with no date, instead of a supporting record. A rejected parked idea's reason goes in a Decision.
+- Technical writing 4.1.0: the skill covers every text an AI writes in Octopad, such as a task, a comment, Key Information or a page, as well as technical and user documentation. The formats another skill or a tool text sets win where they differ, such as a Product Spec's headings and line forms; second person and present tense apply to documentation only.
+- Octopad Pad 12.2.0 and product documentation 9.0.0: an idea for later is filed as an `on_hold` task tagged `idea`, no longer a `todo` one, as the Octopad method now says.
+- Needs the companion server change (kernel 4.21.0): its method files ideas `on_hold` and opens the technical-writing skill for a text written in Octopad, and its task briefing reads a spec's "Ideas" section. With an older server, the method still files ideas `todo`, and the briefing names "Ideas" as a section it does not show.
+
 ## 40.3.0 - Unreleased
 
 - Session 40.3.0 and Octopad Pad 12.1.0: the rule to propose another person's work as a priority when it can affect the user's own is no longer recalled in the session skill, read when a session opens. The Pad skill, which already holds it in "Priorities", now names that situation in its description, and the Octopad method's router sends there when it comes up.

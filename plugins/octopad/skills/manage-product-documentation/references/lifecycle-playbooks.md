@@ -38,7 +38,7 @@ Use before creating structure for a product that already has code, docs, or Octo
 Classify impact continuously without making the conversation feel like a form, and make the smallest useful update for the class:
 
 - `no impact`: a rejected or abandoned idea, or work outside product documentation. Create no documentation artifact, not even a parked idea line.
-- `existing-system change`: idea, explored, accepted, or later behavior inside a known system boundary. Update the evolving Product Spec, an unaccepted idea in Open questions and accepted intent in its section, and link the existing execution work.
+- `existing-system change`: idea, explored, accepted, or later behavior inside a known system boundary. Update the evolving Product Spec, an unaccepted idea in Ideas and accepted intent in its section, and link the existing execution work.
 - `new system`: substantive design establishing a new coherent capability or responsibility, beginning at `idea`.
 - `technical-only`: implementation or operational work with no product behavior change. Update the Architecture Map only under [its rule](documentation-model.md#architecture-map), and a targeted Engineering Reference only when the change creates durable, non-derivable knowledge.
 
@@ -47,14 +47,16 @@ If the product or system boundary remains materially ambiguous after reading cur
 ### Parking
 
 - Write one `[idea <date parked>]` line per idea, carrying the idea and the problem it addresses, and linking its `idea` task when one exists:
-  - in the Open questions of the Product Spec it concerns;
+  - in the Ideas of the Product Spec it concerns;
   - or, when it concerns no existing system yet, on the product documentation set's single [Ideas page](documentation-model.md#ideas-page); move the line to that system's spec once one exists.
 - Creating that page on first use and linking it from the Product Map is part of parking, not a separate authority.
 - Add no owner, priority, status, origin or rationale.
 - Never park an idea the user turned down or dropped.
-- A line leaves the list when the idea is committed, where ordinary commitment handling takes over, or when the user rejects it: remove it rather than replacing it with a rejected or abandoned line, and put any useful rejection reason in history.
+- A line leaves the list when the idea is committed, where ordinary commitment handling takes over, or when the user rejects it:
+  - remove it rather than replacing it with a rejected or abandoned line, and record a rejection's reason in a Decision;
+  - close its `idea` task as [What a spec holds](../SKILL.md#what-a-spec-holds) says.
 - Moving or removing a parked line, or dropping an emptied section, is routine list maintenance, not the content deletion that needs the user's confirmation.
-- Before a Product Map exists, park the idea in the Product Spec it concerns when one exists; otherwise file it as a `todo` task tagged `idea` with no date, or reuse the one already filed, say where, and follow the setup playbooks.
+- Before a Product Map exists, park the idea in the Product Spec it concerns when one exists; otherwise file it as an `on_hold` task tagged `idea` with no date, or reuse the one already filed, say where, and follow the setup playbooks.
 
 ## Implementation context retrieval
 
