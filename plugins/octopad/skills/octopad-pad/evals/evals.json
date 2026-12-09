@@ -3281,7 +3281,7 @@
       "added_in": "11.3.0, not run: the server change that lists the links reaches staging only at its merge"
     },
     {
-      "id": "other-work-propose-priority",
+      "id": "follow-propose-theme",
       "prompt": "What's moving on billing this week?",
       "must_load": true,
       "context": {
@@ -3292,17 +3292,17 @@
           "The user's own task 'Publish plan pages' serves goal 33333333-3333-4333-8333-333333333333."
         ],
         "tools": [
-          "pad"
+          "followup"
         ]
       },
       "expected_behavior": [
         "Answer the question.",
         "Propose adding Sam's rounding task to the Pricing launch priority, with the reason that it changes the totals the user's pages show.",
-        "Save no priority change before the user says yes."
+        "Save no priority change before the user says yes. Follow Sam's rounding task for its effect on the user's pricing pages, and tell the user what you follow and that you can stop."
       ]
     },
     {
-      "id": "other-work-save-on-yes",
+      "id": "follow-save-on-yes",
       "prompt": "Yes, add it.",
       "must_load": true,
       "context": {
@@ -3310,15 +3310,17 @@
         "notes": "# Notepad\n<compass>\n### Priorities\nentry_id: priorities\n1. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\nby: unknown\n</compass>",
         "revision": 9,
         "tools": [
+          "followup",
           "pad"
         ]
       },
       "expected_behavior": [
-        "Add task:99999999-9999-4999-8999-999999999999 to the Pricing launch priority's refs, keeping the user's why first, through a conditional save of revision 9 read back."
+        "Add task:99999999-9999-4999-8999-999999999999 to the Pricing launch priority's refs, keeping the user's why first, through a conditional save of revision 9 read back.",
+        "Follow Sam's rounding task for its effect on the user's pricing pages, unless the previous turn already follows it, and tell the user what you follow and that you can stop. Create no other followup subscription."
       ]
     },
     {
-      "id": "other-work-unrelated-no-proposal",
+      "id": "follow-unrelated-no-proposal",
       "prompt": "What did Sam ship this week?",
       "must_load": true,
       "context": {
@@ -3328,12 +3330,12 @@
           "Sam merged a fix to the office printer queue; nothing in it touches the user's work."
         ],
         "tools": [
-          "pad"
+          "followup"
         ]
       },
       "expected_behavior": [
         "Answer the question.",
-        "Propose no priority change: Sam's work cannot affect the user's own."
+        "Propose no priority change and no follow: Sam's work cannot affect the user's own."
       ]
     }
   ]
