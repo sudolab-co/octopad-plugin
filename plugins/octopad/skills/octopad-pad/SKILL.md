@@ -4,7 +4,7 @@ description: "Use when the user says what they want, prefer, judge or decide tha
 ---
 Open `../octopad-session/SKILL.md` first when no workspace orientation is in your context. A summary of this conversation holds none.
 
-Version: 12.2.0
+Version: 12.3.0
 
 # The Pad
 

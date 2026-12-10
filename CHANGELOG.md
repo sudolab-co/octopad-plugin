@@ -8,7 +8,7 @@
 - Knowledge and evidence: when work ends and open tasks still need one of its working pages as a whole, such as the design they build, the AI links the page to each of them and leaves it in place, instead of moving its findings elsewhere. That page counts as kept: the AI never moves it to the trash or to Archive.
 - Product documentation 9.0.0: lasting exploration or detailed design of an idea goes on a working page of the idea's own task, tagged `idea`, `on_hold`, with no date, instead of a supporting record. A rejected parked idea's reason goes in a Decision.
 - Technical writing 4.1.0: the skill covers a Product Spec, as well as technical and user documentation, and does not write one in the second person. The formats another skill sets win where they differ, such as a Product Spec's headings and line forms.
-- Octopad Pad 12.2.0 and product documentation 9.0.0: an idea for later is filed as an `on_hold` task tagged `idea`, no longer a `todo` one, as the Octopad method now says.
+- Octopad Pad 12.3.0 and product documentation 9.0.0: an idea for later is filed as an `on_hold` task tagged `idea`, no longer a `todo` one, as the Octopad method now says.
 - Needs the companion server change (kernel 4.21.0): its method files ideas `on_hold` and opens the technical-writing skill for a Product Spec, its task briefing reads a spec's "Ideas" section, and its lines on working pages, when work ends, leave a page open tasks still need. With an older server, the method still files ideas `todo`, and the briefing names "Ideas" as a section it does not show.
 
 ## 40.4.0 - Unreleased
