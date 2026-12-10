@@ -3,7 +3,7 @@
 #
 # Why a local script: Codex's hooks have no filter on the command, so a hook that asked
 # Octopad would call it before every shell command. This script reads the hook input on
-# stdin and answers by itself: nothing, unless the command runs `gh pr create` in the main
+# stdin and answers by itself: nothing, unless the command creates a pull request with `gh`, in the main
 # conversation, and then the two rules as added context. It never refuses a command, sends
 # nothing anywhere and writes no file. In Claude Code, Octopad itself answers this moment
 # (the `pr_create` event of `turn_reminder`), reads the body and can refuse it.
