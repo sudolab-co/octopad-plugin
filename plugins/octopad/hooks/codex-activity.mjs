@@ -172,11 +172,12 @@ async function ask(address, body, now) {
 }
 
 async function main() {
+  // The whole input is read first, so Codex never writes to a closed pipe.
+  let text = ''
+  for await (const chunk of process.stdin) text += chunk
   // A Node that cannot import `register.ts` as it is: nothing to do.
   const [major, minor] = process.versions.node.split('.').map(Number)
   if (major < 22 || (major === 22 && minor < 18)) return
-  let text = ''
-  for await (const chunk of process.stdin) text += chunk
   const payload = JSON.parse(text)
   if (payload.hook_event_name !== 'PostToolUse' || typeof payload.session_id !== 'string' || !payload.session_id || payload.agent_id) return
   const own = ownServer(dirname(dirname(fileURLToPath(import.meta.url))))
