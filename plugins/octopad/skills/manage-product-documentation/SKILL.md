@@ -6,7 +6,7 @@ Version: 8.2.0
 
 # Manage Product Documentation
 
-Read the first three sections at every opening. When you open this skill only to draft a pull request body, read "Pull requests" and what it links instead.
+Read the first three sections at every opening. When you open this skill only to draft a pull request body, read "Preserve lifecycle and product scope", then "Pull requests" and what it links, instead.
 
 ## Work from product intent
 
