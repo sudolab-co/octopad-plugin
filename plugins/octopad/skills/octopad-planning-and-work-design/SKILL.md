@@ -89,10 +89,10 @@ Version: 10.1.0
 - Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
 - Where `tasks` offers `phase`, lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
 - Set a top-level task's phase with `phase`, never in its title, and never make a phase a parent task.
-- Name each phase of several tasks by what it delivers, with `work_streams` `update` `phase_names`.
+- Name every phase by what it delivers, with `work_streams` `update` `phase_names`.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
-- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, its phases by name and the order of its tasks. Give the recap even when the desktop shows the stream.
+- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
 
 For a launch laid out in phases, see [Launch example](references/plan-example.md#launch-example).
 
