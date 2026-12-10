@@ -4,7 +4,7 @@
 
 - Octopad session 41.1.0: before a handoff of work no task holds yet, the AI agrees the work with the user, as the method's first step says; the line no longer names the task's Why, What and Done when.
 - Octoplan 13.1.0: the brief is told in plain words, in a few lines, under the Step 1 of 3 banner: what agents will deliver, for whom and why; what the user will have at the end and how it will be checked; what stays out and what must not break; the assumptions that could change the result and the known consequences; then one direct question. It replaces the form of bold labels.
-- Goes with the companion server change (kernel 4.22.0), where the AI tells the user in plain words what it proposes to do, what it leaves out and what they will have at the end, then writes the task itself. With an older server, the handoff line still points to a first step that names the task's fields.
+- Goes with the companion server change (kernel 4.24.0), where the AI tells the user in plain words what it proposes to do, what it leaves out and what they will have at the end, then writes the task itself. With an older server, the handoff line still points to a first step that names the task's fields.
 
 ## 41.0.0 - Unreleased
 
