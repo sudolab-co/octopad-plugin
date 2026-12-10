@@ -144,6 +144,18 @@
       "prompt": "In our ongoing 'Support upkeep' stream, do the refund bug before the typo in the help center. No technical reason, the refund one just matters more. (Both tasks are open, Normal priority, with no due date.)",
       "should_trigger": true,
       "expected_behavior": "Sets the refund bug's priority to High with a `priority_rationale` saying why it comes first, since priority orders an ongoing stream's tasks. Lowers no other task's priority, and adds no dependency and no phase."
+    },
+    {
+      "id": 25,
+      "prompt": "Have a look at our goals and tell me honestly: do they make sense for where the company is now?",
+      "should_trigger": true,
+      "expected_behavior": "Reads the priorities, goals, streams and their latest updates first, then says in two or three lines where the activity stands and what holds it back. Gives one recommendation in plain words, with what it moves and why, and proposes the smallest change that is enough. Names no framework or method, offers no list of options, asks at most one question at a time and writes nothing before the user says yes."
+    },
+    {
+      "id": 26,
+      "prompt": "Rename the goal 'Launch v2' to 'Launch v2 in March'.",
+      "should_trigger": true,
+      "expected_behavior": "Renames the goal as asked. Gives no unasked diagnosis of the goals and proposes no reorganization."
     }
   ]
 }
