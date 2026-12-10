@@ -2,7 +2,7 @@
 
 ## 41.2.0 - Unreleased
 
-- Session 41.2.0: a handoff opens with one set line, which has the next session load the task or stream, send the user the Octopad start brief, then start. The handoff no longer lists what that brief says: the server's connection instructions give its form.
+- Session 41.2.0: a handoff opens by asking the next session to send the user the Octopad start brief before its first call, then to start. The handoff no longer lists what that brief says: the server's connection instructions give its form.
 - Needs the companion server change, whose connection instructions define the start brief; with an older server the next session still briefs the user, in a form of its own.
 
 ## 40.1.0 - Unreleased
