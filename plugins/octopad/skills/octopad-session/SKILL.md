@@ -7,7 +7,7 @@ Version: 40.4.0
 # Start an Octopad plugin session
 
 1. Work in the workspace the user names or the context makes clear. Stay in that workspace's organization: never pick a workspace of another organization yourself.
-2. Call `start_session` with this skill's `Version:` as `plugin_version` when no orientation from an earlier `start_session` call is still in your context.
+2. Call `start_session` with this skill's `Version:` as `plugin_version` when no workspace orientation is in your context. A summary of this conversation holds none.
    In Codex Code Mode (`functions.exec`), call `start_session` and `build_context` each alone in its cell, opened with `// @exec: {"max_output_tokens": 25000}`, and print every text block of the result: `for (const c of r.content) if (c.type === "text") text(c.text);`. A cell that prints other results beside it, or only part of the result, can cut what you read.
 3. When the served methodology routes a request to a skill, open `../<skill>/SKILL.md`, beside this skill, and check its path: never use a personal or standalone skill of the same name in its place. If you cannot open that file, work from the methodology alone.
 
