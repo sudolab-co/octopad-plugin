@@ -90,7 +90,7 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 - Keep a line only if a reader without it could build the wrong thing, undo a choice or break a promise. Keep a value or an observed behavior only when it is the promise or the known limit itself; never invent a need or a reason to keep a line.
 - Never claim a system is built or released beyond what a Known limits line establishes with its source and date; put that claim in user documentation or a Product Fact, with its evidence.
 - Use the headings Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word. Always write Need and Outcome, `[open]` while unknown; omit other empty sections.
-- A spec written before the Ideas section may hold "Open questions" instead: treat that section as its Ideas, start no second one, and turn none of its `[open]` lines into a task or a Key Information Question unless the user asks.
+- A spec may still hold "Open questions": treat that section as its Ideas, add no second one, and turn no `[open]` line into a task or a Key Information Question unless the user asks.
 - Mark what is undecided `[open]`, never guessed. Use only two labels, `[open]` and `[idea <date>]`; neither label is delivery.
 - Put each open question about the system, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
 - Write each idea in Ideas as one sentence, `[idea <date>] <idea>, <the problem it addresses>`, linking its `idea` task, a task tagged `idea`, when one exists.
@@ -98,7 +98,7 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 - When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why.
 - When an idea that has an `idea` task is accepted or dropped, update that task in the same turn:
   - **Accepted:** the task becomes the work. Rewrite its title and description to say what to build, remove its `idea` tag and set it `todo`. Its working page stays on it.
-  - **Accepted, with several top-level tasks or a stream to build it:** the task becomes the work of laying them out. Rewrite its title and description to say so, remove its `idea` tag and set it `todo`. Lay them out as the `octopad-planning-and-work-design` skill says, link the working page to each task that needs it, then set this task `done`.
+  - **Accepted, with several top-level tasks or a stream to build it:** as above, but its work is to lay them out as the `octopad-planning-and-work-design` skill says. Link the working page to each task that needs it, then set this task `done`.
   - **Dropped:** set it `cancelled`.
 - For section content, element subsections and the spec of a text users' AIs read, use [Product Spec](references/documentation-model.md#product-spec).
 
