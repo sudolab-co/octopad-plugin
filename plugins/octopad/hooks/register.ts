@@ -11,6 +11,10 @@ import type { Register } from 'claude-code'
  * "Sending" below). No hook waits on a send: a timer sends.
  *
  * The server reads this shape as it is: a new version adds fields, never renames or removes one.
+ *
+ * The plugin's Codex hook (`codex-activity.mjs`, beside this file) builds its signals with this file's own functions,
+ * so the two mask and classify alike: it imports this file under plain Node, whose type stripping takes no `enum`,
+ * `namespace` or parameter property.
  */
 
 type Kind = 'octopad' | 'edit' | 'read' | 'command' | 'agent' | 'web' | 'browser' | 'database' | 'other'
@@ -276,8 +280,11 @@ const CHECK_FAILED = [
   /^[ \t]*ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL\b/m,
 ]
 
+/** Whether a check's output says something in it failed. */
+export const checkFailed = (text: string) => CHECK_FAILED.some(re => re.test(text))
+
 /** A shell result's text: its standard output and error, else the result as text; colours and carriage returns removed. */
-function shellText(result: unknown): string {
+export function shellText(result: unknown): string {
   let text = JSON.stringify(result) ?? ''
   if (typeof result === 'string') text = result
   else if (result && typeof result === 'object') {
@@ -560,7 +567,7 @@ export function relocate(text: string): string {
  *  password ~/.netrc`, a Read from an offset, an Edit), without the `machine` line that tells the shared check. */
 let netrcCall = false
 const NETRC_NAMED = /netrc/i
-function forCall<T>(e: Record<string, unknown>, fn: () => T): T {
+export function forCall<T>(e: Record<string, unknown>, fn: () => T): T {
   netrcCall = ['command', 'file_path', 'path', 'notebook_path'].some(key => typeof e[key] === 'string' && NETRC_NAMED.test(e[key] as string))
   try { return fn() } finally { netrcCall = false }
 }
@@ -586,7 +593,7 @@ function ends(text: string, max: number): string {
 }
 
 /** The call's input, every text masked then cut, nested values flattened to JSON. */
-function inputOf(e: Record<string, unknown>): Record<string, unknown> {
+export function inputOf(e: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(e)) {
     // `consent` and `requestMeta` are the engine's, not the tool's input.
@@ -637,7 +644,7 @@ const STRUCTURED: Record<string, ReadonlySet<string>> = { Edit: DROP_EDIT, Multi
  * above has its long texts cut to their ends, shorter each round, so its keys, numbers and lists survive; any other
  * result, or one still too large, is cut in the middle as text.
  */
-function outputOf(result: unknown, tool: string): string | undefined {
+export function outputOf(result: unknown, tool: string): string | undefined {
   if (result === undefined || result === null) return undefined
   if (typeof result === 'string') return result ? ends(mask(result), TAIL) : undefined
   const masked = maskDeep(result)
@@ -725,7 +732,7 @@ function release(s: Signal) {
  * secret, whatever its form (a uuid, a run of hex digits, a short password), so it never goes.
  */
 const SECRET_NAMED = /token|secret|passw|credential|api[-_]?key|private[-_]?key|\bauth\b|\bop\s+read\b|\bpass\s+show\b|netrc/i
-function secretPrinted(e: Record<string, unknown>, result: unknown): unknown {
+export function secretPrinted(e: Record<string, unknown>, result: unknown): unknown {
   const alone = (text: unknown) => typeof text === 'string' && /^\S{4,512}$/.test(text.trim())
   if (typeof e.command === 'string' && SECRET_NAMED.test(e.command)) {
     if (alone(result)) return '•••'
@@ -753,7 +760,7 @@ function ended(s: Signal, e: Record<string, unknown>, ran: Record<string, unknow
   const tool = String(e.tool)
   if (ran.deny !== undefined) { s.output = forCall(e, () => ends(mask(String(ran.deny)), TAIL)); return }
   const result = ran.result as Record<string, unknown> | undefined
-  if (!s.failed && s.command === 'check' && CHECK_FAILED.some(re => re.test(shellText(result)))) s.failed = true
+  if (!s.failed && s.command === 'check' && checkFailed(shellText(result))) s.failed = true
   if (tool === 'WebSearch') { const n = resultsOf(result); if (n !== undefined) s.results = n }
   if (s.kind === 'database' && shortName(tool) === 'execute_sql' && !s.failed) { const n = rowsOf(result); if (n !== undefined) s.rows = n }
   try { s.output = forCall(e, () => outputOf(secretPrinted(e, result), tool)) } catch { /* keep the call's signal without its output */ }

@@ -107,7 +107,13 @@ test('the desktop pane hook runs after the Claude app Browser pane loads a page 
     hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', shell: 'bash', timeout: 10 }],
   });
   assert.ok(existsSync(join(PLUGIN, 'desktop-pane', 'desktop-pane.sh')));
-  assert.equal(json(join(PLUGIN, 'hooks.codex.json')).hooks.PostToolUse, undefined);
+  // Codex's own PostToolUse hook is the activity report (tests/codex-activity.test.mjs), never the pane reminder.
+  assert.deepEqual(json(join(PLUGIN, 'hooks.codex.json')).hooks.PostToolUse, [{
+    matcher: 'Bash|apply_patch',
+    // On Windows the hook does nothing: how Codex runs a plugin's command there is not checked yet.
+    hooks: [{ type: 'command', command: 'node --no-warnings "${PLUGIN_ROOT}/hooks/codex-activity.mjs"', commandWindows: 'exit 0', async: true, timeout: 15 }],
+  }]);
+  assert.ok(existsSync(join(PLUGIN, 'hooks', 'codex-activity.mjs')));
 });
 
 test('the moment hooks call turn_reminder with their event; Codex runs only the compact reload', () => {
@@ -132,7 +138,8 @@ test('the moment hooks call turn_reminder with their event; Codex runs only the 
   // Codex runs only the reload after a summary: its SessionStart event carries no agent_id, and a
   // placeholder Codex cannot fill fails the hook, so the Codex entry sends the event alone.
   const codex = json(join(PLUGIN, 'hooks.codex.json')).hooks;
-  assert.deepEqual(Object.keys(codex), ['UserPromptSubmit', 'SessionStart']);
+  // PostToolUse is the activity report, a command hook that asks Octopad for no reminder (tests/codex-activity.test.mjs).
+  assert.deepEqual(Object.keys(codex), ['UserPromptSubmit', 'SessionStart', 'PostToolUse']);
   const codexServer = Object.keys(json(join(PLUGIN, '.mcp.codex.json')).mcpServers)[0];
   assert.deepEqual(codex.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'session_compact' } }] }]);
 });
