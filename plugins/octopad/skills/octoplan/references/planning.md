@@ -2,22 +2,17 @@
 
 ## Brief
 
-- Read [Brief only what the request needs](../../octopad-planning-and-work-design/SKILL.md#brief-only-what-the-request-needs) and [Prepare enough to choose how to deliver](../../octopad-planning-and-work-design/references/choosing-delivery.md#prepare-enough-to-choose-how-to-deliver) before briefing. Keep the brief there; reuse its confirmation while the outcome is unchanged.
+- Read [Brief only what the request needs](../../octopad-planning-and-work-design/SKILL.md#brief-only-what-the-request-needs) and [Prepare enough to choose how to deliver](choosing-delivery.md#prepare-enough-to-choose-how-to-deliver) before briefing. Keep the brief there; reuse its confirmation while the outcome is unchanged.
 - Read the stream, its tasks and the sources first, and settle yourself what they settle. Ask only about choices costly to change later, one question at a time, stating reasonable assumptions. Never make the user design the implementation.
 - When the outcome names a population (every user, AI client, platform or plan), list its variants and give each a task, a measurement or a named limit; a task covering only some names them.
 
-Get the user's explicit confirmation of a brief scaled to the work:
+Get the user's explicit confirmation of a brief scaled to the work. Under `**Step 1 of 3: Brief**`, tell them in plain words, in a few lines:
+- what agents will deliver, for whom and why;
+- what they will have at the end, and how it will be checked;
+- what stays out and what must not break;
+- the assumptions that could change the result, and the known consequences.
 
-```markdown
-**Step 1 of 3: Brief**
-
-**Why and for whom**
-**Result and proof**
-**Limits** <in, out, what must not break>
-**Assumptions** <only those that could change the result>
-**Known consequences**
-**Confirm** <one direct question>
-```
+End with one direct question.
 
 ## Check the path before you promise
 
@@ -28,7 +23,7 @@ Get the user's explicit confirmation of a brief scaled to the work:
 
 ## Draft the plan
 
-- When parts of the work each have a result someone outside the stream uses or checks, or their own approval or dates, plan one stream per part under one goal, never a phase per part, as the `octopad-planning-and-work-design` skill, section "Laying out a plan", says. Give a stream phases only for its stages, and a task dependencies only for real prerequisites.
+- When parts of the work each have a result someone outside the stream uses or checks, or their own approval or dates, plan one stream per part under one goal, never a phase per part, as the kernel's **Stream** says. Give a stream phases only for its stages, and a task dependencies only for real prerequisites.
 - Give each deliverable one task. Cut it into the smallest coherent units, each built and checked alone, at natural seams (schema, server, client, AI-facing text), never mid-change.
 - Make several units subtasks with `What`, `How` and `Verify`, built in order by one executor. In code, each is a commit of the task's pull request. One pull request finishes its task; split work too large for one reviewer into more tasks.
 - Create no task for a read, a login, a review or a merge unless a person owns a distinct result. Give each dependency a one-line reason, and each user-facing text one owner task.
@@ -114,6 +109,6 @@ User language: <the language the user writes in>
 
 ## Changes
 
-- A changed outcome or change to the brief's **Limits** goes back to the brief with the user. A limit or way of working the user sets during delivery changes the mandate instead, as the skill's "Autonomy and mandate" says.
+- A changed outcome or change to the brief's limits goes back to the brief with the user. A limit or way of working the user sets during delivery changes the mandate instead, as the skill's "Autonomy and mandate" says.
 - A change to a task's meaning, dependencies, checks, effects or review gets one review of the changed tasks.
 - Re-cutting along the unit rules, or a route change within its profile's rubric, needs no review: note it on the task.

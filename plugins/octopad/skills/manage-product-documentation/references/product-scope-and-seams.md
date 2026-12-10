@@ -35,7 +35,7 @@ When the component changes:
 | Each Product Overview's Marketing section: ICP, positioning, pricing, campaigns, approved claims and messages | `manage-product-marketing` | Consume Product Facts; revise owned outputs when a dependency changes. |
 | Durable activity context and the Activity Overview | `manage-activity-context` | Preserve directly owned context. |
 | Market evidence: the market report, competitor pages, and what people experience, say, resist and compare | `manage-market-intelligence` | Revise the comparisons that rest on a changed capability; leave target, positioning, promise and price choices to `manage-product-marketing`. |
-| Technical and user-documentation craft | `technical-writing` | Improve expression without changing facts, ownership, evidence state, or publication gates. |
+| Technical documentation, user documentation and Product Spec craft | `technical-writing` | Improve expression without changing facts, ownership, evidence state, or publication gates. |
 
 - For a pure marketing request, draft nothing in this skill: open the `manage-product-marketing` skill when it is available; otherwise name that owner and hand the request over without inventing copy.
 - When owned product truth changes, after updating this skill's records and the Overview's `offer_and_availability` ([Work with the other documentation skills](../SKILL.md#work-with-the-other-documentation-skills)):

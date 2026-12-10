@@ -80,11 +80,10 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
 - <What it could reasonably do and deliberately does not>: <reason>; <neighbouring owner (link)>.
 ## Known limits
 - <One limit work established: how it really behaves or fails, and what that imposes on whoever designs, changes or judges it> (<source>, <date>; <Engineering Reference for bulk detail>).
-## Open questions
-- [open] <undecided point>. (Never a settled choice: Choices, Decision.)
-- [idea <date>] <direction>; read <supporting record> before assessing or building it.
+## Ideas
+- [idea <date>] <idea>, <the problem it addresses>; <its `idea` task, when one exists>. (One sentence; never a settled choice: Choices, Decision.)
 ## Links
-<Product Map> · <Architecture Map> · <Decisions> · <supporting records> · <contracts> · <related specs> · <design document> · <code entry point>. (Nothing else.)
+<Product Map> · <Architecture Map> · <Decisions> · <contracts> · <related specs> · <design document> · <code entry point>. (Nothing else.)
 ```
 
 - Put in each section only its own content.
@@ -97,7 +96,7 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
   - a defect, even one breaking a promise: Task, linked;
   - negated bugs ("does not crash");
   - a measurement that constrains no design: the test or script that measures it;
-  - exploration narrative: supporting record.
+  - exploration narrative: the working page of the idea's task.
 
 ### Element subsections
 
@@ -115,7 +114,7 @@ The product documentation set's single page for ideas with no system yet, kept b
 
 Ideas with no system yet. One line each.
 
-- [idea <date>] <idea>, <the problem it addresses>.
+- [idea <date>] <idea>, <the problem it addresses>; <its `idea` task, when one exists>.
 ```
 
 ## Behavioral Contract

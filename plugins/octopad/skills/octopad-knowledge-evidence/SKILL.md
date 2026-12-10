@@ -2,7 +2,7 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or how a system works as an analysis establishes it. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.0.0
+Version: 5.2.0
 
 # Where knowledge is written
 
@@ -20,7 +20,6 @@ Choose where each piece of durable workspace context belongs:
 - Record beyond that customer only what their words establish beyond them, citing the customer and the date:
   - as Key Information;
   - or as market voice, what customers say about the market or one competitor, on the market report or that competitor's page or entry: open the `manage-market-intelligence` skill, section "The pages", for how.
-- When you write a date or time in a record's text, name its time zone: the source's when it gives one, otherwise the user's when you know it, otherwise UTC.
 - In a date field, put the bare day the user means.
 
 - Never keep or offer research or analysis for one decision as an ordinary page: cite the decisive sources in that Decision's rationale.
@@ -31,15 +30,6 @@ Choose where each piece of durable workspace context belongs:
 - Move lasting findings to their proper home: Key Information, a reference page, or an open task they inform.
 - When you record a limit of a product system that whoever designs or judges it must take into account, open the `manage-product-documentation` skill, section "Record what work establishes about a system", and put the limit where it says, never on the working page.
 - When lasting knowledge has no home, create one (a page, in the folder that fits if one does, or Key Information) and say where.
-- When you set a task `pending_review`, `done` or `cancelled`, or a stream `completed` or `cancelled`, review each of its working pages:
-  1. Move each finding later work needs to its home, and read that home back.
-  2. Point each record that cites the page to that home.
-  3. Keep as an ordinary page each working page that is, as a whole, reference that outlives the effort: `pages` `update` with `working_page: false`.
-  4. Tell the user what moved where.
-  5. Record the review with `working_pages: "reviewed"` in the task's or stream's update.
-- When a delivery ends inside a stream that goes on, review only that delivery's own pages, skip step 5, and move each page you did not keep to the trash with `pages` `delete`. Leave the stream and its other work active.
-- Where `working_pages` offers no `"reviewed"`, archive each working page you did not keep, instead of step 5 or the trash: `pages` `update` with `folder_id` set to the Archive folder.
-- When the work reopens, take the pages it needs out of Archive, or out of the trash with `pages` `restore`.
 
 Octopad keeps only processed information. Raw material is a source not yet worked down to what matters: a transcript, a recording, an export, an email thread, a screenshot of messages, the full output of a research or an analysis.
 - Record what matters from it, and tell the user you kept the extract, not the original.
@@ -58,6 +48,19 @@ Wire what belongs together:
 - one task onto another: `depends_on` when one waits on the other, otherwise a link (kind `link`) when the `octopad-planning-and-work-design` skill (section "Links between pieces of work") calls for one; each with a one-line reason.
 
 When a decision you record changes a task or a stream, open the `octopad-planning-and-work-design` skill, section "Links between pieces of work", and check that task's or stream's links in this turn.
+
+# Reviewing working pages when work ends
+
+- When you set a task `pending_review`, `done` or `cancelled`, or a stream `completed` or `cancelled`, review each of its working pages:
+  1. Move each finding later work needs to its home, and read that home back.
+  2. Point each record that cites the page to that home.
+  3. Keep as an ordinary page each working page that is, as a whole, reference that outlives the effort: `pages` `update` with `working_page: false`.
+  4. Tell the user what moved where.
+  5. Record the review with `working_pages: "reviewed"` in the task's or stream's update.
+- When open tasks still need a working page as a whole, such as the design they build, leave it a working page: link it to each of them with `page_ids` and skip steps 1 to 3 for it. It counts as a page you kept: never move it to the trash or to Archive. Octopad keeps a reviewed page out of the trash while another task links it.
+- When a delivery ends inside a stream that goes on, review only that delivery's own pages, skip step 5, and move each page you did not keep to the trash with `pages` `delete`. Leave the stream and its other work active.
+- Where `working_pages` offers no `"reviewed"`, archive each working page you did not keep, instead of step 5 or the trash: `pages` `update` with `folder_id` set to the Archive folder.
+- When the work reopens, take the pages it needs out of Archive, or out of the trash with `pages` `restore`.
 
 # Keeping knowledge true
 
@@ -121,7 +124,7 @@ Fit the method to what the claim has to hold up: reading all of a corpus, its su
 - Before quoting, rewriting or editing, pull the whole page with `pages` `get`, and only a page the steps above already named:
   - for a Product Spec, read as much as the `manage-product-documentation` skill (section "Work from product intent") sets;
   - reading in full replaces neither building the set nor proving the claim.
-- A search shows what it found, not all there is: never present a ranked or cut result as complete. Its cap may be lower than the limit you asked for.
+- A search's cap may be lower than the `limit` you asked for.
 - Claim none or every only from a complete inventory of the scope, with each item it leaves doubtful checked; otherwise say what the answer covers.
 - Within the turn, read a source again only:
   - when its owning skill requires it fresh before a write, such as a spec's revision before you edit the spec;

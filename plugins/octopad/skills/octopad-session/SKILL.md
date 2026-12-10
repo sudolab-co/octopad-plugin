@@ -7,19 +7,17 @@ Version: 41.2.0
 # Start an Octopad plugin session
 
 1. Work in the workspace the user names or the context makes clear. Stay in that workspace's organization: never pick a workspace of another organization yourself.
-2. Call `start_session` with this skill's `Version:` as `plugin_version`.
+2. Call `start_session` with this skill's `Version:` as `plugin_version` when no workspace orientation is in your context. A summary of this conversation holds none.
    In Codex Code Mode (`functions.exec`), call `start_session` and `build_context` each alone in its cell, opened with `// @exec: {"max_output_tokens": 25000}`, and print every text block of the result: `for (const c of r.content) if (c.type === "text") text(c.text);`. A cell that prints other results beside it, or only part of the result, can cut what you read.
 3. When the served methodology routes a request to a skill, open `../<skill>/SKILL.md`, beside this skill, and check its path: never use a personal or standalone skill of the same name in its place. If you cannot open that file, work from the methodology alone.
 
 In kernel 4.1.0, the skill router is "Situations: which skill section to read".
 
-Where the `pad` tool is offered, when another person's work can affect the user's own, offer to add it to their priorities as the `octopad-pad` skill (section "Priorities") says.
-
 # Handing work to another session
 
 When you hand work to another session that a person can answer, such as with a handoff prompt the user pastes there or a session you start or propose:
 
-- When no task holds the work yet, agree its **Why**, **What** and **Done when** with the user and create the task before the handoff, as the kernel's "1. Find or create the task" says.
+- When no task holds the work yet, agree it with the user and create its task before the handoff, as the kernel's "1. Find or create the task" says.
 - Before you give the handoff, set a `status_line` on each task you hand over that says which session takes it over, and set it `todo` if it is `in_progress`: that session sets it `in_progress` when it starts the work.
 - Open the handoff by asking that session to send the user the Octopad start brief before its first call. Copy the brief's form into the handoff from Octopad's connection instructions, since that session may receive them only after its first reply. If you do not have that form, ask for these parts, one short sentence per line: what it understood (why the work is needed), what it will do, how in 5 steps at most, what the user will have at the end. Say that it then starts, unless Octopad asks it to confirm.
 - Then name the task by its title, id and workspace, or the stream by its name and workspace, and where that session works, such as the folder or branch. Say in one sentence why the work is needed, since the brief opens with it. Restate nothing else the task holds: anything that session needs and the task lacks goes on the task first.

@@ -2,11 +2,11 @@
 name: manage-product-documentation
 description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
 ---
-Version: 8.1.0
+Version: 9.0.0
 
 # Manage Product Documentation
 
-Read the first three sections at every opening.
+Read the first three sections at every opening. When you open this skill only to draft a pull request body, read "Preserve lifecycle and product scope", then "Pull requests" and what it links, instead.
 
 ## Work from product intent
 
@@ -89,8 +89,17 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 
 - Keep a line only if a reader without it could build the wrong thing, undo a choice or break a promise. Keep a value or an observed behavior only when it is the promise or the known limit itself; never invent a need or a reason to keep a line.
 - Never claim a system is built or released beyond what a Known limits line establishes with its source and date; put that claim in user documentation or a Product Fact, with its evidence.
-- Use the headings Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Open questions and Links word for word. Always write Need and Outcome, `[open]` while unknown; omit other empty sections.
-- Mark what is undecided `[open]`, never guessed. Use only two labels, `[open]` and `[idea <date>]` in Open questions; move an accepted line to Direction, Choices or Promises, unlabelled. Neither label is delivery.
+- Use the headings Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word. Always write Need and Outcome, `[open]` while unknown; omit other empty sections.
+- A spec may still hold "Open questions": treat that section as its Ideas, add no second one, and turn no `[open]` line into a task or a Key Information Question unless the user asks.
+- Mark what is undecided `[open]`, never guessed. Use only two labels, `[open]` and `[idea <date>]`; neither label is delivery.
+- Put each open question about the system, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
+- Write each idea in Ideas as one sentence, `[idea <date>] <idea>, <the problem it addresses>`, linking its `idea` task, a task tagged `idea`, when one exists.
+- Each edit keeps the whole spec coherent: in the same edit, rewrite or remove what your change makes false, redundant or outdated, under the preservation rule below.
+- When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why.
+- When an idea that has an `idea` task is accepted or dropped, update that task in the same turn:
+  - **Accepted:** the task becomes the work. Rewrite its title and description to say what to build, remove its `idea` tag and set it `todo`. Its working page stays on it.
+  - **Accepted, with several top-level tasks or a stream to build it:** as above, but its work is to lay them out as the `octopad-planning-and-work-design` skill says. Link the working page to each task that needs it, then set this task `done`.
+  - **Dropped:** set it `cancelled`.
 - For section content, element subsections and the spec of a text users' AIs read, use [Product Spec](references/documentation-model.md#product-spec).
 
 ### When content leaves a spec or an Architecture Map
@@ -107,16 +116,18 @@ When the user explores how the product behaves, or an idea about it comes up for
 - Silently classify its likely documentation impact and make the smallest useful update for that class ([Brainstorm and design maturity](references/lifecycle-playbooks.md#brainstorm-and-design-maturity)).
 - Once a discussion, not a passing thought, develops a real user problem, system boundary, behavior, contract or meaningful alternative, in the same turn:
   1. Create or adopt the owning Product Spec.
-  2. Add an `[idea]` line to its Open questions holding the direction and open questions, not the discussion, or update the line the subject already has.
+  2. Add an `[idea]` line to its Ideas, or update the line the subject already has, as [What a spec holds](#what-a-spec-holds) says.
   3. Put a choice between alternatives in a Decision.
-  4. Put lasting exploration or detailed design in a supporting record linked from the line: what it established, never its raw material (a transcript or the full output of research or analysis); for the original, open the `octopad-knowledge-evidence` skill, section "Where knowledge is written".
+  4. Put lasting exploration or detailed design on a working page of the idea's own task:
+     - use the task the line links; when it links none, create one tagged `idea` with no date, set it `on_hold`, and link it from the line;
+     - write there what the exploration established, never its raw material (a transcript or the full output of research or analysis); for the original, open the `octopad-knowledge-evidence` skill, section "Where knowledge is written".
   5. Add its Product Map line.
   6. Remove any duplicate parked entry, preserving its unique content in the spec.
-- Record the thinking without claiming approval or delivery, and invent no execution Task. Before you assess, accept or build an idea, read its supporting record.
+- Record the thinking without claiming approval or delivery, and create no task to build it. Before you assess, accept or build an idea, read the `idea` task its line links and that task's working page.
 - At the end of a brainstorm, and whenever an idea comes up in passing during other work, park each remaining passing idea the user engaged with and left open, without asking, as [Parking](references/lifecycle-playbooks.md#parking) says.
 
 When the user settles how the product behaves, read the owning spec before you answer:
-- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there; work tracking owns its execution.
+- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there and updating its `idea` task as [What a spec holds](#what-a-spec-holds) says; work tracking owns its execution.
 - Log it as a Decision with the `knowledge` tool too.
 
 ## Record what work establishes about a system
