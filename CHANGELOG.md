@@ -7,10 +7,16 @@
 
 ## 40.3.0 - Unreleased
 
-- Session 40.3.0 and Octopad Pad 12.1.0: the rule to propose another person's work as a priority when it can affect the user's own is no longer recalled in the session skill, read when a session opens. The Pad skill, which already holds it in "Priorities", now names that situation in its description, and the Octopad method's router sends there when it comes up.
-- Knowledge and evidence 5.1.0: the review of a task's or stream's working pages when the work ends has its own section, "Reviewing working pages when work ends", with the same steps; the lines Octopad adds when work ends, and the market intelligence skill (5.0.2), send there. The rule that a date or time written in a record names its time zone leaves the skill for the Octopad method, which every session reads. The skill no longer repeats the method's rule that a ranked or cut search result is never complete; it keeps the fact that a search's cap may be lower than the `limit` asked for.
-- Product documentation 8.2.0: an AI that opens the skill only to draft a pull request body reads "Pull requests" and what it links, instead of the three opening sections.
+- Session 40.3.0 and Octopad Pad 12.1.0: the rule to propose another person's work as a priority when it can affect the user's own is no longer recalled in the session skill, read when a session opens. The Pad skill, which already holds it in "Priorities", now names that situation in its description, whose sentence on streams and goals is shorter so that the whole stays within the 1,024 characters the Claude apps read, and the Octopad method's router sends there when it comes up.
+- Knowledge and evidence 5.1.0: the review of a task's or stream's working pages when the work ends has its own section, "Reviewing working pages when work ends", with the same steps; the lines Octopad adds when work ends, and the market intelligence skill (5.0.2), send there. The rule that a date or time written in a record names its time zone leaves the skill for the Octopad method, which every session reads and which keeps it for the sentences of a record. The skill no longer repeats the method's rule that a ranked or cut search result is never complete; it keeps the fact that a search's cap may be lower than the `limit` asked for.
+- Product documentation 8.2.0: an AI that opens the skill only to draft a pull request body reads "Preserve lifecycle and product scope", then "Pull requests" and what it links, instead of the three opening sections.
 - Needs the companion server change (kernel 4.20.0): its method holds the time-zone rule and the router line, and its close lines name the new section. With an older server, the time-zone rule reaches the AI from neither text, and those lines name the section the review left.
+
+## 40.2.0 - Unreleased
+
+- Planning and work design 10.1.0: the skill no longer repeats what the Octopad method states whole: what a stream and the order of the work are, where a task goes outside streams, when a part is its own stream, the stream check's moments, what brings later work back and the confirmation before a stream that holds tasks ends. It states each of its own rules once, drops the line asking for a task tree only when the work needs one, and its description stays under 1,024 characters. The rare umbrella repair moves to a reference the skill links. The skill falls from about 19,300 to about 16,100 characters.
+- Octoplan 13.1.0: "Choosing how to deliver", the choice between delivery by agents and direct collaboration, moves here from the planning skill, with the rule that a stream's task count and duration never set agents' autonomy. The AI reads it before it offers agent delivery or changes how work is delivered.
+- Relies on kernel 4.16.0, which 40.0.0 already needs: it states whole each line this version drops from the planning skill. No new server work.
 
 ## 40.1.0 - Unreleased
 
