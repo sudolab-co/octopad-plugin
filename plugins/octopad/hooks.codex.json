@@ -41,6 +41,35 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh \"${PLUGIN_ROOT}/hooks/codex-pr-create.sh\"",
+            "commandWindows": "exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "octopad",
+            "tool": "turn_reminder",
+            "timeout": 10,
+            "input": {
+              "event": "subagent_start",
+              "agent_id": "${agent_id}"
+            }
+          }
+        ]
+      }
     ]
   }
 }

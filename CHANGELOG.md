@@ -1,5 +1,14 @@
 # Changelog
 
+## 41.5.0 - Unreleased
+
+- The plugin's hooks now serve code work only, and the same ones run in Claude Code and Codex where Codex allows it. Only coding tools run hooks, so a general Octopad rule in a hook reached some users and not others: those rules live in the method, the skills and the tool texts, which every AI reads.
+- Claude Code: the hook at the end of a turn and the hook before a sub-agent launch are gone. A sub-agent launch is no longer refused when its brief has no Done when or no word on Octopad.
+- Claude Code and Codex: Octopad no longer answers the hook at each message, nor the one after a context compaction, with any text. Both calls stay: the first tells Octopad a new message came, the second that the conversation goes on, so the next `start_session` sends no daily Pad update. After a compaction, the connection instructions and `octopad-session` still have the AI call `start_session` again.
+- Codex: a sub-agent now gets Octopad's sub-agent rules when it starts, as in Claude Code. Before `gh pr create`, a short local script, `plugins/octopad/hooks/codex-pr-create.sh`, reminds the AI to check the pull request's `Octopad-Task:` line and to set its task `pending_review`; it never refuses the command and sends nothing anywhere. Codex asks you to trust both (`/hooks`, or Settings > Hooks in the desktop app).
+- Not in Codex: the list of what a summary keeps, since Codex ignores a hook's text before a compaction, and the record of opened skills, since Codex shows no hook when a skill opens.
+- Needs the companion server change, which stops answering the removed moments. With an older server, the two calls that stay still get their former answers.
+
 ## 41.4.0 - Unreleased
 
 - Codex: a new background hook, `plugins/octopad/hooks/codex-activity.mjs`, lets your Octopad Desktop show what your AI does on your machine in Codex, as the mod does in Claude Code: the shell commands it runs, whether its checks fail, and the files its patches add or change. Codex runs it after each shell command and each patch of the main conversation, once you trust it (`/hooks`, or Settings > Hooks in the desktop app); the AI never waits on it. It masks and cuts what it sends with the mod's own functions, and sends only after Octopad said yes, which Octopad says only while your Octopad Desktop is open for that conversation, on Detailed. It sends nothing at all until it has read the conversation key of your Desktop link in Octopad's answer to your AI's own `desktop` `open` call, which shows Octopad that a report comes from your machine. The repository README says what it sends and keeps, under "What runs on your machine".
