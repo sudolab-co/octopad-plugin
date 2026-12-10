@@ -57,7 +57,7 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
   3. Keep as an ordinary page each working page that is, as a whole, reference that outlives the effort: `pages` `update` with `working_page: false`.
   4. Tell the user what moved where.
   5. Record the review with `working_pages: "reviewed"` in the task's or stream's update.
-- When open tasks still need a working page as a whole, such as the design they build, keep it as a working page: link it to each of them with `page_ids` and skip steps 1 to 3 for it. Octopad leaves a reviewed page in place while another task links it.
+- When open tasks still need a working page as a whole, such as the design they build, leave it a working page: link it to each of them with `page_ids` and skip steps 1 to 3 for it. Octopad keeps a reviewed page out of the trash while another task links it.
 - When a delivery ends inside a stream that goes on, review only that delivery's own pages, skip step 5, and move each page you did not keep to the trash with `pages` `delete`. Leave the stream and its other work active.
 - Where `working_pages` offers no `"reviewed"`, archive each working page you did not keep, instead of step 5 or the trash: `pages` `update` with `folder_id` set to the Archive folder.
 - When the work reopens, take the pages it needs out of Archive, or out of the trash with `pages` `restore`.

@@ -13,7 +13,7 @@ Write documentation for readers who missed the conversation. Use documentation s
 
 ## Voice and grammar
 
-- Second person ("you"), active voice, present tense.
+- Active voice, present tense. Second person ("you"), except in a Product Spec.
 - One term per concept: never alternate terms for variety.
 - Define unfamiliar terms on first use. Write for the reader who needs the document with the least prior context.
 - Plain words for a global audience: no idioms, no Latin ("for example", not "e.g.").
