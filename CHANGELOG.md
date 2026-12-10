@@ -1,5 +1,11 @@
 # Changelog
 
+## 42.0.0 - Unreleased
+
+- Planning skill 11.0.0: your AI now sets the order in which a stream's tasks are delivered, also in a stream without phases. It writes the tasks of a plan in the order the work should be delivered, says where a task it adds later comes (`place_after`), checks the order Octopad lists after a write and moves a task that is out of place. Before, it could only tell you that the plan could not hold an order no prerequisite imposes.
+- To bring a task sooner, it moves the task in that order; it still asks for your call before moving it to another phase, and still never raises its priority for that.
+- Needs the companion server change, which stores each task's place and asks for it when a task joins a stream that already holds others. With an older server, `place_after` is not offered and the order stays the one tasks were created in.
+
 ## 41.4.0 - Unreleased
 
 - Codex: a new background hook, `plugins/octopad/hooks/codex-activity.mjs`, lets your Octopad Desktop show what your AI does on your machine in Codex, as the mod does in Claude Code: the shell commands it runs, whether its checks fail, and the files its patches add or change. Codex runs it after each shell command and each patch of the main conversation, once you trust it (`/hooks`, or Settings > Hooks in the desktop app); the AI never waits on it. It masks and cuts what it sends with the mod's own functions, and sends only after Octopad said yes, which Octopad says only while your Octopad Desktop is open for that conversation, on Detailed. It sends nothing at all until it has read the conversation key of your Desktop link in Octopad's answer to your AI's own `desktop` `open` call, which shows Octopad that a report comes from your machine. The repository README says what it sends and keeps, under "What runs on your machine".

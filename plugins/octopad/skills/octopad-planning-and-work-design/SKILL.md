@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when agreed work has an end state and needs three or more tasks over more than one conversation; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 10.1.0
+Version: 11.0.0
 
 # From a need to prepared work
 
@@ -38,14 +38,14 @@ Version: 10.1.0
 - Make a test task depend on each task it tests and on each step another member runs for them.
 - Give a test its levels, such as a protocol to approve and then its runs, as subtasks, never one subtask per case. Accepting its result is its reviewer's yes, never a task.
 - Give a subtask no due date after its parent's.
-- To bring sooner a task of a stream that is not ongoing, find the task that truly needs its result and make that one wait on it, or ask for the user's call on its phase, never raise its priority.
+- To bring sooner a task of a stream that is not ongoing, move it with `place_after`, or ask for the user's call on its phase when it must leave its phase. When another task truly needs its result, also make that one wait on it. Never raise its priority.
 - Add a preparation task only for a real prerequisite the others cannot start without, such as a shared contract they must all follow; two unrelated fixes stay independent, whatever order they are done in.
 - When the user wants an order no prerequisite imposes, never invent a prerequisite for it, and never lower a sibling's priority to push it down:
   - an order only for their own work, where the `pad` tool is offered: open the `octopad-pad` skill, section "Priorities", and keep it in their priorities, with its reason in the `why:` of the priority it concerns;
   - between goals, when the team chose it: write it in each goal's `description`, as "What a goal carries" says;
   - between two streams, when it is the plan's order for everyone: link the later one to the earlier with `depends_on`;
   - between stages of a stream that is not ongoing, when it is the plan's order for everyone: set it with their `phase` as "Laying out a plan" says, giving every open top-level task of the stream one;
-  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: tell the user the plan cannot hold that order, and keep to it while you work on those tasks;
+  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: set it with their place in the delivery order, as "Laying out a plan" says;
   - between tasks with no stream or in an ongoing stream: set it with their priority, or a due date the user gives.
 - Link two subtasks by a dependency only where one truly blocks the other, which is rare. That link never replaces a dependency between their parent tasks: where the parents need one, link them too.
 
@@ -86,10 +86,11 @@ Version: 10.1.0
 
 - Settle the brief before layout, as "Brief only what the request needs" says.
 - Keep the plan in the task tree, never in a page or a list of your own.
-- Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
+- Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, in the order the work should be delivered, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
 - Where `tasks` offers `phase`, lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
 - Set a top-level task's phase with `phase`, never in its title, and never make a phase a parent task.
 - Name every phase by what it delivers, with `work_streams` `update` `phase_names`.
+- Give a stream that is not ongoing its delivery order: write the `batch_tasks` rows in the order the work should be delivered, and send `place_after` with a task you add later. When a result lists the stream's delivery order, check it against that order and move each task that is out of place with `tasks` `update` `place_after`.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
 - After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
