@@ -9,14 +9,18 @@
  * text cut. A sub-agent's calls and every other tool are not reported.
  *
  * It sends only after Octopad said yes, to the plugin's own Octopad server (the address of `.mcp.codex.json`, its
- * `/mcp` replaced by `/activity/codex`), with no sign-in: Octopad knows the conversation by the SHA-256 of Codex's
- * session id, which only it and this machine can pair with the person, and says yes only while that person's Octopad
- * Desktop is open for the conversation, on Detailed.
+ * `/mcp` replaced by `/activity/codex`), with no sign-in. It names the conversation by two things only this machine
+ * and Octopad pair with the person: the SHA-256 of Codex's session id, and the conversation key of the Desktop link,
+ * which it reads from the answer to the AI's own `desktop` `open` call to that same server (the third tool it runs
+ * after, for that alone). Codex gives the session id to every MCP server, so the key is what shows the report comes
+ * from the person's own machine. Octopad says yes only while that person's Octopad Desktop is open for the
+ * conversation, on Detailed.
+ * - Until it has read a key, it sends nothing at all.
  * - With no yes in hand, it first asks, with no content. After a no it sends nothing and asks again only once the
  *   answer's `retry_ms` passed, 30 s at the soonest; a request that fails counts as a no.
  * - A yes holds 30 s; each report's answer renews it.
- * - The last answer is kept in one small file per conversation, in the plugin's data folder (`PLUGIN_DATA`), else in
- *   a temporary folder only this person can open; files a day old are removed. Nothing else is written.
+ * - The key and the last answer are kept in one small file per conversation, in the plugin's data folder
+ *   (`PLUGIN_DATA`); files a day old are removed. Nothing else is written, and without that folder it does nothing.
  * It prints nothing and always ends with success: its output would reach the AI's context.
  *
  * It needs a Node that runs TypeScript files as they are (22.18 or later): `register.ts` is imported, never copied.
@@ -24,13 +28,13 @@
  */
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir, userInfo } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const UNTIL_MS = 30_000
 const REQUEST_MS = 5_000
-const BATCH_MAX = 60_000
+// A batch's JSON body stays under the server's 100 KB, whatever it escapes.
+const BATCH_MAX = 40_000
 const FILES_MAX = 20
 const STALE_MS = 24 * 60 * 60_000
 
@@ -108,25 +112,37 @@ export function batchOf(signals) {
   return kept.length > 0 ? batch : null
 }
 
-/** What the last answer leaves: a yes that holds until `until`, or a no until `next`. An unreadable file says nothing. */
+/**
+ * The conversation key in the answer to a `desktop` `open` call: the `session` of the Desktop link Octopad wrote
+ * there. Null for any other call or answer.
+ */
+export function keyOf(payload) {
+  if (!payload || payload.tool_input?.action !== 'open') return null
+  const text = typeof payload.tool_response === 'string' ? payload.tool_response : JSON.stringify(payload.tool_response ?? '')
+  return /\/(?:desktop\?|auth\/desktop\?org=[0-9a-f-]{36}&)session=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-f-])/i.exec(text)?.[1].toLowerCase() ?? null
+}
+
+/** What is kept of a conversation: its key, and the last answer (a yes until `until`, or a no until `next`). An
+ *  unreadable file says nothing. */
 function readState(file) {
   try {
     const state = JSON.parse(readFileSync(file, 'utf8'))
-    return { until: Number(state.until) || 0, next: Number(state.next) || 0 }
-  } catch { return { until: 0, next: 0 } }
+    return { key: typeof state.key === 'string' ? state.key : null, until: Number(state.until) || 0, next: Number(state.next) || 0 }
+  } catch { return { key: null, until: 0, next: 0 } }
 }
 
 function writeState(file, state) {
   const part = `${file}.${process.pid}.tmp`
-  writeFileSync(part, JSON.stringify(state), { mode: 0o600 })
+  // `wx`: never through a file or a link someone left at that name.
+  try { unlinkSync(part) } catch { /* none there */ }
+  writeFileSync(part, JSON.stringify(state), { mode: 0o600, flag: 'wx' })
   renameSync(part, file)
 }
 
-/** The folder of the answers kept, private to this person, cleared of files a day old. */
+/** The folder of what is kept, in the plugin's own data folder, cleared of files a day old. Null without one. */
 function stateFolder(now) {
-  let user = 'user'
-  try { user = String(userInfo().uid) } catch { /* a system without user ids */ }
-  const folder = process.env.PLUGIN_DATA ? join(process.env.PLUGIN_DATA, 'codex-activity') : join(tmpdir(), `octopad-codex-activity-${user}`)
+  if (!process.env.PLUGIN_DATA) return null
+  const folder = join(process.env.PLUGIN_DATA, 'codex-activity')
   mkdirSync(folder, { recursive: true, mode: 0o700 })
   for (const name of readdirSync(folder)) {
     try { if (now - statSync(join(folder, name)).mtimeMs > STALE_MS) unlinkSync(join(folder, name)) } catch { /* another run removed it */ }
@@ -134,16 +150,17 @@ function stateFolder(now) {
   return folder
 }
 
-/** The plugin's own Octopad server, from the Codex connection file: its report address. */
-function reportAddress(root) {
-  const servers = JSON.parse(readFileSync(join(root, '.mcp.codex.json'), 'utf8')).mcpServers
-  const url = new URL(Object.values(servers)[0].url)
+/** The plugin's own Octopad server, from the Codex connection file: its report address, and its `desktop` tool as
+ *  Codex names it to a hook (`mcp__<server>__desktop`, the server's name with `_` for any other character). */
+function ownServer(root) {
+  const [name, server] = Object.entries(JSON.parse(readFileSync(join(root, '.mcp.codex.json'), 'utf8')).mcpServers)[0]
+  const url = new URL(server.url)
   if (url.protocol !== 'https:' && url.hostname !== '127.0.0.1') throw new Error('not a secure address')
   url.pathname = url.pathname.replace(/\/mcp\/?$/, '/activity/codex')
-  return url.href
+  return { address: url.href, desktop: `mcp__${name.replace(/[^A-Za-z0-9_]/g, '_')}__desktop` }
 }
 
-/** One request; the answer as the next state, a failure as a no for UNTIL_MS. */
+/** One request; the answer as what to keep: a yes until `until`, or a no until `next`; a failure is a no for UNTIL_MS. */
 async function ask(address, body, now) {
   try {
     const answer = await fetch(address, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(REQUEST_MS) })
@@ -155,27 +172,39 @@ async function ask(address, body, now) {
 }
 
 async function main() {
+  // A Node that cannot import `register.ts` as it is: nothing to do.
+  const [major, minor] = process.versions.node.split('.').map(Number)
+  if (major < 22 || (major === 22 && minor < 18)) return
   let text = ''
   for await (const chunk of process.stdin) text += chunk
   const payload = JSON.parse(text)
-  if (typeof payload.session_id !== 'string' || !payload.session_id) return
-  if (payload.agent_id || (payload.tool_name !== 'Bash' && payload.tool_name !== 'apply_patch')) return
+  if (payload.hook_event_name !== 'PostToolUse' || typeof payload.session_id !== 'string' || !payload.session_id || payload.agent_id) return
+  const own = ownServer(dirname(dirname(fileURLToPath(import.meta.url))))
+  const reported = payload.tool_name === 'Bash' || payload.tool_name === 'apply_patch'
+  if (!reported && payload.tool_name !== own.desktop) return
   const now = Date.now()
+  const folder = stateFolder(now)
+  if (!folder) return
   const session = createHash('sha256').update(payload.session_id).digest('hex')
-  const file = join(stateFolder(now), `${session.slice(0, 32)}.json`)
+  const file = join(folder, `${session.slice(0, 32)}.json`)
   let state = readState(file)
-  if (now < state.next) return
-  const here = dirname(fileURLToPath(import.meta.url))
-  const address = reportAddress(dirname(here))
+  if (!reported) {
+    // The AI opened the Desktop: keep the conversation's key, and ask again at the next call.
+    const key = keyOf(payload)
+    if (key) writeState(file, { key, until: 0, next: 0 })
+    return
+  }
+  if (!state.key || now < state.next) return
+  const named = { session, key: state.key }
   if (now >= state.until) {
-    state = await ask(address, { session }, now)
+    state = { key: state.key, ...await ask(own.address, named, now) }
     writeState(file, state)
     if (now >= state.until) return
   }
   const mod = await import('./register.ts')
   const batch = batchOf(signalsOf(payload, mod, now))
   if (!batch) return
-  writeState(file, await ask(address, { session, batch }, Date.now()))
+  writeState(file, { key: state.key, ...await ask(own.address, { ...named, batch }, Date.now()) })
 }
 
 const ran = (() => { try { return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url) } catch { return false } })()

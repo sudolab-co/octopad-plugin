@@ -30,7 +30,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|apply_patch",
+        "matcher": "Bash|apply_patch|mcp__octopad.*__desktop",
         "hooks": [
           {
             "type": "command",

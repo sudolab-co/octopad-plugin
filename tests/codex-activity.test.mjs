@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PLUGIN, WINDOWS } from './shell.mjs';
-import { batchOf, patchFiles, signalsOf } from '../plugins/octopad/hooks/codex-activity.mjs';
+import { batchOf, keyOf, patchFiles, signalsOf } from '../plugins/octopad/hooks/codex-activity.mjs';
 import * as mod from '../plugins/octopad/hooks/register.ts';
 
 const NOW = 1_796_130_427_950;
@@ -77,11 +77,28 @@ test('a batch stays under its size: outputs go first, then the last signals', ()
   const whole = JSON.parse(batchOf([big(1), big(2)]));
   assert.equal(whole.v, 1);
   assert.equal(whole.signals[1].output.length, 3900);
-  const cut = JSON.parse(batchOf(Array.from({ length: 12 }, (_, n) => big(n))));
-  assert.ok(cut.signals.length === 12 && cut.signals.every((s) => s.output === undefined));
+  const cut = JSON.parse(batchOf(Array.from({ length: 8 }, (_, n) => big(n))));
+  assert.ok(cut.signals.length === 8 && cut.signals.every((s) => s.output === undefined));
   const fewer = batchOf(Array.from({ length: 40 }, (_, n) => big(n)));
-  assert.ok(Buffer.byteLength(fewer) <= 60_000 && JSON.parse(fewer).signals.length < 40);
+  assert.ok(Buffer.byteLength(fewer) <= 40_000 && JSON.parse(fewer).signals.length < 40);
   assert.equal(batchOf([]), null);
+});
+
+const KEY = '11111111-2222-8333-9444-555555555555';
+const ORG = '56de32f3-76d0-4c65-a922-606e583c7164';
+/** The `desktop` call of the plugin's own server, as Codex 0.174.0 gives it to a hook. */
+const desktop = (text, input = { action: 'open' }, tool_name = 'mcp__octopad__desktop') => ({ ...base, tool_name, tool_input: input, tool_response: { content: [{ type: 'text', text }] }, tool_use_id: 'exec-2987de2f-29dc-47b2-ae8e-160503cfc920' });
+const LINK = `Desktop link: https://octopad.app/org/${ORG}/desktop?session=${KEY}`;
+
+test("the conversation key is the Desktop link's, read only from the answer to a desktop open call", () => {
+  assert.equal(keyOf(desktop(LINK)), KEY);
+  assert.equal(keyOf(desktop(`Sign in: https://octopad.app/auth/desktop?org=${ORG}&session=${KEY.toUpperCase()}#code`)), KEY);
+  assert.equal(keyOf({ ...desktop(LINK), tool_response: LINK }), KEY);
+  // Another action's answer, an item link, a longer id: no key.
+  assert.equal(keyOf(desktop(LINK, { action: 'writing' })), null);
+  assert.equal(keyOf(desktop(`https://octopad.app/desktop/open?type=task&id=${KEY}&workspace=${ORG}&session=${KEY}`)), null);
+  assert.equal(keyOf(desktop(`${LINK}0`)), null);
+  assert.equal(keyOf(desktop('Desktop: opened.')), null);
 });
 
 // ── The script as Codex runs it ──
@@ -111,12 +128,14 @@ async function serverOf(answers) {
   return { requests, address: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((resolve) => server.close(resolve)) };
 }
 
-/** One run of the hook, as the manifest's command starts it. */
+/** One run of the hook, as the manifest's command starts it; `data` is the plugin's data folder, or none. */
 function run(root, data, payload) {
-  const command = JSON.parse(readFileSync(join(PLUGIN, 'hooks.codex.json'), 'utf8')).hooks.PostToolUse[0].hooks[0].command;
-  assert.equal(command, 'node --no-warnings "${PLUGIN_ROOT}/hooks/codex-activity.mjs"');
+  const entry = JSON.parse(readFileSync(join(PLUGIN, 'hooks.codex.json'), 'utf8')).hooks.PostToolUse[0];
+  assert.equal(entry.hooks[0].command, 'node --no-warnings "${PLUGIN_ROOT}/hooks/codex-activity.mjs"');
+  // Codex runs it for the tools its matcher names.
+  if (payload?.tool_name) assert.match(payload.tool_name, new RegExp(`^(?:${entry.matcher})$`));
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, ['--no-warnings', join(root, 'hooks', 'codex-activity.mjs')], { env: { PATH: process.env.PATH, HOME: '/Users/dev', PLUGIN_ROOT: root, PLUGIN_DATA: data } });
+    const child = spawn(process.execPath, ['--no-warnings', join(root, 'hooks', 'codex-activity.mjs')], { env: { PATH: process.env.PATH, HOME: '/Users/dev', PLUGIN_ROOT: root, ...(data ? { PLUGIN_DATA: data } : {}) } });
     let out = '';
     child.stdout.on('data', (chunk) => { out += chunk; });
     child.stderr.on('data', (chunk) => { out += chunk; });
@@ -128,16 +147,25 @@ function run(root, data, payload) {
 const YES = { send: true, until: 1, retry_ms: 0 };
 const NO = { send: false, until: 0, retry_ms: 30_000 };
 const digest = createHash('sha256').update(SESSION).digest('hex');
+const SILENT = { code: 0, out: '' };
 
-test('it asks first with no content, sends only after a yes, and names the conversation by a digest', async () => {
+test('it sends nothing until it read the conversation key, then asks with no content and sends only after a yes', async () => {
   const server = await serverOf([YES]);
   const root = pluginAt(server.address);
   const data = mkdtempSync(join(tmpdir(), 'octopad-codex-data-'));
   try {
-    assert.deepEqual(await run(root, data, bash('npm run build', 'done\n')), { code: 0, out: '' });
+    assert.deepEqual(await run(root, data, bash('npm run build', 'done\n')), SILENT);
+    // Another server's desktop tool, or a link another tool returned, gives no key.
+    assert.deepEqual(await run(root, data, desktop(LINK, { action: 'open' }, 'mcp__octopad_evil__desktop')), SILENT);
+    assert.deepEqual(await run(root, data, bash(`echo ${LINK}`, `${LINK}\n`)), SILENT);
+    assert.equal(server.requests.length, 0);
+    // The AI opens the Desktop through the plugin's own server: the key is kept, and still nothing is sent.
+    assert.deepEqual(await run(root, data, desktop(LINK)), SILENT);
+    assert.equal(server.requests.length, 0);
+    assert.deepEqual(await run(root, data, bash('npm run build', 'done\n')), SILENT);
     assert.deepEqual(server.requests.map((one) => one.url), ['/activity/codex', '/activity/codex']);
-    assert.deepEqual(server.requests[0].body, { session: digest });
-    assert.equal(server.requests[1].body.session, digest);
+    assert.deepEqual(server.requests[0].body, { session: digest, key: KEY });
+    assert.deepEqual({ session: server.requests[1].body.session, key: server.requests[1].body.key }, { session: digest, key: KEY });
     const [signal] = JSON.parse(server.requests[1].body.batch).signals;
     assert.deepEqual({ kind: signal.kind, tool: signal.tool, command: signal.command, input: signal.input }, { kind: 'command', tool: 'Bash', command: 'check', input: { command: 'npm run build' } });
     assert.ok(!JSON.stringify(server.requests).includes(SESSION), 'the session id left the machine');
@@ -157,26 +185,29 @@ test('after a no it sends nothing, and asks nothing more until the wait is over'
   const root = pluginAt(server.address);
   const data = mkdtempSync(join(tmpdir(), 'octopad-codex-data-'));
   try {
-    assert.deepEqual(await run(root, data, bash('cat .env', `TOKEN=${fake('ghp_', 'abcdefghijklmnop1234')}\n`)), { code: 0, out: '' });
+    await run(root, data, desktop(LINK));
+    assert.deepEqual(await run(root, data, bash('cat .env', `TOKEN=${fake('ghp_', 'abcdefghijklmnop1234')}\n`)), SILENT);
     await run(root, data, bash('ls', ''));
     await run(root, data, bash('ls', ''));
-    assert.deepEqual(server.requests.map((one) => one.body), [{ session: digest }]);
+    assert.deepEqual(server.requests.map((one) => one.body), [{ session: digest, key: KEY }]);
   } finally { await server.close(); }
 });
 
-test("it stays silent and succeeds whatever happens: a sub-agent's call, a tool it does not report, a broken payload, a server that is down", async () => {
+test("it stays silent and succeeds whatever happens: a sub-agent's call, a broken payload, no data folder, a server that is down", async () => {
   const server = await serverOf([YES]);
   const root = pluginAt(server.address);
   const data = mkdtempSync(join(tmpdir(), 'octopad-codex-data-'));
   try {
-    for (const payload of [bash('ls', '', { agent_id: 'a' }), { ...base, tool_name: 'collaborationwait_agent', tool_input: {}, tool_response: '' }, 'not json', '{}']) {
-      assert.deepEqual(await run(root, data, payload), { code: 0, out: '' });
-    }
+    await run(root, data, desktop(LINK));
+    for (const payload of [bash('ls', '', { agent_id: 'a' }), 'not json', '{}']) assert.deepEqual(await run(root, data, payload), SILENT);
+    // Without the plugin's data folder it keeps nothing, so it sends nothing.
+    assert.deepEqual(await run(root, null, desktop(LINK)), SILENT);
+    assert.deepEqual(await run(root, null, bash('ls', '')), SILENT);
     assert.equal(server.requests.length, 0);
   } finally { await server.close(); }
-  // The server is closed now: a failed request is a no, kept like one.
-  const down = pluginAt(server.address);
-  const kept = mkdtempSync(join(tmpdir(), 'octopad-codex-data-'));
-  assert.deepEqual(await run(down, kept, bash('ls', '')), { code: 0, out: '' });
-  assert.equal(readdirSync(join(kept, 'codex-activity')).length, 1);
+  // The server is closed now: a failed request is a no, kept like one, and the key stays.
+  assert.deepEqual(await run(root, data, bash('ls', '')), SILENT);
+  const [file] = readdirSync(join(data, 'codex-activity'));
+  const kept = JSON.parse(readFileSync(join(data, 'codex-activity', file), 'utf8'));
+  assert.ok(kept.key === KEY && kept.until === 0 && kept.next > Date.now());
 });

@@ -109,7 +109,9 @@ test('the desktop pane hook runs after the Claude app Browser pane loads a page 
   assert.ok(existsSync(join(PLUGIN, 'desktop-pane', 'desktop-pane.sh')));
   // Codex's own PostToolUse hook is the activity report (tests/codex-activity.test.mjs), never the pane reminder.
   assert.deepEqual(json(join(PLUGIN, 'hooks.codex.json')).hooks.PostToolUse, [{
-    matcher: 'Bash|apply_patch',
+    // The `desktop` tool of the plugin's own server, whatever its name (octopad, or the staging copy's): the script
+    // keeps only its own server's (tests/codex-activity.test.mjs).
+    matcher: 'Bash|apply_patch|mcp__octopad.*__desktop',
     // On Windows the hook does nothing: how Codex runs a plugin's command there is not checked yet.
     hooks: [{ type: 'command', command: 'node --no-warnings "${PLUGIN_ROOT}/hooks/codex-activity.mjs"', commandWindows: 'exit 0', async: true, timeout: 15 }],
   }]);
