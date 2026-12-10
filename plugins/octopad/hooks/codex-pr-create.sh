@@ -20,7 +20,7 @@ case "$input" in
   *'"agent_id"'*) exit 0 ;;
 esac
 case "$input" in
-  *'gh pr create'*) ;;
+  *gh\ pr\ create*) ;;
   *) exit 0 ;;
 esac
 
