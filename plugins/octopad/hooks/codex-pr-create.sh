@@ -6,7 +6,7 @@
 # stdin and answers by itself: nothing, unless the command creates a pull request with `gh`, in the main
 # conversation, and then the two rules as added context. It never refuses a command, sends
 # nothing anywhere and writes no file. In Claude Code, Octopad itself answers this moment
-# (the `pr_create` event of `turn_reminder`), reads the body and can refuse it.
+# (its `turn_reminder` tool), reads the body and can refuse it.
 #
 # Always exits 0 with empty stderr, so it can never block or break a command.
 
