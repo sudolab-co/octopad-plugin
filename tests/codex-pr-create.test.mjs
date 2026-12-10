@@ -27,4 +27,6 @@ test("it says nothing for any other command, a sub-agent's call, or an input it 
   silent(run(bash('gh pr create --fill', { agent_id: 'a1b2' })));
   silent(run(''));
   silent(run('{"tool_input":'));
+  // An input longer than what it keeps is read to its end: the writer never meets a closed pipe.
+  silent(run(bash(`cat > notes.txt <<EOF\n${'x'.repeat(600000)}\nEOF`)));
 });

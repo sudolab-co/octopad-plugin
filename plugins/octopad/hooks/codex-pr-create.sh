@@ -3,7 +3,7 @@
 #
 # Why a local script: Codex's hooks have no filter on the command, so a hook that asked
 # Octopad would call it before every shell command. This script reads the hook input on
-# stdin and answers by itself: nothing, unless the command creates a pull request with `gh`, in the main
+# stdin and answers by itself: nothing, unless the command line holds the words of a pull request creation with `gh`, in the main
 # conversation, and then the two rules as added context. It never refuses a command, sends
 # nothing anywhere and writes no file. In Claude Code, Octopad itself answers this moment
 # (its `turn_reminder` tool), reads the body and can refuse it.
@@ -14,7 +14,9 @@ PATH=/usr/bin:/bin:/usr/sbin:/sbin
 LC_ALL=C
 export PATH LC_ALL
 
+# The rest of a longer input is read and dropped, so Codex never writes to a closed pipe.
 input=$(head -c 262144 2>/dev/null)
+cat >/dev/null 2>&1
 
 case "$input" in
   *'"agent_id"'*) exit 0 ;;
