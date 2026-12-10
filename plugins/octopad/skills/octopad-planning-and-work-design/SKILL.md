@@ -45,7 +45,7 @@ Version: 11.0.0
   - between goals, when the team chose it: write it in each goal's `description`, as "What a goal carries" says;
   - between two streams, when it is the plan's order for everyone: link the later one to the earlier with `depends_on`;
   - between stages of a stream that is not ongoing, when it is the plan's order for everyone: set it with their `phase` as "Laying out a plan" says, giving every open top-level task of the stream one;
-  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: set it with their place in the delivery order, as "Laying out a plan" says;
+  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: set it by moving the tasks with `tasks` `update` `place_after`;
   - between tasks with no stream or in an ongoing stream: set it with their priority, or a due date the user gives.
 - Link two subtasks by a dependency only where one truly blocks the other, which is rare. That link never replaces a dependency between their parent tasks: where the parents need one, link them too.
 
@@ -90,7 +90,7 @@ Version: 11.0.0
 - Where `tasks` offers `phase`, lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
 - Set a top-level task's phase with `phase`, never in its title, and never make a phase a parent task.
 - Name every phase by what it delivers, with `work_streams` `update` `phase_names`.
-- Give a stream that is not ongoing its delivery order: write the `batch_tasks` rows in the order the work should be delivered, and send `place_after` with a task you add later. When a result lists the stream's delivery order, check it against that order and move each task that is out of place with `tasks` `update` `place_after`.
+- When a result lists a stream's delivery order, check that it is the order the work should be delivered in, and move each task that is out of place with `tasks` `update` `place_after`.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
 - After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
@@ -108,7 +108,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 - Run the check in three steps:
   1. Read only its Definition of Success and, for each open top-level task, its title, one-liner, status, phase, status line and the rationale of its dependencies, and its links to other streams marked to review; open a task's description only where the check touches it.
   2. Put right what no longer matches and nothing else:
-     - the phases and the dependencies;
+     - the phases, the delivery order and the dependencies;
      - a task made false, rewritten in place; a task left short, made precise now that what it waited for exists; a task made useless, `cancelled`; a missing task, created;
      - in a stream that is not ongoing, a task its result does not need, moved as "Which stream work belongs to" says;
      - each link to review, handled as the read's line on links to review says;
