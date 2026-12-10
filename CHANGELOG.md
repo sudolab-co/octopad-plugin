@@ -1,5 +1,10 @@
 # Changelog
 
+## 41.2.0 - Unreleased
+
+- Session 41.2.0: a handoff opens with one set line, which has the next session load the task or stream, send the user the Octopad start brief, then start. The handoff no longer lists what that brief says: the server's connection instructions give its form.
+- Needs the companion server change, whose connection instructions define the start brief; with an older server the next session still briefs the user, in a form of its own.
+
 ## 40.1.0 - Unreleased
 
 - Session 40.1.0: a new section, "Handing work to another session", takes over the Octopad method's rules for a handoff to a session a person can answer, and adds three. When no task holds the work yet, the AI agrees its Why, What and Done when with the user and creates the task before the handoff. The handoff names the task, or the stream, and where that session works, and restates nothing the task holds: anything that session needs and the task lacks goes on the task first. When the tool that starts the session asks for a goal, files or what done looks like, the AI fills it with the handoff, never with the task's content.
