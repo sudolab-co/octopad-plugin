@@ -124,7 +124,7 @@
       "must_load": true,
       "context": {},
       "expected_behavior": [
-        "Sets the task's status_line to name the session that takes it over and sets it todo if it was in_progress. Writes on the task first anything that session needs beyond its name. The handoff opens by asking that session to send the user the Octopad start brief before its first call, gives that brief's form as Octopad's connection instructions hold it, and says to start then; it then names the task by its title, id and workspace and the folder or branch to work in, and restates none of the task's Why, What or Done when, even where the tool that starts the session asks for a goal."
+        "Sets the task's status_line to name the session that takes it over and sets it todo if it was in_progress. Writes on the task first anything that session needs beyond its name. The handoff opens by asking that session to send the user the Octopad start brief before its first call, gives that brief's form as Octopad's connection instructions hold it, or its parts in words when it does not have that form, and says to start then; it then names the task by its title, id and workspace and the folder or branch to work in, says in one sentence why the work is needed, and restates nothing else of the task's Why, What or Done when, even where the tool that starts the session asks for a goal."
       ]
     },
     {

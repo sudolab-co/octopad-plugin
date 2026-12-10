@@ -2,7 +2,7 @@
 
 ## 41.2.0 - Unreleased
 
-- Session 41.2.0: a handoff opens by asking the next session to send the user the Octopad start brief before its first call, then to start. The handoff no longer lists what that brief says: it holds a copy of the brief's form, taken from the server's connection instructions, since the next session may receive those only after its first reply.
+- Session 41.2.0: a handoff opens by asking the next session to send the user the Octopad start brief before its first call, then to start. The handoff no longer lists what that brief says: it holds a copy of the brief's form, taken from the server's connection instructions, since the next session may receive those only after its first reply; an AI that does not have that form asks for its parts in words. The handoff also says in one sentence why the work is needed, since the brief opens with it, and restates nothing else the task holds.
 - Needs the companion server change, whose connection instructions define the start brief; with an older server there is no form to copy, and the next session still briefs the user, in a form of its own.
 
 ## 40.1.0 - Unreleased
