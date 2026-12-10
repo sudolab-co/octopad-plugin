@@ -54,7 +54,7 @@ If the product or system boundary remains materially ambiguous after reading cur
 - Never park an idea the user turned down or dropped.
 - A line leaves the list when the idea is committed, where ordinary commitment handling takes over, or when the user rejects it:
   - remove it rather than replacing it with a rejected or abandoned line, and record a rejection's reason in a Decision;
-  - close its `idea` task as [What a spec holds](../SKILL.md#what-a-spec-holds) says.
+  - update its `idea` task as [What a spec holds](../SKILL.md#what-a-spec-holds) says.
 - Moving or removing a parked line, or dropping an emptied section, is routine list maintenance, not the content deletion that needs the user's confirmation.
 - Before a Product Map exists, park the idea in the Product Spec it concerns when one exists; otherwise file it as an `on_hold` task tagged `idea` with no date, or reuse the one already filed, say where, and follow the setup playbooks.
 

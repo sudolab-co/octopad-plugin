@@ -2,7 +2,7 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or how a system works as an analysis establishes it. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.1.0
+Version: 5.2.0
 
 # Where knowledge is written
 
@@ -57,6 +57,7 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
   3. Keep as an ordinary page each working page that is, as a whole, reference that outlives the effort: `pages` `update` with `working_page: false`.
   4. Tell the user what moved where.
   5. Record the review with `working_pages: "reviewed"` in the task's or stream's update.
+- When open tasks still need a working page as a whole, such as the design they build, keep it as a working page: link it to each of them with `page_ids` and skip steps 1 to 3 for it. Octopad leaves a reviewed page in place while another task links it.
 - When a delivery ends inside a stream that goes on, review only that delivery's own pages, skip step 5, and move each page you did not keep to the trash with `pages` `delete`. Leave the stream and its other work active.
 - Where `working_pages` offers no `"reviewed"`, archive each working page you did not keep, instead of step 5 or the trash: `pages` `update` with `folder_id` set to the Archive folder.
 - When the work reopens, take the pages it needs out of Archive, or out of the trash with `pages` `restore`.

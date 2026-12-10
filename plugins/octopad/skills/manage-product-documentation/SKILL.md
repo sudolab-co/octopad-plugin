@@ -95,7 +95,10 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 - Write each idea in Ideas as one sentence, `[idea <date>] <idea>, <the problem it addresses>`, linking its `idea` task, a task tagged `idea`, when one exists.
 - Each edit keeps the whole spec coherent: in the same edit, rewrite or remove what your change makes false, redundant or outdated, under the preservation rule below.
 - When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why.
-- When an idea is accepted or dropped, close its `idea` task in the same turn: `done` when accepted, `cancelled` when dropped.
+- When an idea that has an `idea` task is accepted or dropped, update that task in the same turn:
+  - **Accepted:** the task becomes the work. Rewrite its title and description to say what to build, remove its `idea` tag and set it `todo`. Its working page stays on it.
+  - **Accepted, with several top-level tasks or a stream to build it:** lay them out as the `octopad-planning-and-work-design` skill says, link the working page to each task that needs it, then set the `idea` task `done`.
+  - **Dropped:** set it `cancelled`.
 - For section content, element subsections and the spec of a text users' AIs read, use [Product Spec](references/documentation-model.md#product-spec).
 
 ### When content leaves a spec or an Architecture Map
@@ -123,7 +126,7 @@ When the user explores how the product behaves, or an idea about it comes up for
 - At the end of a brainstorm, and whenever an idea comes up in passing during other work, park each remaining passing idea the user engaged with and left open, without asking, as [Parking](references/lifecycle-playbooks.md#parking) says.
 
 When the user settles how the product behaves, read the owning spec before you answer:
-- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there and closing its `idea` task as [What a spec holds](#what-a-spec-holds) says; work tracking owns its execution.
+- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there and updating its `idea` task as [What a spec holds](#what-a-spec-holds) says; work tracking owns its execution.
 - Log it as a Decision with the `knowledge` tool too.
 
 ## Record what work establishes about a system

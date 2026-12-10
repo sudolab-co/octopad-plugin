@@ -1,19 +1,19 @@
 ---
 name: technical-writing
-description: "Use when writing, editing or reviewing any text in Octopad, such as a task, a comment, Key Information or a page, or technical or user documentation, in English or French. Removes AI-flavored prose in the Google developer style. Not for chat, emails, social posts, blogs or marketing copy (pmm-check)."
+description: "Use when writing, editing or reviewing technical documentation, user documentation or a Product Spec, in English or French. Removes AI-flavored prose in the Google developer style. Not for chat, emails, social posts, blogs or marketing copy (pmm-check)."
 ---
 Version: 4.1.0
 
 # Technical writing
 
-Write documentation and Octopad records for readers who missed the conversation. Use documentation style, without chat or assistant phrasing.
+Write documentation for readers who missed the conversation. Use documentation style, without chat or assistant phrasing.
 
 - Follow the [Google developer documentation style guide](https://developers.google.com/style), distilled below. Consult it for cases not covered here.
 - Apply this guidance in English and French. The target language’s grammar and established product terms take precedence.
 
 ## Voice and grammar
 
-- Active voice. In documentation, second person ("you") and present tense.
+- Second person ("you"), active voice, present tense.
 - One term per concept: never alternate terms for variety.
 - Define unfamiliar terms on first use. Write for the reader who needs the document with the least prior context.
 - Plain words for a global audience: no idioms, no Latin ("for example", not "e.g.").
@@ -41,7 +41,7 @@ Write documentation and Octopad records for readers who missed the conversation.
 
 ## Scope boundary
 
-- Follow repository conventions and the formats another skill or a tool text sets when they conflict with this skill, such as a changelog or PR handoff template, a Product Spec's headings and line forms, or a task title. This skill governs the sentences inside.
+- Follow repository conventions and the formats another skill sets when they conflict with this skill, such as a changelog or PR handoff template, or a Product Spec's headings and line forms. This skill governs the sentences inside.
 - Never choose facts, document ownership, evidence state or publication authority with this skill.
 - Preserve facts, audience and evidence state, and retain required literal identifiers, user-facing error codes, counts and units.
 - Preserve conflicting sources and return the conflict to the fact owner or user. Choose neither source, edit no disputed fact and mark no resolution.
