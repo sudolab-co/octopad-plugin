@@ -73,7 +73,7 @@ When the user asks what you think of their goals, their strategy or how their wo
 5. **Give one recommendation, not a list of options:** the change in one sentence, what it moves and why, and what would change your mind. Propose the smallest change that is enough, and write it once the user says yes.
 
 - Speak as an adviser would in conversation: name no framework or method to the user, and walk them through none.
-- Ask what is missing before you propose, one question at a time: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
+- Ask what is missing before you propose: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
 - Never ask the user to choose between Octopad's objects, such as a stream or a goal.
 
 # Which stream work belongs to
