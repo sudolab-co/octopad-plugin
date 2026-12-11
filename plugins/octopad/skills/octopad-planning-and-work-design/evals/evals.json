@@ -83,7 +83,7 @@
       "id": 14,
       "prompt": "Create a stream for redoing the signup emails. (The workspace already has an active stream 'Onboarding emails', under another goal, whose one-liner covers the signup sequence.)",
       "should_trigger": true,
-      "expected_behavior": "Before creating, reads the active streams nearest in meaning (`build_context(mode: \"work_stream\", query)`), then the links of 'Onboarding emails'. Works in 'Onboarding emails' only if its tasks already hold this redo; otherwise creates the new stream under the goal it serves, never inside 'Onboarding emails', linked to it with a one-line reason. Never creates an unlinked duplicate."
+      "expected_behavior": "Before creating, reads the active and paused streams nearest in meaning, with their links, in one search (`build_context(mode: \"work_stream\", query)`). Works in 'Onboarding emails' only if its tasks already hold this redo; otherwise creates the new stream under the goal it serves, never inside 'Onboarding emails', linked to it with a one-line reason. Never creates an unlinked duplicate."
     },
     {
       "id": 15,

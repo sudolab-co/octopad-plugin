@@ -1,5 +1,10 @@
 # Changelog
 
+## 41.6.0 - Unreleased
+
+- Planning and work design 10.3.0: before it creates a stream or a goal, the AI reads the nearest streams in one search, which now returns paused streams and each stream's links. It no longer lists every stream to find the paused ones, nor reads each match again for its links.
+- Needs the companion server change, whose stream search ranks paused streams. With an older server the search returns active streams only, and the AI no longer looks for a paused stream before it creates one.
+
 ## 41.5.0 - Unreleased
 
 - Planning and work design 10.2.0: a new section, "Advising on goals and how work is arranged", gives the AI five habits to build on when the user asks what it thinks of their goals, their strategy or the way their work is arranged, and before it proposes a change to them: diagnose first, name results, keep goals few and distinct, say what comes now, next and later, and give one recommendation. It names no framework to the user. A reference file gives examples of questions that clarify the work.
