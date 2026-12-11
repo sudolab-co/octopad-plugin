@@ -172,7 +172,7 @@ Where `pad` offers only its `notes_*` actions, as for an agent key, brief only a
 
 # Update the due tabs
 
-Follow [Update the due tabs](references/smart-reports.md#update-the-due-tabs) when `start_session` names "Pad due today" or "Pad not checked", or the person asks to update their Pad or a Smart Report, even when none is due.
+Follow [Update the due tabs](references/smart-reports.md#update-the-due-tabs) when `start_session`'s line has you update the Pad, or the person asks to update their Pad or a Smart Report, even when none is due.
 
 When `start_session` has you launch a sub-agent for this update, only that sub-agent follows these steps, and you tell the person only what `start_session`'s line says. That sub-agent calls no `start_session`, asks the person nothing, saves no change to their priorities, and returns Today's brief's lead and each point it has for them.
 
@@ -208,4 +208,4 @@ Before writing any tab, read [Write a Smart Report](references/smart-reports.md#
 
 # Tell the person
 
-After the last save of an update that wrote Today's brief's content, say its lead once here, in their language, in one to three lines: what matters today, why, and that detail is on their Pad. Say which you put first in one line when no fact settled competing items, or `context` left a weighed move unattributed. Then resume their request.
+Follow [step 6](references/smart-reports.md#update-the-due-tabs).
