@@ -27,6 +27,20 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|apply_patch|mcp__octopad.*__desktop",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --no-warnings \"${PLUGIN_ROOT}/hooks/codex-activity.mjs\"",
+            "commandWindows": "exit 0",
+            "async": true,
+            "timeout": 15
+          }
+        ]
+      }
     ]
   }
 }
