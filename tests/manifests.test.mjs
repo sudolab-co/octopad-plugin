@@ -176,6 +176,10 @@ test('the Cursor lane agents match the Claude lane agents', () => {
 test('the Codex configuration raises the input schema limit past 5,000 bytes', () => {
   const limit = json(join(PLUGIN, '.mcp.codex.json')).mcpServers.octopad.tool_input_schema_max_bytes;
   assert.ok(Number.isSafeInteger(limit) && limit > 5000, `tool_input_schema_max_bytes is ${limit}`);
+  // Claude Code refuses fields it does not know, and Cursor has no such limit: the field stays in the Codex file.
+  for (const file of ['.mcp.json', 'mcp.json']) {
+    assert.equal(json(join(PLUGIN, file)).mcpServers.octopad.tool_input_schema_max_bytes, undefined, file);
+  }
 });
 
 test('the MCP configurations reach the same server', () => {
