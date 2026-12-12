@@ -2,7 +2,7 @@
 
 ## 42.1.0 - Unreleased
 
-- Codex: your AI now gets Octopad's opening briefing in one answer instead of two. It tells Octopad how much Codex can take, and the plugin lets Codex take up to 25,000 tokens from `start_session`, as it already did for `build_context`. Before, the briefing came in parts, or was cut when it outgrew the plugin's limit, and the AI had to call again.
+- Codex: your AI now gets Octopad's session brief in one answer, unless the brief is longer than about 75 KB. It tells Octopad how much Codex can take, and the plugin lets Codex take up to 25,000 tokens from `start_session`, as it already did for `build_context`. Before, a brief longer than 40 KB came in parts, or was cut when it outgrew the plugin's limit, and the AI had to call again.
 
 ## 42.0.0 - Unreleased
 
