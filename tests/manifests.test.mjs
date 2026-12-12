@@ -57,6 +57,16 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
   assert.deepEqual(codex, [{ type: 'mcp_tool', server, tool: 'turn_reminder', timeout: 10 }]);
 });
 
+test('the ChatGPT app matcher takes the production app\'s Octopad tools and nothing else', () => {
+  const entry = json(join(PLUGIN, 'hooks.codex.json')).hooks.PreToolUse.find((e) => e.matcher.includes('codex_apps'));
+  const matcher = new RegExp(entry.matcher);
+  for (const tool of ['start_session', 'tasks', 'aggregate_tasks', 'crm_outreach_send']) {
+    assert.ok(matcher.test(`mcp__codex_apps__octopad__${tool}`), tool);
+    assert.ok(!matcher.test(`mcp__codex_apps__octopad__staging__octopad_staging_${tool}`), tool);
+  }
+  for (const other of ['mcp__octopad__tasks', 'mcp__codex_apps__notion__search', 'Bash']) assert.ok(!matcher.test(other), other);
+});
+
 // cmd.exe would look for a /bin/sh at the root of the current drive, where any local user can put
 // one: the helper runs claude-session.cmd first, which exits 0, and the command for macOS and
 // Linux begins with set -f, which cmd.exe fails on, so cmd.exe never looks for a program there.
@@ -146,7 +156,12 @@ test('the moment hooks call turn_reminder with their event; Codex runs the compa
   assert.deepEqual(codex.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'session_compact' } }] }]);
   assert.deepEqual(codex.SubagentStart, [{ hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'subagent_start', ...agent } }] }]);
   // Codex has no filter on the command: a local script answers before a shell command, and asks Octopad nothing (tests/codex-pr-create.test.mjs).
-  assert.deepEqual(codex.PreToolUse, [{ matcher: 'Bash', hooks: [{ type: 'command', command: '/bin/sh "${PLUGIN_ROOT}/hooks/codex-pr-create.sh"', commandWindows: 'exit 0', timeout: 5 }] }]);
+  // The second entry asks the plugin's server before a call to the ChatGPT app's Octopad tools, whose names
+  // Codex gives as mcp__codex_apps__octopad__<tool>; it refuses the call and names the plugin's tool once that server is up.
+  assert.deepEqual(codex.PreToolUse, [
+    { matcher: 'Bash', hooks: [{ type: 'command', command: '/bin/sh "${PLUGIN_ROOT}/hooks/codex-pr-create.sh"', commandWindows: 'exit 0', timeout: 5 }] },
+    { matcher: '^mcp__codex_apps__octopad__[a-z]+(_[a-z]+)*$', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'connector_call', tool_name: '${tool_name}' } }] },
+  ]);
 });
 
 test('the Cursor manifest references files that exist', () => {

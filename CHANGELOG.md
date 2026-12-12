@@ -1,5 +1,11 @@
 # Changelog
 
+## 43.0.0 - Unreleased
+
+- Codex: when you have both the Octopad plugin and Octopad's ChatGPT app, your AI now makes its Octopad calls through the plugin. Codex starts the plugin's connection a few seconds after a conversation opens, and until then lists only the ChatGPT app's Octopad tools, so the AI often took those, and Octopad could not ask you for confirmations. A new hook runs before each call to the ChatGPT app's Octopad tools: once the plugin's connection is up, Octopad refuses the call and names the same tool on the plugin's connection, and the AI calls that one. When the plugin's connection is down or not signed in, the call to the ChatGPT app goes through as before.
+- Codex runs the new hook only once you trust it (`/hooks`, or Settings > Hooks in the desktop app).
+- Needs the companion server change, which answers this hook; an older server does not refuse the call, so it goes through as before.
+
 ## 42.2.0 - Unreleased
 
 - Codex: your AI now gets the description of every field of Octopad's tools. Codex drops all field descriptions of a tool whose input schema is larger than 5,000 bytes, and several of Octopad's tools, `tasks` among them, are larger, so the AI filled those calls without their rules. The plugin now raises that limit to 64,000 bytes for Octopad's server (`tool_input_schema_max_bytes` in `.mcp.codex.json`). A Codex release that does not read this setting ignores it and keeps the 5,000-byte limit.

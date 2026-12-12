@@ -53,6 +53,21 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "^mcp__codex_apps__octopad__[a-z]+(_[a-z]+)*$",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "octopad",
+            "tool": "turn_reminder",
+            "timeout": 10,
+            "input": {
+              "event": "connector_call",
+              "tool_name": "${tool_name}"
+            }
+          }
+        ]
       }
     ],
     "SubagentStart": [
