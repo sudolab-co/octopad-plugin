@@ -13,18 +13,18 @@
 - Octopad Pad 12.4.0: an AI proposes priorities to a person who has none right after it gives them the daily update's lead, no longer right after it tells them about the update, so that it does not propose them twice when a sub-agent runs the update.
 - Goes with the companion server change, where the daily Pad update no longer holds the person's request: in Claude Code a background sub-agent runs it, and elsewhere the AI offers it after its answer. With an older server, `start_session` never asks for that sub-agent and these sentences do not apply. With an older plugin and the new server, the sub-agent lacks these rules and may call `start_session` or ask the person a question.
 
-## 41.2.0 - Unreleased
+## 41.2.0 - 2026-12-11
 
 - Session 41.2.0: a handoff opens by asking the next session to send the user the Octopad start brief before its first call, then to start. The handoff no longer lists what that brief says: it holds a copy of the brief's form, taken from the server's connection instructions, since the next session may receive those only after its first reply; an AI that does not have that form asks for its parts in words. The handoff also says in one sentence why the work is needed, since the brief opens with it, and restates nothing else the task holds.
 - Needs the companion server change, whose connection instructions define the start brief; with an older server there is no form to copy, and the next session still briefs the user, in a form of its own.
 
-## 41.1.0 - Unreleased
+## 41.1.0 - 2026-12-11
 
 - Octopad session 41.1.0: before a handoff of work no task holds yet, the AI agrees the work with the user, as the method's first step says; the line no longer names the task's Why, What and Done when.
 - Octoplan 13.2.0: the brief is told in plain words, in a few lines, under the Step 1 of 3 banner: what agents will deliver, for whom and why; what the user will have at the end and how it will be checked; what stays out and what must not break; the assumptions that could change the result and the known consequences; then one direct question. It replaces the form of bold labels.
 - Goes with the companion server change (kernel 4.24.0), where the AI tells the user in plain words what it proposes to do, what it leaves out and what they will have at the end, then writes the task itself. With an older server, the handoff line still points to a first step that names the task's fields.
 
-## 41.0.0 - Unreleased
+## 41.0.0 - 2026-12-11
 
 - Product documentation 9.0.0: a Product Spec's section "Open questions" becomes "Ideas". An idea is one sentence, `[idea <date>] <idea>, <the problem it addresses>`, linking its `idea` task when one exists. An open question about a system goes on the open task that will settle it or, when none will, in a Key Information Question linked to the spec; the undecided line keeps its `[open]` mark. A spec written before still holds "Open questions": the AI treats that section as its Ideas, starts no second one, and leaves its `[open]` lines there unless the user asks to turn one into a task or a Key Information Question.
 - Product documentation 9.0.0: each edit keeps the whole spec coherent: the same edit rewrites or removes what the change makes false, redundant or outdated. An edit that concerns an idea checks whether the idea is now accepted or dropped: an accepted one moves to Direction, Choices or Promises, a dropped one leaves with a Decision saying why, and its `idea` task is set `cancelled`.
@@ -35,30 +35,30 @@
 - Octopad Pad 12.3.0 and product documentation 9.0.0: an idea for later is filed as an `on_hold` task tagged `idea`, no longer a `todo` one, as the Octopad method now says.
 - Needs the companion server change (kernel 4.21.0): its method files ideas `on_hold` and opens the technical-writing skill for a Product Spec, its task briefing reads a spec's "Ideas" section, and its lines on working pages, when work ends, leave a page open tasks still need. With an older server, the method still files ideas `todo`, and the briefing names "Ideas" as a section it does not show.
 
-## 40.4.0 - Unreleased
+## 40.4.0 - 2026-12-11
 
 - Session 40.4.0: step 2 calls `start_session` only when no workspace orientation is in the AI's context, whichever call brought it, and says that a summary of the conversation holds none. An AI that opens the skill mid-conversation, such as to hand work to another session, no longer reloads the whole orientation and re-arms the workspace confirmation; after a compaction, it still calls `start_session`.
 - Octopad Pad 12.2.0: the skill opens the session skill first on the same condition, instead of only when the conversation never called `start_session`, so a Pad request after a compaction goes through the session skill again.
 
-## 40.3.0 - Unreleased
+## 40.3.0 - 2026-12-11
 
 - Session 40.3.0 and Octopad Pad 12.1.0: the rule to propose another person's work as a priority when it can affect the user's own is no longer recalled in the session skill, read when a session opens. The Pad skill, which already holds it in "Priorities", now names that situation in its description, whose sentence on streams and goals is shorter so that the whole stays within the 1,024 characters the Claude apps read, and the Octopad method's router sends there when it comes up.
 - Knowledge and evidence 5.1.0: the review of a task's or stream's working pages when the work ends has its own section, "Reviewing working pages when work ends", with the same steps; the lines Octopad adds when work ends, and the market intelligence skill (5.0.2), send there. The rule that a date or time written in a record names its time zone leaves the skill for the Octopad method, which every session reads and which keeps it for the sentences of a record. The skill no longer repeats the method's rule that a ranked or cut search result is never complete; it keeps the fact that a search's cap may be lower than the `limit` asked for.
 - Product documentation 8.2.0: an AI that opens the skill only to draft a pull request body reads "Preserve lifecycle and product scope", then "Pull requests" and what it links, instead of the three opening sections.
 - Needs the companion server change (kernel 4.20.0): its method holds the time-zone rule and the router line, and its close lines name the new section. With an older server, the time-zone rule reaches the AI from neither text, and those lines name the section the review left.
 
-## 40.2.0 - Unreleased
+## 40.2.0 - 2026-12-11
 
 - Planning and work design 10.1.0: the skill no longer repeats what the Octopad method states whole: what a stream and the order of the work are, where a task goes outside streams, when a part is its own stream, the stream check's moments, what brings later work back and the confirmation before a stream that holds tasks ends. It states each of its own rules once, drops the line asking for a task tree only when the work needs one, and its description stays under 1,024 characters. The rare umbrella repair moves to a reference the skill links. The skill falls from about 19,300 to about 16,100 characters.
 - Octoplan 13.1.0: "Choosing how to deliver", the choice between delivery by agents and direct collaboration, moves here from the planning skill, with the rule that a stream's task count and duration never set agents' autonomy. The AI reads it before it offers agent delivery or changes how work is delivered.
 - Relies on kernel 4.16.0, which 40.0.0 already needs: it states whole each line this version drops from the planning skill. No new server work.
 
-## 40.1.0 - Unreleased
+## 40.1.0 - 2026-12-11
 
 - Session 40.1.0: a new section, "Handing work to another session", takes over the Octopad method's rules for a handoff to a session a person can answer, and adds three. When no task holds the work yet, the AI agrees its Why, What and Done when with the user and creates the task before the handoff. The handoff names the task, or the stream, and where that session works, and restates nothing the task holds: anything that session needs and the task lacks goes on the task first. When the tool that starts the session asks for a goal, files or what done looks like, the AI fills it with the handoff, never with the task's content.
 - Needs the companion server change (kernel 4.17.0), whose router sends a handoff to this section; with an older server the method still holds its own handoff rules, and this section only adds to them.
 
-## 40.0.0 - Unreleased
+## 40.0.0 - 2026-12-11
 
 - Planning and work design 10.0.0: the skill teaches the work model the Octopad method now serves. Where `tasks` offers `phase`, a stream lays out phases only when its work goes through stages, at least two of them holding several tasks; in such a stream the AI sets each top-level task's phase with `phase` and names every phase by what it delivers with `work_streams` `phase_names`, instead of a `P1 · ` prefix in titles; the recap after layout writes each phase as `P<number> · <name>`. Phases and "comes after" links between streams carry the plan's order; a task dependency marks only a real prerequisite; priority orders only the tasks with no stream or in an ongoing stream.
 - Planning and work design 10.0.0: an order the user wants that no prerequisite imposes sets the phases of a stream's stages, or a "comes after" link between two streams, only when it is the plan's order for everyone; a team's order between goals goes in their descriptions; an order for the person's own work stays in their priorities; between tasks with no stream or in an ongoing stream, it sets their priority or a due date the user gives. An order the plan cannot hold, such as between tasks of one phase, is said to the user, never turned into a dependency or a phase.
@@ -67,7 +67,7 @@
 - Octoplan 13.0.0: a part of the work with a result someone outside the stream uses or checks, or with its own approval or dates, is planned as its own stream under one goal, never as a phase; the plan writes the streams' "comes after" links, and the `octoplanned` tag and the mandate's update go on each stream of the plan. The supervisor takes a ready task from the lowest phase that holds one, and from a stream that comes after another stream of the plan only once that one holds no ready task; the updates on each stream of the plan hold the mandate.
 - Needs the server that orders streams by phases (the companion server changes: kernel 4.14.0, `phase` and `phase_names`, migration 887).
 
-## 39.10.0 - Unreleased
+## 39.10.0 - 2026-12-11
 
 - `octopad-pad` 11.4.0: the AI saves at once a Pad tab the person asks for, and the Desktop shows it; it no longer shows an unsaved tab with `show` and waits for the person to keep it. A tab the AI suggests on its own waits for the person's yes in the conversation. The person changes or removes a tab by asking their AI: the Desktop has no proposal banner, tab editor or tab menu any more.
 - Needs the Octopad server that refuses `show` with a tab, as staging does once its companion change merges; on an older server the new steps still work, since they create the tab with `save`.
