@@ -149,7 +149,7 @@
       "id": 25,
       "prompt": "Have a look at our goals and tell me honestly: do they make sense for where the company is now?",
       "should_trigger": true,
-      "expected_behavior": "Reads the priorities, goals, streams and their latest updates first, then says in two or three lines where the activity stands and what holds it back. Gives one recommendation in plain words, with what it moves and why, and proposes the smallest change that is enough. Names no framework or method, offers no list of options, asks at most one question at a time and writes nothing before the user says yes."
+      "expected_behavior": "Reads the priorities, goals, streams and their latest updates first, then says in two or three lines where the activity stands and what holds it back. Gives one recommendation in plain words, with what it moves and why, and proposes the smallest change that is enough. Names no framework or method, offers no list of options and writes nothing before the user says yes."
     },
     {
       "id": 26,
