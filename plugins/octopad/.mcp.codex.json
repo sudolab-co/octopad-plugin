@@ -3,6 +3,7 @@
     "octopad": {
       "type": "http",
       "url": "https://mcp.octopad.app/mcp",
+      "tool_input_schema_max_bytes": 64000,
       "tools": {
         "start_session": {
           "output_token_limit": 25000

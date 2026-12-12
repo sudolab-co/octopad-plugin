@@ -1,5 +1,9 @@
 # Changelog
 
+## 42.2.0 - Unreleased
+
+- Codex: your AI now gets the description of every field of Octopad's tools. Codex drops all field descriptions of a tool whose input schema is larger than 5,000 bytes, and several of Octopad's tools, `tasks` among them, are larger, so the AI filled those calls without their rules. The plugin now raises that limit to 64,000 bytes for Octopad's server (`tool_input_schema_max_bytes` in `.mcp.codex.json`). A Codex release that does not read this setting ignores it and keeps the 5,000-byte limit.
+
 ## 42.1.0 - Unreleased
 
 - Codex: your AI now gets Octopad's session brief in one answer, unless the brief is longer than about 75 KB. It tells Octopad how much Codex can take, and the plugin lets Codex take up to 25,000 tokens from `start_session`, as it already did for `build_context`. Before, a brief longer than 40 KB came in parts, or was cut when it outgrew the plugin's limit, and the AI had to call again.

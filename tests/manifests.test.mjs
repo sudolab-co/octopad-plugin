@@ -170,6 +170,14 @@ test('the Cursor lane agents match the Claude lane agents', () => {
   }
 });
 
+// Codex drops every parameter description of a tool whose input schema passes its limit, 5,000 bytes unless the
+// server's configuration raises it; Octopad's largest schemas pass 30,000 bytes. The server repository's
+// client-delivery test checks every Octopad schema against this value.
+test('the Codex configuration raises the input schema limit past 5,000 bytes', () => {
+  const limit = json(join(PLUGIN, '.mcp.codex.json')).mcpServers.octopad.tool_input_schema_max_bytes;
+  assert.ok(Number.isSafeInteger(limit) && limit > 5000, `tool_input_schema_max_bytes is ${limit}`);
+});
+
 test('the MCP configurations reach the same server', () => {
   const url = (file) => json(join(PLUGIN, file)).mcpServers.octopad.url;
   assert.equal(url('mcp.json'), url('.mcp.json'));
