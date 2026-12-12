@@ -1,5 +1,9 @@
 # Changelog
 
+## 42.1.0 - Unreleased
+
+- Codex: your AI now gets Octopad's session brief in one answer, unless the brief is longer than about 75 KB. It tells Octopad how much Codex can take, and the plugin lets Codex take up to 25,000 tokens from `start_session`, as it already did for `build_context`. Before, a brief longer than 40 KB came in parts, or was cut when it outgrew the plugin's limit, and the AI had to call again.
+
 ## 42.0.0 - Unreleased
 
 - Planning skill 11.0.0: your AI now sets the order in which a stream's tasks are delivered, also in a stream without phases. It writes the tasks of a plan in the order the work should be delivered, says where a task it adds later comes (`place_after`), checks the order Octopad lists after a write and moves a task that is out of place. Before, it could only tell you that the plan could not hold an order no prerequisite imposes.
