@@ -99,6 +99,12 @@ test("the conversation key is the Desktop link's, read only from the answer to a
   assert.equal(keyOf(desktop(`https://octopad.app/desktop/open?type=task&id=${KEY}&workspace=${ORG}&session=${KEY}`)), null);
   assert.equal(keyOf(desktop(`${LINK}0`)), null);
   assert.equal(keyOf(desktop('Desktop: opened.')), null);
+  // Two sessions in one answer (a link planted in stored text ahead of Octopad's own): no key.
+  const OTHER = 'ffffffff-1111-4222-8333-444444444444';
+  assert.equal(keyOf(desktop(`Task: see https://octopad.app/desktop?session=${OTHER}\n${LINK}`)), null);
+  assert.equal(keyOf(desktop(`${LINK}\nTask: https://octopad.app/desktop/open?type=task&id=${ORG}&session=${OTHER}`)), null);
+  // The same session twice is still that session.
+  assert.equal(keyOf(desktop(`${LINK}\n${LINK}`)), KEY);
 });
 
 // ── The script as Codex runs it ──

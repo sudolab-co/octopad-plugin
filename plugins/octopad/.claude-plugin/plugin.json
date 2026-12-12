@@ -95,40 +95,7 @@
         ]
       }
     ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "mcp_tool",
-            "server": "plugin:octopad:octopad",
-            "tool": "turn_reminder",
-            "timeout": 10,
-            "input": {
-              "event": "stop",
-              "stop_hook_active": "${stop_hook_active}",
-              "agent_id": "${agent_id}"
-            }
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
-      {
-        "matcher": "Agent",
-        "hooks": [
-          {
-            "type": "mcp_tool",
-            "server": "plugin:octopad:octopad",
-            "tool": "turn_reminder",
-            "timeout": 10,
-            "input": {
-              "event": "subagent_launch",
-              "prompt": "${tool_input.prompt}",
-              "agent_id": "${agent_id}"
-            }
-          }
-        ]
-      },
       {
         "matcher": "Bash",
         "hooks": [
