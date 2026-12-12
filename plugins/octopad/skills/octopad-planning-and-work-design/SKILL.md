@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 10.2.0
+Version: 10.3.0
 
 # From a need to prepared work
 
@@ -81,7 +81,7 @@ When the user asks what you think of their goals, their strategy or how their wo
 - Start new work that aims at a checkable result it will not reach in one go in a stream of its own, never inside an existing stream, even one on the same subject. Reuse a goal that fits it.
 - Put a task in the stream whose result needs it, as its one-liner and **Definition of Success** say; put any other task where the kernel's **Goal** says.
 - Link work found on the way to the task where you found it, wherever you file it.
-- Before you create a stream or a goal, read the active streams nearest to it in meaning, whatever their goal (`build_context(mode: "work_stream", query)`), then the links of each that fits (`work_stream_name`), the paused streams `work_streams` `list` shows, and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
+- Before you create a stream or a goal, read the active and paused streams nearest to it in meaning, whatever their goal, with their links (`build_context(mode: "work_stream", query)`), and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
 - Where no goal fits the work, propose the one that would, with its outcome and why, and create it on the user's confirmation.
 - For work that repeats, create the repeating task itself and file it like any task: a stream is where work sits, never the work.
 
