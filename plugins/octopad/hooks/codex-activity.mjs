@@ -114,12 +114,17 @@ export function batchOf(signals) {
 
 /**
  * The conversation key in the answer to a `desktop` `open` call: the `session` of the Desktop link Octopad wrote
- * there. Null for any other call or answer.
+ * there. Null for any other call or answer, and null when the answer names more than one session: stored text
+ * another member wrote (a task title in an orientation served before the answer) can hold a Desktop link of its
+ * own, and the hook must never send this conversation's activity to a Desktop that link names.
  */
 export function keyOf(payload) {
   if (!payload || payload.tool_input?.action !== 'open') return null
   const text = typeof payload.tool_response === 'string' ? payload.tool_response : JSON.stringify(payload.tool_response ?? '')
-  return /\/(?:desktop\?|auth\/desktop\?org=[0-9a-f-]{36}&)session=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-f-])/i.exec(text)?.[1].toLowerCase() ?? null
+  const keys = new Set()
+  for (const m of text.matchAll(/session=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-f-])/gi)) keys.add(m[1].toLowerCase())
+  const key = /\/(?:desktop\?|auth\/desktop\?org=[0-9a-f-]{36}&)session=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-f-])/i.exec(text)?.[1].toLowerCase() ?? null
+  return key && keys.size === 1 ? key : null
 }
 
 /** What is kept of a conversation: its key, and the last answer (a yes until `until`, or a no until `next`). An
