@@ -1,5 +1,11 @@
 # Changelog
 
+## 41.3.0 - Unreleased
+
+- Octopad Pad 12.4.0: when `start_session` has the AI launch a sub-agent for the daily Pad update, only that sub-agent follows the steps of "Update the due tabs". The AI that launched it tells the person only what `start_session`'s line says. The sub-agent calls no `start_session`, asks the person nothing, saves no change to their priorities, and returns Today's brief's lead and each point it has for the person.
+- Octopad Pad 12.4.0: an AI proposes priorities to a person who has none right after it gives them the daily update's lead, no longer right after it tells them about the update, so that it does not propose them twice when a sub-agent runs the update.
+- Goes with the companion server change, where the daily Pad update no longer holds the person's request: in Claude Code a background sub-agent runs it, and elsewhere the AI offers it after its answer. With an older server, `start_session` never asks for that sub-agent and these sentences do not apply. With an older plugin and the new server, the sub-agent lacks these rules and may call `start_session` or ask the person a question.
+
 ## 41.2.0 - 2026-12-11
 
 - Session 41.2.0: a handoff opens by asking the next session to send the user the Octopad start brief before its first call, then to start. The handoff no longer lists what that brief says: it holds a copy of the brief's form, taken from the server's connection instructions, since the next session may receive those only after its first reply; an AI that does not have that form asks for its parts in words. The handoff also says in one sentence why the work is needed, since the brief opens with it, and restates nothing else the task holds.
