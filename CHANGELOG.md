@@ -1,5 +1,11 @@
 # Changelog
 
+## 42.0.0 - Unreleased
+
+- Planning skill 11.0.0: your AI now sets the order in which a stream's tasks are delivered, also in a stream without phases. It writes the tasks of a plan in the order the work should be delivered, says where a task it adds later comes (`place_after`), checks the order Octopad lists after a write and moves a task that is out of place. Before, it could only tell you that the plan could not hold an order no prerequisite imposes.
+- To bring a task sooner, it moves the task in that order; it still asks for your call before moving it to another phase, and still never raises its priority for that.
+- Needs the companion server change, which stores each task's place and asks for it when a task joins a stream that already holds others. With an older server, `place_after` is not offered and the order stays the one tasks were created in.
+
 ## 41.7.0 - Unreleased
 
 - The plugin's hooks now serve code work only, and the same ones run in Claude Code and Codex where Codex allows it. Only coding tools run hooks, so a general Octopad rule in a hook reached some users and not others: those rules live in the method, the skills and the tool texts, which every AI reads.

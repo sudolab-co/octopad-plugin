@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 10.3.0
+Version: 11.0.0
 
 # From a need to prepared work
 
@@ -38,14 +38,14 @@ Version: 10.3.0
 - Make a test task depend on each task it tests and on each step another member runs for them.
 - Give a test its levels, such as a protocol to approve and then its runs, as subtasks, never one subtask per case. Accepting its result is its reviewer's yes, never a task.
 - Give a subtask no due date after its parent's.
-- To bring sooner a task of a stream that is not ongoing, find the task that truly needs its result and make that one wait on it, or ask for the user's call on its phase, never raise its priority.
+- To bring sooner a task of a stream that is not ongoing, move it with `place_after`, or ask for the user's call on its phase when it must leave its phase. When another task truly needs its result, also make that one wait on it. Never raise its priority.
 - Add a preparation task only for a real prerequisite the others cannot start without, such as a shared contract they must all follow; two unrelated fixes stay independent, whatever order they are done in.
 - When the user wants an order no prerequisite imposes, never invent a prerequisite for it, and never lower a sibling's priority to push it down:
   - an order only for their own work, where the `pad` tool is offered: open the `octopad-pad` skill, section "Priorities", and keep it in their priorities, with its reason in the `why:` of the priority it concerns;
   - between goals, when the team chose it: write it in each goal's `description`, as "What a goal carries" says;
   - between two streams, when it is the plan's order for everyone: link the later one to the earlier with `depends_on`;
   - between stages of a stream that is not ongoing, when it is the plan's order for everyone: set it with their `phase` as "Laying out a plan" says, giving every open top-level task of the stream one;
-  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: tell the user the plan cannot hold that order, and keep to it while you work on those tasks;
+  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: set it by moving the tasks with `tasks` `update` `place_after`;
   - between tasks with no stream or in an ongoing stream: set it with their priority, or a due date the user gives.
 - Link two subtasks by a dependency only where one truly blocks the other, which is rare. That link never replaces a dependency between their parent tasks: where the parents need one, link them too.
 
@@ -100,10 +100,11 @@ When the user asks what you think of their goals, their strategy or how their wo
 
 - Settle the brief before layout, as "Brief only what the request needs" says.
 - Keep the plan in the task tree, never in a page or a list of your own.
-- Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
+- Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, in the order the work should be delivered, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
 - Where `tasks` offers `phase`, lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
 - Set a top-level task's phase with `phase`, never in its title, and never make a phase a parent task.
 - Name every phase by what it delivers, with `work_streams` `update` `phase_names`.
+- When a result lists a stream's delivery order, check that it is the order the work should be delivered in, and move each task that is out of place with `tasks` `update` `place_after`.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
 - After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
@@ -121,7 +122,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 - Run the check in three steps:
   1. Read only its Definition of Success and, for each open top-level task, its title, one-liner, status, phase, status line and the rationale of its dependencies, and its links to other streams marked to review; open a task's description only where the check touches it.
   2. Put right what no longer matches and nothing else:
-     - the phases and the dependencies;
+     - the phases, the delivery order and the dependencies;
      - a task made false, rewritten in place; a task left short, made precise now that what it waited for exists; a task made useless, `cancelled`; a missing task, created;
      - in a stream that is not ongoing, a task its result does not need, moved as "Which stream work belongs to" says;
      - each link to review, handled as the read's line on links to review says;
