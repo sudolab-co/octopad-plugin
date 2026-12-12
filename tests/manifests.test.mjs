@@ -118,14 +118,12 @@ test('the desktop pane hook runs after the Claude app Browser pane loads a page 
   assert.ok(existsSync(join(PLUGIN, 'hooks', 'codex-activity.mjs')));
 });
 
-test('the moment hooks call turn_reminder with their event; Codex runs only the compact reload', () => {
+test('the moment hooks call turn_reminder with their event; Codex runs the compact call and the sub-agent start', () => {
   const server = `plugin:${manifests.claude.name}:${Object.keys(json(join(PLUGIN, '.mcp.json')).mcpServers)[0]}`;
   const call = (input, extra = {}) => ({ type: 'mcp_tool', ...extra, server, tool: 'turn_reminder', timeout: 10, input });
   const agent = { agent_id: '${agent_id}' };
   const expected = {
-    Stop: [{ hooks: [call({ event: 'stop', stop_hook_active: '${stop_hook_active}', ...agent })] }],
     PreToolUse: [
-      { matcher: 'Agent', hooks: [call({ event: 'subagent_launch', prompt: '${tool_input.prompt}', ...agent })] },
       { matcher: 'Bash', hooks: [call({ event: 'pr_create', command: '${tool_input.command}', ...agent }, { if: 'Bash(gh pr create *)' })] },
     ],
     SubagentStart: [{ hooks: [call({ event: 'subagent_start', ...agent })] }],
@@ -133,17 +131,22 @@ test('the moment hooks call turn_reminder with their event; Codex runs only the 
     PreCompact: [{ hooks: [call({ event: 'pre_compact', ...agent })] }],
   };
   for (const [event, entries] of Object.entries(expected)) assert.deepEqual(manifests.claude.hooks[event], entries, event);
+  // No hook runs at the end of a turn, and none before a sub-agent launch.
+  assert.equal(manifests.claude.hooks.Stop, undefined);
   const compact = (manifests.claude.hooks.SessionStart ?? []).filter((entry) => entry.matcher === 'compact');
   assert.deepEqual(compact, [{ matcher: 'compact', hooks: [call({ event: 'session_compact', ...agent })] }]);
   const skill = (manifests.claude.hooks.PostToolUse ?? []).filter((entry) => entry.matcher === 'Skill');
   assert.deepEqual(skill, [{ matcher: 'Skill', hooks: [call({ event: 'skill_opened', skill: '${tool_input.skill}', ...agent })] }]);
-  // Codex runs only the reload after a summary: its SessionStart event carries no agent_id, and a
-  // placeholder Codex cannot fill fails the hook, so the Codex entry sends the event alone.
+  // Codex's SessionStart event carries no agent_id, and a placeholder Codex cannot fill fails the
+  // hook, so that entry sends the event alone; its SubagentStart event carries one.
   const codex = json(join(PLUGIN, 'hooks.codex.json')).hooks;
   // PostToolUse is the activity report, a command hook that asks Octopad for no reminder (tests/codex-activity.test.mjs).
-  assert.deepEqual(Object.keys(codex), ['UserPromptSubmit', 'SessionStart', 'PostToolUse']);
+  assert.deepEqual(Object.keys(codex), ['UserPromptSubmit', 'SessionStart', 'PostToolUse', 'PreToolUse', 'SubagentStart']);
   const codexServer = Object.keys(json(join(PLUGIN, '.mcp.codex.json')).mcpServers)[0];
   assert.deepEqual(codex.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'session_compact' } }] }]);
+  assert.deepEqual(codex.SubagentStart, [{ hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'subagent_start', ...agent } }] }]);
+  // Codex has no filter on the command: a local script answers before a shell command, and asks Octopad nothing (tests/codex-pr-create.test.mjs).
+  assert.deepEqual(codex.PreToolUse, [{ matcher: 'Bash', hooks: [{ type: 'command', command: '/bin/sh "${PLUGIN_ROOT}/hooks/codex-pr-create.sh"', commandWindows: 'exit 0', timeout: 5 }] }]);
 });
 
 test('the Cursor manifest references files that exist', () => {
