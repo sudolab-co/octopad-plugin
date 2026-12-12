@@ -1,5 +1,11 @@
 # Changelog
 
+## 41.5.0 - Unreleased
+
+- Planning and work design 10.2.0: a new section, "Advising on goals and how work is arranged", gives the AI five habits to build on when the user asks what it thinks of their goals, their strategy or the way their work is arranged, and before it proposes a change to them: diagnose first, name results, keep goals few and distinct, say what comes now, next and later, and give one recommendation. It names no framework to the user. A reference file gives examples of questions that clarify the work.
+- Work gets a stream of its own when it aims at a checkable result it will not reach in one go: the count of three tasks and "more than one conversation" are gone from the skill's description and from "Which stream work belongs to".
+- Goes with the companion server change (kernel 4.25.0), whose router sends advice on goals to the new section; with an older server the section opens only from the skill's description.
+
 ## 41.4.0 - Unreleased
 
 - Codex: a new background hook, `plugins/octopad/hooks/codex-activity.mjs`, lets your Octopad Desktop show what your AI does on your machine in Codex, as the mod does in Claude Code: the shell commands it runs, whether its checks fail, and the files its patches add or change. Codex runs it after each shell command and each patch of the main conversation, once you trust it (`/hooks`, or Settings > Hooks in the desktop app); the AI never waits on it. It masks and cuts what it sends with the mod's own functions, and sends only after Octopad said yes, which Octopad says only while your Octopad Desktop is open for that conversation, on Detailed. It sends nothing at all until it has read the conversation key of your Desktop link in Octopad's answer to your AI's own `desktop` `open` call, which shows Octopad that a report comes from your machine. The repository README says what it sends and keeps, under "What runs on your machine".

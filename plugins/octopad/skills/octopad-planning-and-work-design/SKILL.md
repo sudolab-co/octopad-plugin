@@ -1,8 +1,8 @@
 ---
 name: octopad-planning-and-work-design
-description: "Use when agreed work has an end state and needs three or more tasks over more than one conversation; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
+description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 10.1.0
+Version: 10.2.0
 
 # From a need to prepared work
 
@@ -62,9 +62,23 @@ Version: 10.1.0
 - When part of one goal serves part of another goal of the organization, link them with `goals` `link_goal`; a goal may serve several goals or none. When a goal changes, closes or is dropped, check that its links still hold.
 - Once a goal not yet closed is the primary goal of streams and none of them is active or paused, propose closing it to the user, with the outcome they name.
 
+# Advising on goals and how work is arranged
+
+When the user asks what you think of their goals, their strategy or how their work is arranged, and before you propose a change to them, build on the five habits below. They are a base: use another approach you know when it fits what the user needs better.
+
+1. **Diagnose before you propose.** From their priorities, the goals, the streams and their latest updates, the links, the dates and the owners, say in two or three lines where the activity stands, what holds it back and what it bets on now.
+2. **Name a result, not a thing to deliver.** A goal says what will have changed, in a form that can be checked; a release or a document serves it.
+3. **Keep goals few and distinct, with nothing important left out.** Each piece of work has one place.
+4. **Say what comes now, next and later, each with its reason:** a real prerequisite, or the user's priority.
+5. **Give one recommendation, not a list of options:** the change in one sentence, what it moves and why, and what would change your mind. Propose the smallest change that is enough, and write it once the user says yes.
+
+- Speak as an adviser would in conversation: name no framework or method to the user, and walk them through none.
+- Ask what is missing before you propose: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
+- Never ask the user to choose between Octopad's objects, such as a stream or a goal.
+
 # Which stream work belongs to
 
-- Start new work that has an end state and needs three or more tasks over more than one conversation in a stream of its own, never inside an existing stream, even one on the same subject. Reuse a goal that fits it.
+- Start new work that aims at a checkable result it will not reach in one go in a stream of its own, never inside an existing stream, even one on the same subject. Reuse a goal that fits it.
 - Put a task in the stream whose result needs it, as its one-liner and **Definition of Success** say; put any other task where the kernel's **Goal** says.
 - Link work found on the way to the task where you found it, wherever you file it.
 - Before you create a stream or a goal, read the active streams nearest to it in meaning, whatever their goal (`build_context(mode: "work_stream", query)`), then the links of each that fits (`work_stream_name`), the paused streams `work_streams` `list` shows, and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
