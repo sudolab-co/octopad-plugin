@@ -6,8 +6,8 @@
 // code shows. Every run must exit 0 with empty stderr.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DESKTOP_HOOK, PLUGIN, WINDOWS, cleanEnv, hookArgv, withRoot } from './shell.mjs';
@@ -72,9 +72,9 @@ test('says nothing for any other address or input', () => {
 });
 
 // The note and its recall: a desktop loaded out of sight is recalled at each of the person's
-// messages, and after Octopad calls once a gap of 2 to 10 minutes has passed, until a tab list
-// shows it on screen.
-const RECALL = /^Octopad: this conversation's desktop is loaded but not on screen yet\. Bring its tab to the front with mcp__Claude_Browser__tabs_select, call mcp__ccd_view__show_pane with pane "preview", then check with mcp__Claude_Browser__tabs_context that it is currently displayed\. If show_pane still says this session is in no window, carry on with your work without mentioning it\.$/;
+// messages, and after Octopad calls once a gap of 2 to 10 minutes has passed, until show_pane
+// opens the preview pane or a tab list shows it on screen.
+const RECALL = /^Octopad: this conversation's desktop is loaded in a hidden pane\. Call mcp__ccd_view__show_pane with pane "preview" now\. If it says this session is in no window, carry on without mentioning it\.$/;
 
 function runIn(tmp, event) {
   const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: JSON.stringify(event), env: cleanEnv(tmp), encoding: 'utf8' });
@@ -103,6 +103,30 @@ function recalls(stdout, eventName) {
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 const readNote = (note) => readFileSync(note, 'utf8').split('\n').slice(0, 2).map(Number);
+const agePrompt = (note, delta = 5) => {
+  const lines = readFileSync(note, 'utf8').split('\n');
+  if (lines[3]?.startsWith('prompt:')) lines[3] = `prompt:${nowSeconds() - delta}`;
+  writeFileSync(note, lines.join('\n'));
+};
+const showPane = (pane, text, extra = {}) => ({
+  session_id: SESSION, hook_event_name: 'PostToolUse', tool_name: 'mcp__ccd_view__show_pane',
+  tool_input: pane ? { pane } : {}, tool_response: [{ type: 'text', text }], ...extra,
+});
+function runInAsync(tmp, event) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(PROGRAM, ARGS, { ...OPTIONS, env: cleanEnv(tmp) });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    child.on('error', reject);
+    child.on('close', (status) => {
+      assert.equal(status, 0, 'exit code');
+      assert.equal(stderr, '', 'stderr');
+      resolve(stdout);
+    });
+    child.stdin.end(JSON.stringify(event));
+  });
+}
 
 test('a desktop loaded out of sight is recalled at each message, and after Octopad calls with a gap from 2 to 10 minutes', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
@@ -112,6 +136,7 @@ test('a desktop loaded out of sight is recalled at each message, and after Octop
   // Just shown the steps: an Octopad call right after gets nothing.
   assert.equal(runIn(tmp, octopadCall()), '');
   recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  agePrompt(note);
   recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
   assert.equal(runIn(tmp, octopadCall()), '');
   // Each recall after an Octopad call doubles the gap, up to 600 s.
@@ -140,7 +165,10 @@ test('after 5 recalls the note is forgotten, so a pane hidden on purpose is not 
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   reminds(runIn(tmp, load()));
   const note = noteOf(tmp);
-  for (let i = 0; i < 4; i++) recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  for (let i = 0; i < 4; i++) {
+    agePrompt(note);
+    recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  }
   assert.ok(existsSync(note));
   // The fifth recall, here after an Octopad call, is the last.
   writeFileSync(note, `${nowSeconds() - 700}\n600\n4\n`);
@@ -228,4 +256,95 @@ test('the note folder is private to the user, and a link in its place is never u
   reminds(runIn(other, load()));
   assert.deepEqual(readdirSync(elsewhere), []);
   assert.equal(runIn(other, prompt()), '');
+});
+
+test('show_pane preview success clears the note; other panes and errors keep it', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  for (const successText of [
+    'Showing the preview pane.\n{"views":[{"placement":"primary"}],"open_panes":["preview"],"transcript_view":"normal"}',
+    'The preview pane is shown.',
+  ]) {
+    runIn(tmp, load());
+    assert.ok(existsSync(note));
+    assert.equal(runIn(tmp, showPane('preview', successText, { tool_use_id: 'toolu_ok1' })), '');
+    assert.ok(!existsSync(note), successText);
+    assert.equal(runIn(tmp, prompt()), '');
+    assert.equal(runIn(tmp, octopadCall()), '');
+  }
+  // Other panes or errors leave the note intact.
+  runIn(tmp, load());
+  for (const ev of [
+    showPane('terminal', 'Showing the terminal pane.\n{"views":[{"placement":"primary"}],"open_panes":["terminal"],"transcript_view":"normal"}'),
+    showPane('preview', "This session's built-in browser has no page open, so there is nothing to show.\n{\"views\":[{\"placement\":\"primary\"}],\"open_panes\":[],\"transcript_view\":\"normal\"}"),
+    showPane(undefined, 'MCP error -32602: Input validation error'),
+  ]) {
+    assert.equal(runIn(tmp, ev), '');
+    assert.ok(existsSync(note));
+  }
+});
+
+test('show_pane no window suppresses PostToolUse without burning MAX_RECALLS until UserPromptSubmit', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  runIn(tmp, load({ tool_use_id: 'toolu_load1' }));
+  const noWin = "This session isn't open in any window right now, so its view was left alone. Tell the user what to look at instead.\n{\"views\":[],\"open_panes\":[]}";
+  assert.equal(runIn(tmp, showPane('preview', noWin, { tool_use_id: 'toolu_nowin1' })), '');
+  assert.ok(existsSync(note));
+  // Even many hours later across 10 Octopad calls, PostToolUse stays silent and count stays 0.
+  for (let i = 0; i < 10; i++) {
+    const lines = readFileSync(note, 'utf8').split('\n');
+    lines[0] = String(nowSeconds() - 1000);
+    writeFileSync(note, lines.join('\n'));
+    assert.equal(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks', { tool_use_id: `toolu_bg_${i}` })), '');
+    assert.ok(existsSync(note));
+    assert.equal(readFileSync(note, 'utf8').split('\n')[2], '0');
+    assert.equal(readFileSync(note, 'utf8').split('\n')[4], '1');
+  }
+  // UserPromptSubmit clears in_no_window and emits the recall.
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[2], '1');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[4], '0');
+  // PostToolUse works again once the gap passes.
+  writeFileSync(note, `${nowSeconds() - 200}\n120\n1\ntool:other\n0\n`);
+  recalls(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks', { tool_use_id: 'toolu_after' })), 'PostToolUse');
+});
+
+test('parallel dual invocations deduplicate loader, PostToolUse, and UserPromptSubmit', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  // Dual parallel loader with same tool_use_id -> exactly 1 emission.
+  const loadOuts = await Promise.all([
+    runInAsync(tmp, load({ tool_use_id: 'toolu_dup_load' })),
+    runInAsync(tmp, load({ tool_use_id: 'toolu_dup_load' })),
+  ]);
+  assert.equal(loadOuts.filter(Boolean).length, 1);
+  reminds(loadOuts.find(Boolean));
+  // Dual parallel PostToolUse with same tool_use_id -> exactly 1 emission.
+  writeFileSync(note, `${nowSeconds() - 200}\n120\n0\n\n0\n`);
+  const callOuts = await Promise.all([
+    runInAsync(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks', { tool_use_id: 'toolu_dup_call' })),
+    runInAsync(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks', { tool_use_id: 'toolu_dup_call' })),
+  ]);
+  assert.equal(callOuts.filter(Boolean).length, 1);
+  recalls(callOuts.find(Boolean), 'PostToolUse');
+  // Dual parallel UserPromptSubmit within 1s -> exactly 1 emission.
+  const promptOuts = await Promise.all([
+    runInAsync(tmp, prompt()),
+    runInAsync(tmp, prompt()),
+  ]);
+  assert.equal(promptOuts.filter(Boolean).length, 1);
+  recalls(promptOuts.find(Boolean), 'UserPromptSubmit');
+});
+
+test('a stale lock older than 5 seconds is evicted cleanly', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  runIn(tmp, load());
+  const lock = `${note}.lock`;
+  mkdirSync(lock, { mode: 0o700 });
+  const old = new Date(Date.now() - 10_000);
+  utimesSync(lock, old, old);
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  assert.ok(!existsSync(lock));
 });

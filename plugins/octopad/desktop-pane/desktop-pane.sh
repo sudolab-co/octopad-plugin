@@ -13,16 +13,20 @@
 # Reads the hook input on stdin, then:
 # - after the Browser pane loads an Octopad desktop page or desktop sign-in link: prints the
 #   show steps, and notes this session's desktop as not yet on screen;
-# - after a tab list (alone or in a batch) that shows the pane displayed with an Octopad tab
-#   active: forgets that note;
-# - while the note stands: at each of the person's messages, prints a short recall to show it;
-#   after an Octopad tool call, prints it once the gap since the last recall has passed. The gap
-#   starts at 2 minutes and doubles after each such recall, up to 10 minutes, so a session that
-#   stays out of sight costs the AI little. After 5 recalls the note is forgotten: a person who
-#   hid the pane or closed the desktop on purpose is not asked again for the rest of the session.
-# A sub-agent's call (an agent_id) gets no recall and changes no note. Without a note folder,
-# the hook exits after reading its input. Always exits 0 with empty stderr, so it can never
-# block or break a tool call or a message.
+# - after show_pane puts the preview pane on screen, or a tab list (alone or in a batch) shows
+#   the pane displayed with an Octopad tab active: forgets that note;
+# - after show_pane reports the session is in no window: marks in_no_window without counting
+#   against MAX_RECALLS and suppresses PostToolUse recalls until the person sends a message;
+# - while the note stands: at each of the person's messages, clears in_no_window and prints a
+#   short recall to show it; after an Octopad tool call (when not in_no_window), prints it once
+#   the gap since the last recall has passed. The gap starts at 2 minutes and doubles after each
+#   such recall, up to 10 minutes, so a session that stays out of sight costs the AI little.
+#   After 5 recalls the note is forgotten: a person who hid the pane or closed the desktop on
+#   purpose is not asked again for the rest of the session.
+# A POSIX mkdir lock and per-event key deduplicate parallel invocations when two Octopad plugins
+# are installed together. A sub-agent's call (an agent_id) gets no recall and changes no note.
+# Without a note folder, the hook exits after reading its input. Always exits 0 with empty
+# stderr, so it can never block or break a tool call or a message.
 
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 LC_ALL=C
@@ -45,11 +49,24 @@ field() {
   v=${v%%\"*}
 }
 
+# Last occurrence of a field (for tool_use_id, which Claude Code writes after tool_response).
+field_last() {
+  case "$input" in
+    *"\"$1\":\""*) v=${input##*\"$1\":\"} ;;
+    *"\"$1\": \""*) v=${input##*\"$1\": \"} ;;
+    *) v= ; return ;;
+  esac
+  v=${v%%\"*}
+}
+
 field tool_name; tool=$v
 field hook_event_name; event=$v
 field session_id; session=$v
 case "$session" in *[!A-Za-z0-9_-]*) session= ;; esac
 [ ${#session} -le 128 ] || session=
+field_last tool_use_id; call_id=$v
+case "$call_id" in *[!A-Za-z0-9_-]*) call_id= ;; esac
+[ ${#call_id} -le 128 ] || call_id=
 # Any agent_id at all, even inside the tool's input, counts as a sub-agent: at worst a recall
 # is skipped.
 subagent=no
@@ -70,41 +87,130 @@ fi
 
 # This session's note: one file per session, in a temporary folder only this user can open.
 # Line 1: when the AI was last recalled; line 2: the gap before the next recall after an
-# Octopad call; line 3: how many recalls it has had. A folder of that name that another user owns, or a link, is never used.
+# Octopad call; line 3: how many recalls it has had; line 4: last_event_key for deduplication
+# (tool:<tool_use_id> or prompt:<epoch>); line 5: in_no_window (1 while show_pane reported no
+# window, cleared on UserPromptSubmit). A folder of that name that another user owns, or a link,
+# is never used.
 folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
 note=
-[ -n "$session" ] && note="$folder/$session"
+lock=
+if [ -n "$session" ]; then
+  note="$folder/$session"
+  lock="$note.lock"
+fi
 
 private() { [ -d "$folder" ] && [ ! -L "$folder" ] && [ -O "$folder" ]; }
 
-# remember <now> <gap> <recalls> [new]: writes the note; without `new`, only while it still
-# exists. Past MAX_RECALLS recalls, forgets it instead.
+locked=no
+unlock() { [ "$locked" = yes ] && rmdir "$lock" 2>/dev/null; locked=no; }
+trap 'unlock' EXIT
+trap 'unlock; exit 0' HUP INT TERM
+
+# Portable mtime in epoch seconds (BSD/macOS stat -f %m, GNU/Linux/Git Bash stat -c %Y).
+lock_mtime() {
+  m=$(stat -f %m "$1" 2>/dev/null)
+  case "$m" in ''|*[!0-9]*) m=$(stat -c %Y "$1" 2>/dev/null) ;; esac
+  case "$m" in ''|*[!0-9]*) m= ;; esac
+}
+
+# Atomic POSIX directory lock with stale-lock eviction (>5s).
+acquire_lock() {
+  [ -n "$lock" ] && private && [ ! -L "$lock" ] || return 1
+  tries=0
+  while [ "$tries" -lt 40 ]; do
+    if (umask 077 && mkdir "$lock") 2>/dev/null; then
+      locked=yes
+      return 0
+    fi
+    [ ! -L "$lock" ] || return 1
+    lock_mtime "$lock"
+    if [ -n "$m" ]; then
+      lnow=$(date +%s 2>/dev/null)
+      case "$lnow" in
+        ''|*[!0-9]*) ;;
+        *)
+          if [ $((lnow - m)) -gt 5 ]; then
+            tries=$((tries + 1))
+            if rmdir "$lock" 2>/dev/null; then
+              continue
+            fi
+          fi
+          ;;
+      esac
+    fi
+    tries=$((tries + 1))
+    sleep 0.05 2>/dev/null || sleep 1 2>/dev/null
+  done
+  return 1
+}
+
+read_note() {
+  last= ; gap= ; count= ; last_key= ; in_no_window=
+  if [ -f "$note" ] && [ ! -L "$note" ]; then
+    {
+      IFS= read -r last
+      IFS= read -r gap
+      IFS= read -r count
+      IFS= read -r last_key
+      IFS= read -r in_no_window
+    } < "$note" 2>/dev/null
+  fi
+  case "$last" in ''|*[!0-9]*) last=0 ;; esac
+  case "$gap" in ''|*[!0-9]*) gap=$FIRST_GAP ;; esac
+  case "$count" in ''|*[!0-9]*) count=0 ;; esac
+  case "$in_no_window" in 1) ;; *) in_no_window=0 ;; esac
+}
+
+# remember <now> <gap> <recalls> <last_key> <in_no_window> [new]: writes the note; without
+# `new`, only while it still exists. Past MAX_RECALLS recalls, forgets it instead.
 remember() {
   [ -n "$note" ] || return 0
-  if [ "$4" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
+  if [ "$6" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
   private && [ ! -L "$note" ] || return 0
-  [ "$4" = new ] || [ -f "$note" ] || return 0
+  [ "$6" = new ] || [ -f "$note" ] || return 0
   if [ "$3" -ge "$MAX_RECALLS" ]; then rm -f "$note" 2>/dev/null; return 0; fi
-  printf '%s\n%s\n%s\n' "$1" "$2" "$3" > "$note" 2>/dev/null
+  printf '%s\n%s\n%s\n%s\n%s\n' "$1" "$2" "$3" "$4" "$5" > "$note" 2>/dev/null
   return 0
 }
 
-recall='Octopad: this conversation\u0027s desktop is loaded but not on screen yet. Bring its tab to the front with mcp__Claude_Browser__tabs_select, call mcp__ccd_view__show_pane with pane \"preview\", then check with mcp__Claude_Browser__tabs_context that it is currently displayed. If show_pane still says this session is in no window, carry on with your work without mentioning it.'
+recall='Octopad: this conversation\u0027s desktop is loaded in a hidden pane. Call mcp__ccd_view__show_pane with pane \"preview\" now. If it says this session is in no window, carry on without mentioning it.'
+load_msg='{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; if it still says hidden, check once more.\nIf show_pane says this session is in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user\u0027s next message. Say the desktop is shown only after that check."}}'
 
 # The tool's own "url" argument, on octopad.app (production or staging) or a local
 # development server: the conversation's desktop, or the sign-in link that lands on it.
 desktop='"url"[[:space:]]*:[[:space:]]*"(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)/(org/[^"/?#]+/desktop|auth/desktop)([?#/][^"]*)?"'
 
 if [ "$loader" = yes ] && has "$desktop"; then
-  printf '%s' '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; if it still says hidden, check once more.\nIf show_pane says this session is in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user\u0027s next message. Say the desktop is shown only after that check."}}'
-  if [ "$subagent" = no ]; then
-    now=$(date +%s 2>/dev/null)
-    case "$now" in ''|*[!0-9]*) ;; *) remember "$now" "$FIRST_GAP" 0 new ;; esac
+  if [ "$subagent" = no ] && [ -n "$note" ]; then
+    [ -e "$folder" ] || (umask 077 && mkdir "$folder") 2>/dev/null
+    if private && [ ! -L "$note" ] && [ ! -L "$lock" ]; then
+      acquire_lock || exit 0
+      read_note
+      [ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
+      printf '%s' "$load_msg"
+      now=$(date +%s 2>/dev/null)
+      case "$now" in
+        ''|*[!0-9]*) ;;
+        *) remember "$now" "$FIRST_GAP" 0 "${call_id:+tool:$call_id}" 0 new ;;
+      esac
+      exit 0
+    fi
   fi
+  printf '%s' "$load_msg"
   exit 0
 fi
 
-[ "$subagent" = no ] && [ -n "$note" ] && private && [ -f "$note" ] || exit 0
+[ "$subagent" = no ] && [ -n "$note" ] && private && [ -f "$note" ] && [ ! -L "$note" ] || exit 0
+
+if [ "$event" != UserPromptSubmit ]; then
+  case "$tool" in
+    mcp__Claude_Browser__tabs_context|mcp__Claude_Browser__browser_batch|mcp__ccd_view__show_pane|mcp__plugin_octopad_octopad__*|mcp__plugin_octopad-staging_octopad-staging__*) ;;
+    *) exit 0 ;;
+  esac
+fi
+
+acquire_lock || exit 0
+[ -f "$note" ] && [ ! -L "$note" ] || exit 0
 
 # A tab list, alone or in a batch, as text inside the tool's response: its quotes and line
 # breaks may be escaped. One tab object at a time, whatever the order of its keys.
@@ -118,30 +224,52 @@ case "$tool" in
       rm -f "$note" 2>/dev/null
     fi
     exit 0 ;;
+  mcp__ccd_view__show_pane)
+    read_note
+    [ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
+    if has "isn('|\\\\u0027)t open in any window|[Nn]o window"; then
+      key=$last_key
+      [ -n "$call_id" ] && key="tool:$call_id"
+      remember "$last" "$gap" "$count" "$key" 1
+    elif has '"pane"[[:space:]]*:[[:space:]]*"preview"' \
+      && ! has '"is_error"[[:space:]]*:[[:space:]]*true|MCP error|has no page open|nothing to show|Invalid arguments'; then
+      rm -f "$note" 2>/dev/null
+    fi
+    exit 0 ;;
 esac
 
 now=$(date +%s 2>/dev/null)
 case "$now" in ''|*[!0-9]*) exit 0 ;; esac
-{ read -r last; read -r gap; read -r count; } < "$note" 2>/dev/null
-case "$last" in ''|*[!0-9]*) last=0 ;; esac
-case "$gap" in ''|*[!0-9]*) gap=$FIRST_GAP ;; esac
-case "$count" in ''|*[!0-9]*) count=0 ;; esac
+read_note
 
 if [ "$event" = UserPromptSubmit ]; then
+  case "$last_key" in
+    prompt:*)
+      prev=${last_key#prompt:}
+      case "$prev" in
+        ''|*[!0-9]*) ;;
+        *)
+          diff=$((now - prev))
+          if [ "$diff" -ge 0 ] && [ "$diff" -le 2 ]; then
+            exit 0
+          fi
+          ;;
+      esac
+      ;;
+  esac
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"$recall\"}}"
-  remember "$now" "$gap" $((count + 1))
+  remember "$now" "$gap" $((count + 1)) "prompt:$now" 0
   exit 0
 fi
 
 # After an Octopad tool call, once the gap has passed; the next gap doubles.
-case "$tool" in
-  mcp__plugin_octopad_octopad__*|mcp__plugin_octopad-staging_octopad-staging__*) ;;
-  *) exit 0 ;;
-esac
+# Suppressed while in_no_window is set (until UserPromptSubmit clears it).
+[ "$in_no_window" = 1 ] && exit 0
+[ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
 if [ $((now - last)) -ge "$gap" ]; then
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"$recall\"}}"
   next=$((gap * 2))
   [ "$next" -le "$MAX_GAP" ] || next=$MAX_GAP
-  remember "$now" "$next" $((count + 1))
+  remember "$now" "$next" $((count + 1)) "${call_id:+tool:$call_id}" 0
 fi
 exit 0

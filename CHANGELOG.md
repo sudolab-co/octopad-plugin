@@ -1,5 +1,9 @@
 # Changelog
 
+## 45.0.1 - Unreleased
+
+- Claude Code: fixed three bugs in the desktop pane reminder hook (`desktop-pane/desktop-pane.sh`). The hook now watches `mcp__ccd_view__show_pane` directly: when the preview pane opens, the reminder stops at once without waiting for a tab list; when the session is in no window yet, tool-call reminders pause without using up the 5-reminder limit until the user sends a message. The reminder itself now asks only for `show_pane` with pane `"preview"` instead of three separate browser calls. Finally, the hook locks and deduplicates per event, and the plugin's `PostToolUse` matcher scopes to its own Octopad server so two installed Octopad plugins no longer emit the reminder twice.
+
 ## 45.0.0 - Unreleased
 
 - `octopad-pad` 13.0.0: a Smart Report can now show figures the AI read outside Octopad. A section holds a data chart of the AI's own figures (key figures, bars, a line or a donut) with a line saying where and when they were read, a tab the person asked for takes one titled section per subject, detail goes in a Markdown table, and the report lists its outside sources in `sources`, which the Desktop shows as one line of logos atop the report. The AI leaves a data chart's colors to the Desktop, and names one of seven only to set apart the item a sentence points at.
