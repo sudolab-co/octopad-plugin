@@ -2,7 +2,7 @@
 name: manage-product-documentation
 description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
 ---
-Version: 9.0.0
+Version: 9.1.0
 
 # Manage Product Documentation
 
@@ -64,6 +64,7 @@ For every delivery, a pull request, a merge or a release:
 ## Stop before writing
 
 - Before filing documentation debt, read [Documentation-debt Task](references/documentation-model.md#documentation-debt-task).
+- Before you write or edit technical documentation, user documentation or a Product Spec, open the `technical-writing` skill: it governs the sentences inside this skill's headings and line forms.
 
 - Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder.
 - Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.

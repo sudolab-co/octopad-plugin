@@ -1,5 +1,9 @@
 # Changelog
 
+## 45.3.0 - Unreleased
+
+- `manage-product-documentation` 9.1.0: add a one-line handoff under `Stop before writing` directing the AI to open the `technical-writing` skill before writing or editing technical documentation, user documentation or a Product Spec.
+
 ## 45.2.0 - Unreleased
 
 - `octopad-pad` 13.2.0: priority change proposals stay strictly in the conversation (or returned by a background update sub-agent to the main session), never inside Today's brief or any other Smart Report; Today's brief's `lead` stays a single sentence on where priorities stand together.
