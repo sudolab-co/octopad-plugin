@@ -154,4 +154,4 @@ A Gmail, Slack or Drive item the content cites:
   "url": "https://mail.google.com/mail/u/0/#all/18c2f0a1b2c3d4e5" }
 ```
 
-A reference goes in the tab's `references` and a sentence cites it as `{ "kind": "external", "id": "delivery-thread" }`. Its `url` is the item's own address from the tool that read it.
+A reference goes in the tab's `references` and a sentence or table cell links it inline as `[Delivery thread](ref:external:delivery-thread)`. Its `url` is the item's own address from the tool that read it.

@@ -110,7 +110,7 @@ In this order:
 
 - Read what the tab's instruction asks, with the tools your session has: whole items, not snippets, and only what the instruction covers. Keep unrelated private facts out.
 - List in `sources` each source outside Octopad that the report's facts come from, shown as a strip atop the report: its `name` as the person knows it, such as Gmail or the OpenAI console, its `kind`, what you read there in a few words (`read`) and the day you read it (`date`).
-- Cite a Gmail, Slack or Drive item through the tab's `references` and a `{kind: "external", id}` ref, at the address the tool that read it gave; never invent a URL. Name any other source, with the date it shows, beside each fact or figure you take from it: in the sentence, a table column or a data chart's `source`.
+- Cite a Gmail, Slack or Drive item in the tab's `references`, at the address the tool that read it gave (never invent a URL), and link it inline on the item's words as `[label](ref:external:<id>)` in a sentence or table cell rather than stacking external ref chips under the sentence. Name any other source, with the date it shows, beside each fact or figure you take from it: in the sentence, a table column or a data chart's `source`.
 - An item already in the tab (same provider and native id) is not news; repeated matches are one item.
 - Earlier facts keep their dates.
 - A read that fails, or that no tool of yours reaches: say in the tab what stayed unread, and write the rest.

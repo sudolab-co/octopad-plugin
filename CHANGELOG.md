@@ -1,5 +1,9 @@
 # Changelog
 
+## 45.1.0 - Unreleased
+
+- `octopad-pad` 13.1.0: Smart Reports now cite external items (Gmail, Slack, Google Drive) as clickable inline hyperlinks (`[label](ref:external:<id>)`) on the words in sentences and table cells rather than stacking generic external chips below sentences.
+
 ## 45.0.1 - Unreleased
 
 - Claude Code: fixed three bugs in the desktop pane reminder hook (`desktop-pane/desktop-pane.sh`). The hook now watches `mcp__ccd_view__show_pane` directly: when the preview pane opens, the reminder stops at once without waiting for a tab list; when the session is in no window yet, tool-call reminders pause without using up the 5-reminder limit until the user sends a message. The reminder itself now asks only for `show_pane` with pane `"preview"` instead of three separate browser calls. Finally, the hook locks and deduplicates per event, and the plugin's `PostToolUse` matcher scopes to its own Octopad server so two installed Octopad plugins no longer emit the reminder twice.
