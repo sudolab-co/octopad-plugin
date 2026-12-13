@@ -1,31 +1,31 @@
 # Changelog
 
-## 44.0.0 - Unreleased
+## 44.0.0 - 2026-12-13
 
 - Codex: a sub-agent your AI starts now gets Octopad's sub-agent rules when it starts, as in Claude Code. Codex runs the sub-agent's start hook in the sub-agent's own conversation, which never opened an Octopad session, so Octopad answered nothing. The hook now also sends Codex's session id, which names the conversation that started the sub-agent, and Octopad answers when that conversation opened an Octopad session.
 - Needs the companion server change; an older server ignores the session id, and the sub-agent starts without the rules, as before.
 
-## 43.0.0 - Unreleased
+## 43.0.0 - 2026-12-13
 
 - Codex: when you have both the Octopad plugin and Octopad's ChatGPT app, your AI now makes its Octopad calls through the plugin. Codex starts the plugin's connection a few seconds after a conversation opens, and until then lists only the ChatGPT app's Octopad tools, so the AI often took those, and Octopad could not ask you for confirmations. A new hook runs before each call to the ChatGPT app's Octopad tools: once the plugin's connection is up, Octopad refuses the call and names the same tool on the plugin's connection, and the AI calls that one. When the plugin's connection is down or not signed in, the call to the ChatGPT app goes through as before.
 - Codex runs the new hook only once you trust it (`/hooks`, or Settings > Hooks in the desktop app).
 - Needs the companion server change, which answers this hook; an older server does not refuse the call, so it goes through as before.
 
-## 42.2.0 - Unreleased
+## 42.2.0 - 2026-12-13
 
 - Codex: your AI now gets the description of every field of Octopad's tools. Codex drops all field descriptions of a tool whose input schema is larger than 5,000 bytes, and several of Octopad's tools, `tasks` among them, are larger, so the AI filled those calls without their rules. The plugin now raises that limit to 64,000 bytes for Octopad's server (`tool_input_schema_max_bytes` in `.mcp.codex.json`). A Codex release that does not read this setting ignores it and keeps the 5,000-byte limit.
 
-## 42.1.0 - Unreleased
+## 42.1.0 - 2026-12-13
 
 - Codex: your AI now gets Octopad's session brief in one answer, unless the brief is longer than about 75 KB. It tells Octopad how much Codex can take, and the plugin lets Codex take up to 25,000 tokens from `start_session`, as it already did for `build_context`. Before, a brief longer than 40 KB came in parts, or was cut when it outgrew the plugin's limit, and the AI had to call again.
 
-## 42.0.0 - Unreleased
+## 42.0.0 - 2026-12-13
 
 - Planning skill 11.0.0: your AI now sets the order in which a stream's tasks are delivered, also in a stream without phases. It writes the tasks of a plan in the order the work should be delivered, says where a task it adds later comes (`place_after`), checks the order Octopad lists after a write and moves a task that is out of place. Before, it could only tell you that the plan could not hold an order no prerequisite imposes.
 - To bring a task sooner, it moves the task in that order; it still asks for your call before moving it to another phase, and still never raises its priority for that.
 - Needs the companion server change, which stores each task's place and asks for it when a task joins a stream that already holds others. With an older server, `place_after` is not offered and the order stays the one tasks were created in.
 
-## 41.7.0 - Unreleased
+## 41.7.0 - 2026-12-13
 
 - The plugin's hooks now serve code work only, and the same ones run in Claude Code and Codex where Codex allows it. Only coding tools run hooks, so a general Octopad rule in a hook reached some users and not others: those rules live in the method, the skills and the tool texts, which every AI reads.
 - Claude Code: the hook at the end of a turn and the hook before a sub-agent launch are gone. A sub-agent launch is no longer refused when its brief has no Done when or no word on Octopad.
@@ -34,25 +34,25 @@
 - Not in Codex: the list of what a summary keeps, since Codex ignores a hook's text before a compaction, and the record of opened skills, since Codex shows no hook when a skill opens.
 - Needs the companion server change, which stops answering the removed moments. With an older server, the two calls that stay still get their former answers.
 
-## 41.6.0 - Unreleased
+## 41.6.0 - 2026-12-13
 
 - Planning and work design 10.3.0: before it creates a stream or a goal, the AI reads the nearest streams in one search, which now returns paused streams and each stream's links. It no longer lists every stream to find the paused ones, nor reads each match again for its links.
 - Needs the companion server change, whose stream search ranks paused streams. With an older server the search returns active streams only, and the AI no longer looks for a paused stream before it creates one.
 
-## 41.5.0 - Unreleased
+## 41.5.0 - 2026-12-13
 
 - Planning and work design 10.2.0: a new section, "Advising on goals and how work is arranged", gives the AI five habits to build on when the user asks what it thinks of their goals, their strategy or the way their work is arranged, and before it proposes a change to them: diagnose first, name results, keep goals few and distinct, say what comes now, next and later, and give one recommendation. It names no framework to the user. A reference file gives examples of questions that clarify the work.
 - Work gets a stream of its own when it aims at a checkable result it will not reach in one go: the count of three tasks and "more than one conversation" are gone from the skill's description and from "Which stream work belongs to".
 - Goes with the companion server change (kernel 4.25.0), whose router sends advice on goals to the new section; with an older server the section opens only from the skill's description.
 
-## 41.4.0 - Unreleased
+## 41.4.0 - 2026-12-13
 
 - Codex: a new background hook, `plugins/octopad/hooks/codex-activity.mjs`, lets your Octopad Desktop show what your AI does on your machine in Codex, as the mod does in Claude Code: the shell commands it runs, whether its checks fail, and the files its patches add or change. Codex runs it after each shell command and each patch of the main conversation, once you trust it (`/hooks`, or Settings > Hooks in the desktop app); the AI never waits on it. It masks and cuts what it sends with the mod's own functions, and sends only after Octopad said yes, which Octopad says only while your Octopad Desktop is open for that conversation, on Detailed. It sends nothing at all until it has read the conversation key of your Desktop link in Octopad's answer to your AI's own `desktop` `open` call, which shows Octopad that a report comes from your machine. The repository README says what it sends and keeps, under "What runs on your machine".
 - It needs Node 22.18 or later on your machine. Without it, on Windows, and for a sub-agent's calls, the hook does nothing and the Desktop shows only the AI's Octopad calls.
 - The mod, `plugins/octopad/hooks/register.ts`, exports the functions the hook uses; it behaves as before.
 - Needs the companion server change, which takes the hook's reports. With an older server the hook's question gets no yes, and it sends nothing else.
 
-## 41.3.0 - Unreleased
+## 41.3.0 - 2026-12-13
 
 - Octopad Pad 12.4.0: when `start_session` has the AI launch a sub-agent for the daily Pad update, only that sub-agent follows the steps of "Update the due tabs". The AI that launched it tells the person only what `start_session`'s line says. The sub-agent calls no `start_session`, asks the person nothing, saves no change to their priorities, and returns Today's brief's lead and each point it has for the person.
 - Octopad Pad 12.4.0: an AI proposes priorities to a person who has none right after it gives them the daily update's lead, no longer right after it tells them about the update, so that it does not propose them twice when a sub-agent runs the update.
