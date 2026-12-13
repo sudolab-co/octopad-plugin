@@ -1,8 +1,8 @@
 ---
 name: octopad-planning-and-work-design
-description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
+description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged, or asks to check, tidy, sort or reorganize their work; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.0.0
+Version: 11.1.0
 
 # From a need to prepared work
 
@@ -64,7 +64,11 @@ Version: 11.0.0
 
 # Advising on goals and how work is arranged
 
-When the user asks what you think of their goals, their strategy or how their work is arranged, and before you propose a change to them, build on the five habits below. They are a base: use another approach you know when it fits what the user needs better.
+When the user asks what you think of their goals, their strategy or how their work is arranged, or asks to check, tidy, sort or reorganize their work, and before you propose a change to them, build on the five habits below. They are a base: use another approach you know when it fits what the user needs better.
+
+- Start from one read with `build_context(mode: "work_graph")` when the work is not yet in context, rather than sweeping individual tasks.
+- Diagnose first and ask what is missing about direction or priorities before you propose or launch sub-agents: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
+- When you report what a wide read or its marks found, put the two- or three-line diagnosis and your one recommendation first, with counts or lists as brief proof behind them.
 
 1. **Diagnose before you propose.** From their priorities, the goals, the streams and their latest updates, the links, the dates and the owners, say in two or three lines where the activity stands, what holds it back and what it bets on now.
 2. **Name a result, not a thing to deliver.** A goal says what will have changed, in a form that can be checked; a release or a document serves it.
@@ -72,8 +76,7 @@ When the user asks what you think of their goals, their strategy or how their wo
 4. **Say what comes now, next and later, each with its reason:** a real prerequisite, or the user's priority.
 5. **Give one recommendation, not a list of options:** the change in one sentence, what it moves and why, and what would change your mind. Propose the smallest change that is enough, and write it once the user says yes.
 
-- Speak as an adviser would in conversation: name no framework or method to the user, and walk them through none.
-- Ask what is missing before you propose: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
+- Speak as an adviser would in everyday words: name no framework, method or Octopad field name (such as "primary signal"), and walk them through none.
 - Never ask the user to choose between Octopad's objects, such as a stream or a goal.
 
 # Which stream work belongs to

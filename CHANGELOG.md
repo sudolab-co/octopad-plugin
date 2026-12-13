@@ -1,5 +1,9 @@
 # Changelog
 
+## 45.4.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.1.0: widen the advising trigger to requests to check, tidy, sort or reorganize work; start from one `build_context(mode: "work_graph")` read rather than sweeping individual tasks, diagnose and ask what is missing before proposing or launching sub-agents, lead wide-read reports with the diagnosis and one recommendation ahead of raw counts or lists, and avoid naming internal Octopad field names in everyday advice.
+
 ## 45.3.0 - Unreleased
 
 - `manage-product-documentation` 9.1.0: add a one-line handoff under `Stop before writing` directing the AI to open the `technical-writing` skill before writing or editing technical documentation, user documentation or a Product Spec.
