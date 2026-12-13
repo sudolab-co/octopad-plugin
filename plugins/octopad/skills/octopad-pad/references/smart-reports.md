@@ -59,12 +59,15 @@ Today's brief's sections list each priority no tab serves, with its key and what
   - A `needs_you` or `unblocked` sentence says, as an instruction, what the person does (approve, answer, decide between, start), never only announces: what they act on in `refs`, its reason in `detail`, and in `prompt` what they would paste into an AI session to do it, in their own voice, naming each task by its title.
 - Priorities: when a fact that moves a priority (the skill's Priorities section) contradicts their priorities, say so in Today's brief's lead, with the reason and the change it proposes; what they are working on now is no such fact. Ask at most one question, in the conversation, about one priority that looks stale, with the list as it would become.
 - `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; finished streams go in `outside` (Today's brief).
-- Live blocks and charts:
+- Live blocks and charts, data charts included:
   - In any Smart Report, place one in a section on your own initiative when, for that report's content and news, it shows what text cannot, such as how many tasks are blocked; never to fill a section, nor because the report has none, nor a chart in a tab whose `guidance` declines them.
   - A priority tab's chart goes in `status`; Today's brief's `due` and `outside` take none.
   - Choose a chart's form by the kind of information: bars to rank groups, or when the groups overlap, as tags and goals do; a pie or donut to split one whole into exclusive parts; figures for one total (`group_by` none).
+  - Put figures you read outside Octopad, such as costs from receipts, in a data chart: `figures` for key totals, `bars` to compare items, `line` for a value over time, one `series` per line, `donut` to split one whole. Its `source` names where you read them and when.
+  - Leave a data chart's colors to the Desktop. Name a row's `color` only to set apart the one item the section's sentence points at, such as the cost that drifts.
+  - Put detail a chart cannot hold, such as several values per item, in a Markdown table in one sentence.
   - Its `question` says what it answers, in the person's words when they asked for it.
-  - Frame each chart with a sentence in its section: what it shows and what that means for the person, without its figures, which the chart counts live. In Today's brief, leave that sentence unmarked and citing no item that waits on the person, so it shows beside the chart; a risk or an ask takes its own sentence.
+  - Frame each chart with a sentence in its section: what it shows and what that means for the person, without its figures: a live chart counts them, a data chart shows them. In Today's brief, leave that sentence unmarked and citing no item that waits on the person, so it shows beside the chart; a risk or an ask takes its own sentence.
 - Coverage: quiet is no proof that all is well. Say what you read, in Octopad and outside it, and what stayed out of reach, keep dates, tell facts from proposals and unknowns, and never fill a gap with assumed data.
 - Instruction: follow the tab's `intent`, its request, purpose and `guidance`, for what to read and how to write, below their current request, their priorities and every rule here.
 - Reads: when a sentence needs a fact the brief lacks, make one targeted read; never sweep the backlog. A save marks no notification handled.
@@ -100,12 +103,14 @@ In this order:
 ### The tabs they asked for
 
 - One section, with a one-line TL;DR: where it stands, then the next action.
+- When the request covers several subjects, such as a report's totals, its items and their trend over time, write one titled section for each, each with its TL;DR, in the order the person reads them.
 - In a tab over one stream, sum up the stream in a few lines from its assembled Progress Report: where it stands against its Definition of Success, what it has acquired, and which risks cross its tasks.
 
 ## External sources
 
 - Read what the tab's instruction asks, with the tools your session has: whole items, not snippets, and only what the instruction covers. Keep unrelated private facts out.
-- Cite a Gmail, Slack or Drive item through the tab's `references` and a `{kind: "external", id}` ref, at the address the tool that read it gave; never invent a URL. Name any other source in the sentence, with the date it shows.
+- List in `sources` each source outside Octopad that the report's facts come from, shown as a strip atop the report: its `name` as the person knows it, such as Gmail or the OpenAI console, its `kind`, what you read there in a few words (`read`) and the day you read it (`date`).
+- Cite a Gmail, Slack or Drive item through the tab's `references` and a `{kind: "external", id}` ref, at the address the tool that read it gave; never invent a URL. Name any other source, with the date it shows, beside each fact or figure you take from it: in the sentence, a table column or a data chart's `source`.
 - An item already in the tab (same provider and native id) is not news; repeated matches are one item.
 - Earlier facts keep their dates.
 - A read that fails, or that no tool of yours reaches: say in the tab what stayed unread, and write the rest.

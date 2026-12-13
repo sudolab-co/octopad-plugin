@@ -1,5 +1,10 @@
 # Changelog
 
+## 45.0.0 - Unreleased
+
+- `octopad-pad` 13.0.0: a Smart Report can now show figures the AI read outside Octopad. A section holds a data chart of the AI's own figures (key figures, bars, a line or a donut) with a line saying where and when they were read, a tab the person asked for takes one titled section per subject, detail goes in a Markdown table, and the report lists its outside sources in `sources`, which the Desktop shows as one line of logos atop the report. The AI leaves a data chart's colors to the Desktop, and names one of seven only to set apart the item a sentence points at.
+- Needs the Octopad server that takes `data_chart` blocks and `sources`, as staging does once its companion change merges; an older server refuses them.
+
 ## 44.0.0 - 2026-12-13
 
 - Codex: a sub-agent your AI starts now gets Octopad's sub-agent rules when it starts, as in Claude Code. Codex runs the sub-agent's start hook in the sub-agent's own conversation, which never opened an Octopad session, so Octopad answered nothing. The hook now also sends Codex's session id, which names the conversation that started the sub-agent, and Octopad answers when that conversation opened an Octopad session.
