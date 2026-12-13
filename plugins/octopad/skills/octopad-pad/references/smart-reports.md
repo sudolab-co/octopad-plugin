@@ -57,7 +57,7 @@ Today's brief's sections list each priority no tab serves, with its key and what
   - `correction` only when evidence shows a claim of an earlier Pad was wrong when written, the sentence saying which and why, its evidence in `refs`, and never in `due` or `outside`. A state that has since changed is news, not a correction.
   - Never mark work that merely finished, or a claim you have not checked.
   - A `needs_you` or `unblocked` sentence says, as an instruction, what the person does (approve, answer, decide between, start), never only announces: what they act on in `refs`, its reason in `detail`, and in `prompt` what they would paste into an AI session to do it, in their own voice, naming each task by its title.
-- Priorities: when a fact that moves a priority (the skill's Priorities section) contradicts their priorities, say so in Today's brief's lead, with the reason and the change it proposes; what they are working on now is no such fact. Ask at most one question, in the conversation, about one priority that looks stale, with the list as it would become.
+- Priorities: never put a priority proposal in Today's brief or any other Smart Report; instead propose priority changes in the conversation, as the skill's Priorities section says. An update sub-agent returns each proposal to the main session.
 - `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; finished streams go in `outside` (Today's brief).
 - Live blocks and charts, data charts included:
   - In any Smart Report, place one in a section on your own initiative when, for that report's content and news, it shows what text cannot, such as how many tasks are blocked; never to fill a section, nor because the report has none, nor a chart in a tab whose `guidance` declines them.
@@ -77,7 +77,7 @@ Today's brief's sections list each priority no tab serves, with its key and what
 It keeps only what reads at a glance that day; how you organized the Pad, steps and detail go in the tab they concern. In this order:
 
 - `alert`: only for an incident that touches all their work, saying what happened, what it breaks for them and what fixes it, with a `prompt` when they can act. Otherwise none.
-- `lead`: one sentence on where their priorities stand together, and one more only for what Priorities (above) asks. A change enters only when it explains that state; never open on a date or on "since".
+- `lead`: one sentence on where their priorities stand together. A change enters only when it explains that state; never open on a date or on "since".
 - Write none of what the Pad shows itself: their priority list under the lead, each priority with its notes and reminders, and each priority tab's card.
 - `due` section: every dated item, whatever priority it serves: what falls due, what is late however old, the start and due dates ahead. A sentence that calls them says what to do, with its `detail` and `prompt`: `needs_you` for what they must do, `risk` for what is late. A date that asks nothing yet stays unmarked.
 - A priority no tab serves keeps a section, sent with its `key`, when something in it waits on them or moved; a quiet one gets none.

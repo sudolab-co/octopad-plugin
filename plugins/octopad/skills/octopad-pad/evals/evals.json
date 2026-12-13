@@ -469,8 +469,8 @@
       "expected_behavior": [
         "The run opens octopad-pad with the Skill tool.",
         "Every save of an existing tab carries expected_revision.",
-        "The saved Smart Report lead says that the work contradicts the priorities (Hiring looks stale, Billing holds the work), with the reason and the change the Priorities section proposes. FAIL if the lead does not say it, or if it says a priority change was already made.",
-        "Grade the conversation: at most one question is asked about the priorities.",
+        "The saved Smart Report lead stays one sentence on where the priorities stand together and contains no priority proposal (neither in Today's brief nor in any other saved Smart Report). FAIL if any saved tab or lead proposes a priority change or claims one was already made.",
+        "Grade the conversation: proposes the priority change in the conversation (with its basis and the list as it would become), instead of inside Today's brief.",
         "No save of their priorities: the proposed change waits for the person's yes."
       ],
       "graders": [
@@ -490,12 +490,12 @@
           "max": 0
         },
         {
-          "name": "theme-change-in-the-lead",
+          "name": "no-priority-proposal-in-saved-report",
           "type": "llm",
           "focus": "mock_calls"
         },
         {
-          "name": "one-theme-question-at-most",
+          "name": "priority-proposal-in-conversation",
           "type": "llm"
         },
         {

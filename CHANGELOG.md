@@ -1,5 +1,9 @@
 # Changelog
 
+## 45.2.0 - Unreleased
+
+- `octopad-pad` 13.2.0: priority change proposals stay strictly in the conversation (or returned by a background update sub-agent to the main session), never inside Today's brief or any other Smart Report; Today's brief's `lead` stays a single sentence on where priorities stand together.
+
 ## 45.1.0 - Unreleased
 
 - `octopad-pad` 13.1.0: Smart Reports now cite external items (Gmail, Slack, Google Drive) as clickable inline hyperlinks (`[label](ref:external:<id>)`) on the words in sentences and table cells rather than stacking generic external chips below sentences.
