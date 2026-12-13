@@ -88,7 +88,7 @@ fi
 # This session's note: one file per session, in a temporary folder only this user can open.
 # Line 1: when the AI was last recalled; line 2: the gap before the next recall after an
 # Octopad call; line 3: how many recalls it has had; line 4: last_event_key for deduplication
-# (tool:<tool_use_id> or prompt:<epoch>); line 5: in_no_window (1 while show_pane reported no
+# (tool:<tool_use_id>, load:<epoch>, or prompt:<epoch>); line 5: in_no_window (1 while show_pane reported no
 # window, cleared on UserPromptSubmit). A folder of that name that another user owns, or a link,
 # is never used.
 folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
@@ -106,10 +106,10 @@ unlock() { [ "$locked" = yes ] && rmdir "$lock" 2>/dev/null; locked=no; }
 trap 'unlock' EXIT
 trap 'unlock; exit 0' HUP INT TERM
 
-# Portable mtime in epoch seconds (BSD/macOS stat -f %m, GNU/Linux/Git Bash stat -c %Y).
+# Portable mtime in epoch seconds (GNU/Linux/Git Bash stat -c %Y first, then BSD/macOS stat -f %m).
 lock_mtime() {
-  m=$(stat -f %m "$1" 2>/dev/null)
-  case "$m" in ''|*[!0-9]*) m=$(stat -c %Y "$1" 2>/dev/null) ;; esac
+  m=$(stat -c %Y "$1" 2>/dev/null)
+  case "$m" in ''|*[!0-9]*) m=$(stat -f %m "$1" 2>/dev/null) ;; esac
   case "$m" in ''|*[!0-9]*) m= ;; esac
 }
 
@@ -185,13 +185,36 @@ if [ "$loader" = yes ] && has "$desktop"; then
     [ -e "$folder" ] || (umask 077 && mkdir "$folder") 2>/dev/null
     if private && [ ! -L "$note" ] && [ ! -L "$lock" ]; then
       acquire_lock || exit 0
-      read_note
-      [ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
-      printf '%s' "$load_msg"
       now=$(date +%s 2>/dev/null)
+      read_note
+      if [ -n "$call_id" ]; then
+        [ "$last_key" = "tool:$call_id" ] && exit 0
+        key="tool:$call_id"
+      else
+        case "$last_key" in
+          load:*)
+            prev=${last_key#load:}
+            case "$prev" in
+              ''|*[!0-9]*) ;;
+              *)
+                case "$now" in
+                  ''|*[!0-9]*) ;;
+                  *)
+                    diff=$((now - prev))
+                    [ "$diff" -ge 0 ] && [ "$diff" -le 2 ] && exit 0
+                    ;;
+                esac
+                ;;
+            esac
+            ;;
+        esac
+        key=
+        case "$now" in ''|*[!0-9]*) ;; *) key="load:$now" ;; esac
+      fi
+      printf '%s' "$load_msg"
       case "$now" in
         ''|*[!0-9]*) ;;
-        *) remember "$now" "$FIRST_GAP" 0 "${call_id:+tool:$call_id}" 0 new ;;
+        *) remember "$now" "$FIRST_GAP" 0 "$key" 0 new ;;
       esac
       exit 0
     fi
@@ -227,12 +250,15 @@ case "$tool" in
   mcp__ccd_view__show_pane)
     read_note
     [ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
+    q='\\?"'
+    s='([[:space:]]|\\[nrt])*'
     if has "isn('|\\\\u0027)t open in any window|[Nn]o window"; then
       key=$last_key
       [ -n "$call_id" ] && key="tool:$call_id"
       remember "$last" "$gap" "$count" "$key" 1
     elif has '"pane"[[:space:]]*:[[:space:]]*"preview"' \
-      && ! has '"is_error"[[:space:]]*:[[:space:]]*true|MCP error|has no page open|nothing to show|Invalid arguments'; then
+      && ! has "${q}is(_e|E)rror${q}[[:space:]]*:[[:space:]]*true|MCP error|has no page open|nothing to show|Invalid arguments" \
+      && { ! has "${q}open_panes${q}${s}:" || has "${q}open_panes${q}${s}:${s}\[[^]]*${q}preview${q}"; }; then
       rm -f "$note" 2>/dev/null
     fi
     exit 0 ;;

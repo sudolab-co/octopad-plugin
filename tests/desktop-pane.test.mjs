@@ -17,7 +17,8 @@ assert.ok(DESKTOP_HOOK.endsWith('; exit 0'));
 const [PROGRAM, ARGS, OPTIONS] = hookArgv(withRoot(DESKTOP_HOOK, PLUGIN).slice(0, -'; exit 0'.length));
 
 function run(stdin) {
-  const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: stdin, env: cleanEnv(tmpdir()), encoding: 'utf8' });
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: stdin, env: cleanEnv(tmp), encoding: 'utf8' });
   assert.equal(out.status, 0, 'exit code');
   assert.equal(out.stderr, '', 'stderr');
   return out.stdout;
@@ -272,19 +273,23 @@ test('show_pane preview success clears the note; other panes and errors keep it'
     assert.equal(runIn(tmp, prompt()), '');
     assert.equal(runIn(tmp, octopadCall()), '');
   }
-  // Other panes or errors leave the note intact.
+  // Other panes, error flags, empty/non-preview open_panes, or errors leave the note intact.
   runIn(tmp, load());
   for (const ev of [
     showPane('terminal', 'Showing the terminal pane.\n{"views":[{"placement":"primary"}],"open_panes":["terminal"],"transcript_view":"normal"}'),
     showPane('preview', "This session's built-in browser has no page open, so there is nothing to show.\n{\"views\":[{\"placement\":\"primary\"}],\"open_panes\":[],\"transcript_view\":\"normal\"}"),
     showPane(undefined, 'MCP error -32602: Input validation error'),
+    showPane('preview', 'Showing the preview pane.', { tool_response: { is_error: true, content: [{ type: 'text', text: 'failed' }] } }),
+    showPane('preview', 'Showing the preview pane.', { tool_response: { isError: true, content: [{ type: 'text', text: 'failed' }] } }),
+    showPane('preview', 'Pane could not be focused right now.\n{"views":[{"placement":"primary"}],"open_panes":[],"transcript_view":"normal"}'),
+    showPane('preview', 'Showing the terminal pane.\n{"views":[{"placement":"primary"}],"open_panes":["terminal"],"transcript_view":"normal"}'),
   ]) {
     assert.equal(runIn(tmp, ev), '');
     assert.ok(existsSync(note));
   }
 });
 
-test('show_pane no window suppresses PostToolUse without burning MAX_RECALLS until UserPromptSubmit', () => {
+test('show_pane no window (raw or \\u0027-escaped) suppresses PostToolUse without burning MAX_RECALLS until UserPromptSubmit', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   const note = noteOf(tmp);
   runIn(tmp, load({ tool_use_id: 'toolu_load1' }));
@@ -305,12 +310,23 @@ test('show_pane no window suppresses PostToolUse without burning MAX_RECALLS unt
   recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
   assert.equal(readFileSync(note, 'utf8').split('\n')[2], '1');
   assert.equal(readFileSync(note, 'utf8').split('\n')[4], '0');
-  // PostToolUse works again once the gap passes.
-  writeFileSync(note, `${nowSeconds() - 200}\n120\n1\ntool:other\n0\n`);
+  // Escaped \u0027 apostrophe variant also sets in_no_window without burning count.
+  const escapedPayload = JSON.stringify(showPane('preview', noWin, { tool_use_id: 'toolu_nowin2' })).replace("isn't", 'isn\\u0027t');
+  const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: escapedPayload, env: cleanEnv(tmp), encoding: 'utf8' });
+  assert.equal(out.status, 0);
+  assert.equal(out.stderr, '');
+  assert.equal(out.stdout, '');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[2], '1');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[4], '1');
+  // PostToolUse stays suppressed while in_no_window is 1, then works again after UserPromptSubmit clears it.
+  writeFileSync(note, `${nowSeconds() - 200}\n120\n1\ntool:other\n1\n`);
+  assert.equal(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks', { tool_use_id: 'toolu_still_nowin' })), '');
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+  writeFileSync(note, `${nowSeconds() - 200}\n120\n2\ntool:other\n0\n`);
   recalls(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks', { tool_use_id: 'toolu_after' })), 'PostToolUse');
 });
 
-test('parallel dual invocations deduplicate loader, PostToolUse, and UserPromptSubmit', async () => {
+test('parallel dual invocations deduplicate loader (with or without tool_use_id), PostToolUse, and UserPromptSubmit (including 5th recall)', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   const note = noteOf(tmp);
   // Dual parallel loader with same tool_use_id -> exactly 1 emission.
@@ -320,6 +336,14 @@ test('parallel dual invocations deduplicate loader, PostToolUse, and UserPromptS
   ]);
   assert.equal(loadOuts.filter(Boolean).length, 1);
   reminds(loadOuts.find(Boolean));
+  // Dual parallel loader WITHOUT tool_use_id -> fallback load:<epoch> dedups to 1 emission.
+  const tmpNoId = mkdtempSync(join(tmpdir(), 'pane-'));
+  const loadNoIdOuts = await Promise.all([
+    runInAsync(tmpNoId, load()),
+    runInAsync(tmpNoId, load()),
+  ]);
+  assert.equal(loadNoIdOuts.filter(Boolean).length, 1);
+  reminds(loadNoIdOuts.find(Boolean));
   // Dual parallel PostToolUse with same tool_use_id -> exactly 1 emission.
   writeFileSync(note, `${nowSeconds() - 200}\n120\n0\n\n0\n`);
   const callOuts = await Promise.all([
@@ -335,6 +359,15 @@ test('parallel dual invocations deduplicate loader, PostToolUse, and UserPromptS
   ]);
   assert.equal(promptOuts.filter(Boolean).length, 1);
   recalls(promptOuts.find(Boolean), 'UserPromptSubmit');
+  // Dual parallel 5th-recall UserPromptSubmit (which deletes $note) -> exactly 1 emission, $note gone.
+  writeFileSync(note, `${nowSeconds() - 10}\n120\n4\nprompt:${nowSeconds() - 10}\n0\n`);
+  const fifthOuts = await Promise.all([
+    runInAsync(tmp, prompt()),
+    runInAsync(tmp, prompt()),
+  ]);
+  assert.equal(fifthOuts.filter(Boolean).length, 1);
+  recalls(fifthOuts.find(Boolean), 'UserPromptSubmit');
+  assert.ok(!existsSync(note));
 });
 
 test('a stale lock older than 5 seconds is evicted cleanly', () => {
