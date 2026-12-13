@@ -148,13 +148,14 @@ test('the moment hooks call turn_reminder with their event; Codex runs the compa
   const skill = (manifests.claude.hooks.PostToolUse ?? []).filter((entry) => entry.matcher === 'Skill');
   assert.deepEqual(skill, [{ matcher: 'Skill', hooks: [call({ event: 'skill_opened', skill: '${tool_input.skill}', ...agent })] }]);
   // Codex's SessionStart event carries no agent_id, and a placeholder Codex cannot fill fails the
-  // hook, so that entry sends the event alone; its SubagentStart event carries one.
+  // hook, so that entry sends the event alone; its SubagentStart event carries one, and its
+  // session_id, which names the root conversation, since that hook's call names only the sub-agent's thread.
   const codex = json(join(PLUGIN, 'hooks.codex.json')).hooks;
   // PostToolUse is the activity report, a command hook that asks Octopad for no reminder (tests/codex-activity.test.mjs).
   assert.deepEqual(Object.keys(codex), ['UserPromptSubmit', 'SessionStart', 'PostToolUse', 'PreToolUse', 'SubagentStart']);
   const codexServer = Object.keys(json(join(PLUGIN, '.mcp.codex.json')).mcpServers)[0];
   assert.deepEqual(codex.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'session_compact' } }] }]);
-  assert.deepEqual(codex.SubagentStart, [{ hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'subagent_start', ...agent } }] }]);
+  assert.deepEqual(codex.SubagentStart, [{ hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'subagent_start', ...agent, session_id: '${session_id}' } }] }]);
   // Codex has no filter on the command: a local script answers before a shell command, and asks Octopad nothing (tests/codex-pr-create.test.mjs).
   // The second entry asks the plugin's server before a call to the ChatGPT app's Octopad tools, whose names
   // Codex gives as mcp__codex_apps__octopad__<tool>; it refuses the call and names the plugin's tool once that server is up.

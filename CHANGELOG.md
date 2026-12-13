@@ -1,5 +1,10 @@
 # Changelog
 
+## 44.0.0 - Unreleased
+
+- Codex: a sub-agent your AI starts now gets Octopad's sub-agent rules when it starts, as in Claude Code. Codex runs the sub-agent's start hook in the sub-agent's own conversation, which never opened an Octopad session, so Octopad answered nothing. The hook now also sends Codex's session id, which names the conversation that started the sub-agent, and Octopad answers when that conversation opened an Octopad session.
+- Needs the companion server change; an older server ignores the session id, and the sub-agent starts without the rules, as before.
+
 ## 43.0.0 - Unreleased
 
 - Codex: when you have both the Octopad plugin and Octopad's ChatGPT app, your AI now makes its Octopad calls through the plugin. Codex starts the plugin's connection a few seconds after a conversation opens, and until then lists only the ChatGPT app's Octopad tools, so the AI often took those, and Octopad could not ask you for confirmations. A new hook runs before each call to the ChatGPT app's Octopad tools: once the plugin's connection is up, Octopad refuses the call and names the same tool on the plugin's connection, and the AI calls that one. When the plugin's connection is down or not signed in, the call to the ChatGPT app goes through as before.

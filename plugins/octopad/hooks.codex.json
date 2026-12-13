@@ -80,7 +80,8 @@
             "timeout": 10,
             "input": {
               "event": "subagent_start",
-              "agent_id": "${agent_id}"
+              "agent_id": "${agent_id}",
+              "session_id": "${session_id}"
             }
           }
         ]
