@@ -49,7 +49,7 @@ priorities_asked: <YYYY-MM-DD> | session <session id>
 - An entry is a heading, one or two sentences, then its keys. Never cut an intention or limit to fit.
 - Keep a reference only when it retrieves unique context: a local file path alone is not retrievable from another session.
 - Add an optional key only when its rule applies: `refs:` on any entry; `priority:` on a note or reminder; `repeat:` and `last_delivered:` on reminders; `review_on:` on notes and reminders.
-- When a note or reminder concerns one priority on their list, give it one `priority:` line, naming that priority as its line does: Today's brief shows the entry under that priority, and at the bottom when no priority on the list matches.
+- When a note or reminder concerns one priority on their list, give it one `priority:` line, naming that priority as its line does: Priorities shows the entry under that priority, and at the bottom when no priority on the list matches.
 - When a reminder concerns known work, give it one `refs:` line with only its relevant, verified `task:<uuid>`, `stream:<uuid>` or `goal:<uuid>` references, full ids separated by commas. Include a stream or goal only when that relationship is established, and omit the line when no reference is known.
 - Give each entry a stable `entry_id:`. Keep it across edits and moves, and assign one when you first maintain an entry that lacks it.
 - Keep the original `by:` line. Record a later intervention on an `updated_by:` line in the same form, never replacing the origin. Mark an unknown origin `by: unknown`, and keep the entry.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 46.0.0 - Unreleased
+
+- `octopad-pad` 14.0.0: rename Today's brief to Priorities (`On your radar` for `outside`), retire separate per-priority tabs and the separate `due` section (dates and start-day proposals fold into each priority section or `outside`), require multi-line project-management bullet `tldr` per priority with concrete AI sessions to launch, and add the all-clients morning Pad ritual (key points + 3 to 5 proposed sessions on direct ask; 1-line factual hook + proactive review offer on background sub-agent runs). Needs the companion server release accepting multi-line `section.tldr`, `risk` in `outside`, and integrated `dates` routing.
+
 ## 45.4.1 - Unreleased
 
 - Desktop pane hook: `show_pane` on the preview pane no longer forgets that the Desktop is out of sight when the Browser pane's front tab holds another page. The hook now also runs after `tabs_select` and `tabs_create`, and its per-session file notes whether another page is in front. While one is, its reminder repeats the load steps, which select the Desktop tab before `show_pane`.

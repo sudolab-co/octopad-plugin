@@ -38,60 +38,30 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
 - Every stream, goal, tag and agent a block names is in `selection`; tag filters take tag ids. With a workspace `scope`, each view and workspace filter stays on that workspace. In a tab with a period, a view shows the tasks that moved in it: set `finishedWindow` to `never`.
 - `blocks` and `references` are saved whole, like `intent` and each `selection` key: resend what stays. Keep the person's earlier preferences in `guidance` unless they replace them.
 
-## A priority tab
-
-Its first save; the `context` before it takes the same definition without `position`, `through` or `content`.
-
-```json
-{ "action": "save", "title": "Atlas launch", "selection": { "scope": "all", "priorities": ["theme:3f9a1c27", "theme:5b81e0d4"] },
-  "blocks": [ { "kind": "text" } ], "position": 1, "through": "2026-11-16T07:29:20.412927Z",
-  "content": {
-    "about": "The release of the Atlas app to every customer.",
-    "note": "I merged here your priorities Atlas launch and Launch video: they deliver the same launch.",
-    "lead": "The app passed its build review and waits for the store. The launch video is in editing alongside. What waits on you: the pricing answer.",
-    "card": "The release waits only on your pricing answer; the rest runs without you.",
-    "phases": [
-      { "label": "Build the app", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444441" } ] },
-      { "label": "Press kit", "refs": [] }
-    ],
-    "sections": [
-      { "key": "status", "sentences": [ { "mark": "risk", "text": "The store rejected the build on 2026-11-15 for a missing privacy label: the release slips until the label is added and the build resent.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444443" } ] } ] },
-      { "key": "today", "sentences": [
-        { "mark": "needs_you", "text": "Answer the pricing question so the store listing can go out.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444444" } ],
-          "detail": "Waiting since 2026-11-12; the listing needs the price.", "prompt": "Open the task \"Set the Atlas price\" and walk me through the two options so I can answer." },
-        { "mark": "unblocked", "text": "Start the store screenshots and the release notes.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444445" }, { "kind": "task", "id": "44444444-4444-4444-8444-444444444446" } ],
-          "detail": "Both are ready since the build passed review.", "prompt": "Start \"Make the store screenshots\" and \"Write the release notes\" and show me each draft." },
-        { "text": "The launch email can wait until the price is set.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444447" } ] }
-      ] },
-      { "key": "keep", "sentences": [ { "text": "Support asks for two days' notice before the release." } ] }
-    ],
-    "streams": [ { "ref": { "kind": "stream", "id": "22222222-2222-4222-8222-222222222222" }, "text": "Built and in store review; only the price holds it." } ]
-  }
-}
-```
-
-- `about`, `card`, each `detail`, phase label and stream line is one line. A phase cites tasks or streams only, and its label names it in words, with no number: the Pad shows the phases in order.
-- A refusal of a priority's tab, by its key and the priority's references:
-
-```json
-{ "action": "save", "refusal": { "priority": { "key": "theme:3f9a1c27", "refs": [ { "kind": "stream", "id": "22222222-2222-4222-8222-222222222222" } ] }, "refused": true } }
-```
-
-## Today's brief's content
+## Priorities' content
 
 ```json
 {
-  "lead": "Everything leads to the Atlas release: the app waits for the store, billing moves next week and hiring is paused.",
   "sections": [
-    { "key": "due", "sentences": [
-      { "mark": "needs_you", "text": "Send the signed vendor contract back, due 2026-11-16.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555552" } ],
-        "detail": "Legal approved it on 2026-11-14; the vendor starts once it is back.", "prompt": "Open \"Return the vendor contract\" and draft the email that sends it back, for me to approve." },
-      { "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
-        "detail": "They were due on 2026-10-02 and 2026-10-20.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." }
-    ] },
-    { "key": "outside", "sentences": [
-      { "text": "The newsletter draft can wait.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555556" } ] }
-    ] }
+    {
+      "key": "theme:3f9a1c27",
+      "title": "Atlas launch",
+      "tldr": "- **Where it stands:** the app passed build review and waits for the store listing.\n- **Blocked on you:** pricing answer holds the store submission.\n- **Next step:** decide pricing, then launch store screenshots and release notes.",
+      "sentences": [
+        { "mark": "needs_you", "text": "Answer the pricing question so the store listing can go out.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444444" } ],
+          "detail": "Waiting since 2026-11-12; the store listing needs the price.", "prompt": "Open \"Set the Atlas price\" and walk me through the two options so I can answer." },
+        { "mark": "unblocked", "text": "Start the store screenshots and the release notes.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444445" }, { "kind": "task", "id": "44444444-4444-4444-8444-444444444446" } ],
+          "detail": "Both are ready since the build passed review.", "prompt": "Start \"Make the store screenshots\" and \"Write the release notes\" and show me each draft." }
+      ]
+    },
+    {
+      "key": "outside",
+      "sentences": [
+        { "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
+          "detail": "They were due on 2026-10-02 and 2026-10-20.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." },
+        { "text": "The newsletter draft can wait.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555556" } ] }
+      ]
+    }
   ]
 }
 ```

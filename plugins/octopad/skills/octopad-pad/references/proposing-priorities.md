@@ -2,7 +2,7 @@
 
 ## Propose from their work
 
-- Propose from the lines Today's brief serves ("Their work, read now, to propose priorities from") when they name the goals that hold their work: no other read is needed.
+- Propose from the lines Priorities serves ("Their work, read now, to propose priorities from") when they name the goals that hold their work: no other read is needed.
 - Open the whole read with one of the calls those lines name, for what they lack: the streams of work that reaches no goal, and each reference's id before the save.
 - Without those lines, or when they say their work could not be read, read the work they do, own or wait on.
 - Propose once their open work sits in at least one stream or under a goal, or holds at least 3 tasks on one subject; with less, ask instead (Ask once).
