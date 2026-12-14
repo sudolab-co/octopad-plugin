@@ -1,26 +1,26 @@
 # Changelog
 
-## 45.4.0 - Unreleased
+## 45.4.0 - 2026-12-14
 
 - `octopad-planning-and-work-design` 11.1.0: widen the advising trigger to requests to check, tidy, sort or reorganize work; start from one `build_context(mode: "work_graph")` read rather than sweeping individual tasks, diagnose and ask what is missing before proposing or launching sub-agents, lead wide-read reports with the diagnosis and one recommendation ahead of raw counts or lists, and avoid naming internal Octopad field names in everyday advice.
 
-## 45.3.0 - Unreleased
+## 45.3.0 - 2026-12-14
 
 - `manage-product-documentation` 9.1.0: add a one-line handoff under `Stop before writing` directing the AI to open the `technical-writing` skill before writing or editing technical documentation, user documentation or a Product Spec.
 
-## 45.2.0 - Unreleased
+## 45.2.0 - 2026-12-14
 
 - `octopad-pad` 13.2.0: priority change proposals stay strictly in the conversation (or returned by a background update sub-agent to the main session), never inside Today's brief or any other Smart Report; Today's brief's `lead` stays a single sentence on where priorities stand together.
 
-## 45.1.0 - Unreleased
+## 45.1.0 - 2026-12-14
 
 - `octopad-pad` 13.1.0: Smart Reports now cite external items (Gmail, Slack, Google Drive) as clickable inline hyperlinks (`[label](ref:external:<id>)`) on the words in sentences and table cells rather than stacking generic external chips below sentences.
 
-## 45.0.1 - Unreleased
+## 45.0.1 - 2026-12-14
 
 - Claude Code: fixed three bugs in the desktop pane reminder hook (`desktop-pane/desktop-pane.sh`). The hook now watches `mcp__ccd_view__show_pane` directly: when the preview pane opens, the reminder stops at once without waiting for a tab list; when the session is in no window yet, tool-call reminders pause without using up the 5-reminder limit until the user sends a message. The reminder itself now asks only for `show_pane` with pane `"preview"` instead of three separate browser calls. Finally, the hook locks and deduplicates per event, and the plugin's `PostToolUse` matcher scopes to its own Octopad server so two installed Octopad plugins no longer emit the reminder twice.
 
-## 45.0.0 - Unreleased
+## 45.0.0 - 2026-12-14
 
 - `octopad-pad` 13.0.0: a Smart Report can now show figures the AI read outside Octopad. A section holds a data chart of the AI's own figures (key figures, bars, a line or a donut) with a line saying where and when they were read, a tab the person asked for takes one titled section per subject, detail goes in a Markdown table, and the report lists its outside sources in `sources`, which the Desktop shows as one line of logos atop the report. The AI leaves a data chart's colors to the Desktop, and names one of seven only to set apart the item a sentence points at.
 - Needs the Octopad server that takes `data_chart` blocks and `sources`, as staging does once its companion change merges; an older server refuses them.
