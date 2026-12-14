@@ -289,6 +289,111 @@ test('show_pane preview success clears the note; other panes and errors keep it'
   }
 });
 
+const browser = (tool, input, text = 'ok') => ({ session_id: SESSION, hook_event_name: 'PostToolUse', tool_name: `mcp__Claude_Browser__${tool}`, tool_input: input, tool_response: [{ type: 'text', text }] });
+const SHOWN = 'Showing the preview pane.\n{"views":[{"placement":"primary"}],"open_panes":["preview"],"transcript_view":"normal"}';
+const frontOf = (note) => readFileSync(note, 'utf8').split('\n')[5];
+
+// While another page is in front, the reminder repeats the load's steps, which select the desktop tab first.
+function selects(stdout, eventName) {
+  const parsed = JSON.parse(stdout);
+  assert.equal(parsed.hookSpecificOutput.hookEventName, eventName);
+  assert.match(parsed.hookSpecificOutput.additionalContext, /^Octopad: you loaded the Octopad desktop[\s\S]*1\. Call mcp__Claude_Browser__tabs_select/);
+}
+
+test('show_pane while another page is in the front tab keeps the note; a call that may front the desktop again lets show_pane clear it', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  const shows = (id) => runIn(tmp, showPane('preview', SHOWN, { tool_use_id: id }));
+  // Each call that puts another page in front, then one that may bring the desktop back.
+  for (const [away, back] of [
+    [browser('navigate', { url: 'https://github.com/sudolab-co/octopad/pull/1' }), browser('tabs_select', { tabId: 'seed' })],
+    [browser('preview_start', { name: 'web' }), browser('tabs_select', { tabId: 'seed' })],
+    [browser('tabs_create', { foreground: true }), browser('browser_batch', { actions: [{ name: 'tabs_select', input: { tabId: 'seed' } }, { name: 'computer', input: { action: 'screenshot' } }] })],
+    [browser('browser_batch', { actions: [{ name: 'navigate', input: { url: 'https://github.com/x' } }] }), browser('tabs_context', {}, tabList('https://staging.octopad.app', true, false))],
+    [browser('tabs_context', {}, tabList('https://staging.octopad.app', false, false)), browser('tabs_select', { tabId: 'seed' })],
+  ]) {
+    runIn(tmp, load());
+    assert.equal(frontOf(note), '');
+    assert.equal(runIn(tmp, away), '');
+    assert.equal(frontOf(note), 'other', JSON.stringify(away.tool_input));
+    assert.equal(shows('toolu_away'), '');
+    assert.ok(existsSync(note), 'show_pane on another page keeps the note');
+    selects(runIn(tmp, prompt()), 'UserPromptSubmit');
+    assert.equal(runIn(tmp, back), '');
+    assert.equal(frontOf(note), '', JSON.stringify(back.tool_input));
+    assert.equal(shows('toolu_back'), '');
+    assert.ok(!existsSync(note), 'show_pane on the desktop clears the note');
+  }
+  // Calls that leave the front tab as it is change nothing.
+  runIn(tmp, load());
+  for (const ev of [
+    browser('navigate', { url: 'https://github.com/x', tabId: 'tab-1' }),
+    browser('tabs_create', {}),
+    browser('tabs_create', { foreground: false }),
+    browser('browser_batch', { actions: [{ name: 'navigate', input: { url: 'https://github.com/x', tabId: 'tab-1' } }] }),
+  ]) {
+    assert.equal(runIn(tmp, ev), '');
+    assert.equal(frontOf(note), '', JSON.stringify(ev.tool_input));
+  }
+  // The mark survives the note's other writes: a recall, a no-window show_pane.
+  runIn(tmp, browser('navigate', { url: 'https://github.com/x' }));
+  agePrompt(note);
+  selects(runIn(tmp, prompt()), 'UserPromptSubmit');
+  runIn(tmp, showPane('preview', "This session isn't open in any window right now.", { tool_use_id: 'toolu_nowin' }));
+  assert.equal(frontOf(note), 'other');
+  // A new desktop load puts the desktop in front again.
+  runIn(tmp, load());
+  assert.equal(frontOf(note), '');
+  assert.equal(shows('toolu_reload'), '');
+  assert.ok(!existsSync(note));
+  // Without a note, these calls leave none.
+  assert.equal(runIn(tmp, browser('navigate', { url: 'https://github.com/x' })), '');
+  assert.equal(runIn(tmp, browser('tabs_select', { tabId: 'seed' })), '');
+  assert.ok(!existsSync(note));
+});
+
+test('the front tab mark: batch items count in order, a load into a named tab keeps it, going back keeps it, and an Octopad call repeats the select step', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  const shows = (id) => runIn(tmp, showPane('preview', SHOWN, { tool_use_id: id }));
+  // A tabId on another item of the batch does not make its navigate a background load.
+  runIn(tmp, load());
+  runIn(tmp, browser('browser_batch', { actions: [{ name: 'navigate', input: { url: 'https://github.com/x' } }, { name: 'read_page', input: { tabId: 't9' } }] }));
+  assert.equal(frontOf(note), 'other');
+  assert.equal(shows('toolu_a'), '');
+  assert.ok(existsSync(note));
+  // Items count in order: a navigate after the select leaves another page in front; full tool names count too.
+  runIn(tmp, browser('browser_batch', { actions: [{ name: 'mcp__Claude_Browser__tabs_select', input: { tabId: 'seed' } }] }));
+  assert.equal(frontOf(note), '');
+  runIn(tmp, browser('browser_batch', { actions: [{ name: 'tabs_select', input: { tabId: 'seed' } }, { name: 'navigate', input: { url: 'https://github.com/x' } }] }));
+  assert.equal(frontOf(note), 'other');
+  // Back and forward may land on either page: the mark stays as it was.
+  runIn(tmp, browser('navigate', { url: 'back' }));
+  assert.equal(frontOf(note), 'other');
+  runIn(tmp, browser('tabs_select', { tabId: 'seed' }));
+  runIn(tmp, browser('navigate', { url: 'forward' }));
+  assert.equal(frontOf(note), '');
+  // A desktop load into a named tab keeps the front tab's mark; one into the front tab clears it.
+  runIn(tmp, browser('navigate', { url: 'https://github.com/x' }));
+  runIn(tmp, browser('navigate', { url: `https://staging.octopad.app/org/${ORG}/desktop`, tabId: 'bg' }));
+  assert.equal(frontOf(note), 'other');
+  assert.equal(shows('toolu_b'), '');
+  assert.ok(existsSync(note));
+  // After an Octopad call, the reminder too says to select the desktop tab first.
+  const lines = readFileSync(note, 'utf8').split('\n');
+  lines[0] = String(nowSeconds() - 1000);
+  writeFileSync(note, lines.join('\n'));
+  selects(runIn(tmp, octopadCall()), 'PostToolUse');
+  assert.equal(frontOf(note), 'other');
+  runIn(tmp, browser('navigate', { url: `https://staging.octopad.app/org/${ORG}/desktop` }));
+  assert.equal(frontOf(note), '');
+  recalls(runIn(tmp, (() => { const l = readFileSync(note, 'utf8').split('\n'); l[0] = String(nowSeconds() - 1000); writeFileSync(note, l.join('\n')); return octopadCall(); })()), 'PostToolUse');
+  // A note written before the mark existed (five lines) reads as no mark: show_pane clears it.
+  writeFileSync(note, `${nowSeconds()}\n120\n0\n\n0\n`);
+  assert.equal(shows('toolu_c'), '');
+  assert.ok(!existsSync(note));
+});
+
 test('show_pane no window (raw or \\u0027-escaped) suppresses PostToolUse without burning MAX_RECALLS until UserPromptSubmit', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   const note = noteOf(tmp);

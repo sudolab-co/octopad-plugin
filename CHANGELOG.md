@@ -1,5 +1,9 @@
 # Changelog
 
+## 45.4.1 - Unreleased
+
+- Desktop pane hook: `show_pane` on the preview pane no longer forgets that the Desktop is out of sight when the Browser pane's front tab holds another page. The hook now also runs after `tabs_select` and `tabs_create`, and its per-session file notes whether another page is in front. While one is, its reminder repeats the load steps, which select the Desktop tab before `show_pane`.
+
 ## 45.4.0 - 2026-12-14
 
 - `octopad-planning-and-work-design` 11.1.0: widen the advising trigger to requests to check, tidy, sort or reorganize work; start from one `build_context(mode: "work_graph")` read rather than sweeping individual tasks, diagnose and ask what is missing before proposing or launching sub-agents, lead wide-read reports with the diagnosis and one recommendation ahead of raw counts or lists, and avoid naming internal Octopad field names in everyday advice.

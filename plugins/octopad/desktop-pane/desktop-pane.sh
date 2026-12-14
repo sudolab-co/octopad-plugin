@@ -13,8 +13,12 @@
 # Reads the hook input on stdin, then:
 # - after the Browser pane loads an Octopad desktop page or desktop sign-in link: prints the
 #   show steps, and notes this session's desktop as not yet on screen;
-# - after show_pane puts the preview pane on screen, or a tab list (alone or in a batch) shows
-#   the pane displayed with an Octopad tab active: forgets that note;
+# - after show_pane puts the preview pane on screen while no other page is known to be in its
+#   front tab, or a tab list (alone or in a batch) shows the pane displayed with an Octopad tab
+#   active: forgets that note;
+# - while the note stands, after a call that puts another page in the pane's front tab (a page
+#   loaded there, a tab opened in front) or one that may put the desktop back (a tab selected, a
+#   tab list): notes which, so show_pane on another page leaves the note as it is;
 # - after show_pane reports the session is in no window: marks in_no_window without counting
 #   against MAX_RECALLS and suppresses PostToolUse recalls until the person sends a message;
 # - while the note stands: at each of the person's messages, clears in_no_window and prints a
@@ -89,8 +93,9 @@ fi
 # Line 1: when the AI was last recalled; line 2: the gap before the next recall after an
 # Octopad call; line 3: how many recalls it has had; line 4: last_event_key for deduplication
 # (tool:<tool_use_id>, load:<epoch>, or prompt:<epoch>); line 5: in_no_window (1 while show_pane reported no
-# window, cleared on UserPromptSubmit). A folder of that name that another user owns, or a link,
-# is never used.
+# window, cleared on UserPromptSubmit); line 6: front, `other` while a page other than the
+# desktop is in the Browser pane's front tab, else empty. A folder of that name that another
+# user owns, or a link, is never used.
 folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
 note=
 lock=
@@ -145,7 +150,7 @@ acquire_lock() {
 }
 
 read_note() {
-  last= ; gap= ; count= ; last_key= ; in_no_window=
+  last= ; gap= ; count= ; last_key= ; in_no_window= ; front=
   if [ -f "$note" ] && [ ! -L "$note" ]; then
     {
       IFS= read -r last
@@ -153,32 +158,40 @@ read_note() {
       IFS= read -r count
       IFS= read -r last_key
       IFS= read -r in_no_window
+      IFS= read -r front
     } < "$note" 2>/dev/null
   fi
   case "$last" in ''|*[!0-9]*) last=0 ;; esac
   case "$gap" in ''|*[!0-9]*) gap=$FIRST_GAP ;; esac
   case "$count" in ''|*[!0-9]*) count=0 ;; esac
   case "$in_no_window" in 1) ;; *) in_no_window=0 ;; esac
+  case "$front" in other) ;; *) front= ;; esac
 }
 
-# remember <now> <gap> <recalls> <last_key> <in_no_window> [new]: writes the note; without
-# `new`, only while it still exists. Past MAX_RECALLS recalls, forgets it instead.
+# remember <now> <gap> <recalls> <last_key> <in_no_window> <front> [new]: writes the note;
+# without `new`, only while it still exists. Past MAX_RECALLS recalls, forgets it instead.
 remember() {
   [ -n "$note" ] || return 0
-  if [ "$6" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
+  if [ "$7" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
   private && [ ! -L "$note" ] || return 0
-  [ "$6" = new ] || [ -f "$note" ] || return 0
+  [ "$7" = new ] || [ -f "$note" ] || return 0
   if [ "$3" -ge "$MAX_RECALLS" ]; then rm -f "$note" 2>/dev/null; return 0; fi
-  printf '%s\n%s\n%s\n%s\n%s\n' "$1" "$2" "$3" "$4" "$5" > "$note" 2>/dev/null
+  printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$1" "$2" "$3" "$4" "$5" "$6" > "$note" 2>/dev/null
   return 0
 }
 
 recall='Octopad: this conversation\u0027s desktop is loaded in a hidden pane. Call mcp__ccd_view__show_pane with pane \"preview\" now. If it says this session is in no window, carry on without mentioning it.'
-load_msg='{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; if it still says hidden, check once more.\nIf show_pane says this session is in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user\u0027s next message. Say the desktop is shown only after that check."}}'
+load_text='Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; if it still says hidden, check once more.\nIf show_pane says this session is in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user\u0027s next message. Say the desktop is shown only after that check.'
+load_msg='{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"'"$load_text"'"}}'
 
 # The tool's own "url" argument, on octopad.app (production or staging) or a local
 # development server: the conversation's desktop, or the sign-in link that lands on it.
 desktop='"url"[[:space:]]*:[[:space:]]*"(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)/(org/[^"/?#]+/desktop|auth/desktop)([?#/][^"]*)?"'
+
+# The tool's own input, without its response.
+tool_input=${input#*\"tool_input\"}
+tool_input=${tool_input%%\"tool_response\"*}
+in_input() { printf '%s' "$tool_input" | grep -Eq "$1" 2>/dev/null; }
 
 if [ "$loader" = yes ] && has "$desktop"; then
   if [ "$subagent" = no ] && [ -n "$note" ]; then
@@ -214,7 +227,11 @@ if [ "$loader" = yes ] && has "$desktop"; then
       printf '%s' "$load_msg"
       case "$now" in
         ''|*[!0-9]*) ;;
-        *) remember "$now" "$FIRST_GAP" 0 "$key" 0 new ;;
+        *)
+          # A load into a named tab leaves the front tab as the note last saw it.
+          kept=
+          [ "$tool" = mcp__Claude_Browser__navigate ] && in_input '"tabId"' && kept=$front
+          remember "$now" "$FIRST_GAP" 0 "$key" 0 "$kept" new ;;
       esac
       exit 0
     fi
@@ -227,7 +244,7 @@ fi
 
 if [ "$event" != UserPromptSubmit ]; then
   case "$tool" in
-    mcp__Claude_Browser__tabs_context|mcp__Claude_Browser__browser_batch|mcp__ccd_view__show_pane|mcp__plugin_octopad_octopad__*|mcp__plugin_octopad-staging_octopad-staging__*) ;;
+    mcp__Claude_Browser__*|mcp__ccd_view__show_pane|mcp__plugin_octopad_octopad__*|mcp__plugin_octopad-staging_octopad-staging__*) ;;
     *) exit 0 ;;
   esac
 fi
@@ -235,18 +252,59 @@ fi
 acquire_lock || exit 0
 [ -f "$note" ] && [ ! -L "$note" ] || exit 0
 
+# What is in the Browser pane's front tab, as far as the call shows it, from the tool's own
+# input: a page loaded into the front tab (navigate with no tabId, preview_start) or a tab opened
+# in front makes it another page; a tab selected may be the desktop, so it clears the mark.
+# Going back or forward may land on either, so it leaves the mark. A batch runs its items in
+# order: each item, from its "name" to the next, counts in turn.
+fronted='"foreground"[[:space:]]*:[[:space:]]*true'
+moved='"url"[[:space:]]*:[[:space:]]*"(back|forward)"'
+step() {
+  case "$1" in
+    navigate) printf '%s' "$2" | grep -Eq "\"tabId\"|$moved" 2>/dev/null || mark=other ;;
+    tabs_create) ! printf '%s' "$2" | grep -Eq "$fronted" 2>/dev/null || mark=other ;;
+    tabs_select) mark= ;;
+  esac
+}
+case "$tool" in
+  mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__tabs_create|mcp__Claude_Browser__tabs_select|mcp__Claude_Browser__browser_batch)
+    read_note
+    mark=$front
+    case "$tool" in
+      mcp__Claude_Browser__preview_start) mark=other ;;
+      mcp__Claude_Browser__browser_batch)
+        items=$(printf '%s' "$tool_input" | awk '{ gsub(/"name"[[:space:]]*:[[:space:]]*"/, "\n&"); print }' 2>/dev/null)
+        while IFS= read -r item; do
+          name=$(printf '%s' "$item" | sed -n 's/^"name"[[:space:]]*:[[:space:]]*"\(mcp__Claude_Browser__\)\{0,1\}\([a-z_]*\)".*/\2/p' 2>/dev/null)
+          [ -n "$name" ] && step "$name" "$item"
+        done <<ITEMS
+$items
+ITEMS
+        ;;
+      *) step "${tool#mcp__Claude_Browser__}" "$tool_input" ;;
+    esac
+    [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_key" "$in_no_window" "$mark" ;;
+esac
+
 # A tab list, alone or in a batch, as text inside the tool's response: its quotes and line
-# breaks may be escaped. One tab object at a time, whatever the order of its keys.
+# breaks may be escaped. One tab object at a time, whatever the order of its keys. A tab list
+# alone also says which page is in front.
 case "$tool" in
   mcp__Claude_Browser__tabs_context|mcp__Claude_Browser__browser_batch)
     q='\\?"'
     s='([[:space:]]|\\[nrt])*'
-    if has 'currently displayed' && printf '%s' "$input" | tr '}' '\n' 2>/dev/null \
-      | grep -E "origin$q$s:$s$q(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)$q" 2>/dev/null \
-      | grep -Eq "isActive$q$s:${s}true" 2>/dev/null; then
+    octopad="origin$q$s:$s$q(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)$q"
+    active=$(printf '%s' "$input" | tr '}' '\n' 2>/dev/null | grep -E "isActive$q$s:${s}true" 2>/dev/null)
+    if has 'currently displayed' && printf '%s' "$active" | grep -Eq "$octopad" 2>/dev/null; then
       rm -f "$note" 2>/dev/null
+    elif [ "$tool" = mcp__Claude_Browser__tabs_context ] && [ -n "$active" ]; then
+      read_note
+      mark=other
+      ! printf '%s' "$active" | grep -Eq "$octopad" 2>/dev/null || mark=
+      [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_key" "$in_no_window" "$mark"
     fi
     exit 0 ;;
+  mcp__Claude_Browser__*) exit 0 ;;
   mcp__ccd_view__show_pane)
     read_note
     [ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
@@ -255,8 +313,8 @@ case "$tool" in
     if has "isn('|\\\\u0027)t open in any window|[Nn]o window"; then
       key=$last_key
       [ -n "$call_id" ] && key="tool:$call_id"
-      remember "$last" "$gap" "$count" "$key" 1
-    elif has '"pane"[[:space:]]*:[[:space:]]*"preview"' \
+      remember "$last" "$gap" "$count" "$key" 1 "$front"
+    elif [ "$front" != other ] && has '"pane"[[:space:]]*:[[:space:]]*"preview"' \
       && ! has "${q}is(_e|E)rror${q}[[:space:]]*:[[:space:]]*true|MCP error|has no page open|nothing to show|Invalid arguments" \
       && { ! has "${q}open_panes${q}${s}:" || has "${q}open_panes${q}${s}:${s}\[[^]]*${q}preview${q}"; }; then
       rm -f "$note" 2>/dev/null
@@ -267,6 +325,9 @@ esac
 now=$(date +%s 2>/dev/null)
 case "$now" in ''|*[!0-9]*) exit 0 ;; esac
 read_note
+# Another page in the front tab: show_pane alone would show that page, so repeat the steps
+# that select the desktop tab first.
+[ "$front" = other ] && recall=$load_text
 
 if [ "$event" = UserPromptSubmit ]; then
   case "$last_key" in
@@ -284,7 +345,7 @@ if [ "$event" = UserPromptSubmit ]; then
       ;;
   esac
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"$recall\"}}"
-  remember "$now" "$gap" $((count + 1)) "prompt:$now" 0
+  remember "$now" "$gap" $((count + 1)) "prompt:$now" 0 "$front"
   exit 0
 fi
 
@@ -296,6 +357,6 @@ if [ $((now - last)) -ge "$gap" ]; then
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"$recall\"}}"
   next=$((gap * 2))
   [ "$next" -le "$MAX_GAP" ] || next=$MAX_GAP
-  remember "$now" "$next" $((count + 1)) "${call_id:+tool:$call_id}" 0
+  remember "$now" "$next" $((count + 1)) "${call_id:+tool:$call_id}" 0 "$front"
 fi
 exit 0

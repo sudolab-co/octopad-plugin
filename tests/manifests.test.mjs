@@ -101,16 +101,16 @@ test('every command hook asks for bash, so Claude Code never runs it in PowerShe
   }
 });
 
-test('the desktop pane hook runs after the Claude app Browser pane loads a page or lists its tabs, after show_pane, and after Octopad calls, in Claude Code only', () => {
+test('the desktop pane hook runs after the Claude app Browser pane loads a page, lists, selects or opens its tabs, after show_pane, and after Octopad calls, in Claude Code only', () => {
   const entries = manifests.claude.hooks.PostToolUse ?? [];
-  const matcher = 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch|mcp__Claude_Browser__tabs_context|mcp__ccd_view__show_pane|mcp__plugin_octopad_octopad__.*';
+  const matcher = 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch|mcp__Claude_Browser__tabs_context|mcp__Claude_Browser__tabs_select|mcp__Claude_Browser__tabs_create|mcp__ccd_view__show_pane|mcp__plugin_octopad_octopad__.*';
   // The other PostToolUse entry reports a skill opening (matcher `Skill`).
   assert.deepEqual(entries.map((entry) => entry.matcher).sort(), ['Skill', matcher]);
   // Claude Code tests this matcher as an unanchored regular expression: it reaches the Browser pane
   // tools the hook needs, show_pane, and this plugin's own Octopad tools (not another Octopad
   // plugin's server).
   const pattern = new RegExp(matcher);
-  for (const tool of ['mcp__Claude_Browser__navigate', 'mcp__Claude_Browser__tabs_context', 'mcp__ccd_view__show_pane', 'mcp__plugin_octopad_octopad__tasks']) assert.match(tool, pattern);
+  for (const tool of ['mcp__Claude_Browser__navigate', 'mcp__Claude_Browser__tabs_context', 'mcp__Claude_Browser__tabs_select', 'mcp__Claude_Browser__tabs_create', 'mcp__ccd_view__show_pane', 'mcp__plugin_octopad_octopad__tasks']) assert.match(tool, pattern);
   for (const tool of ['Bash', 'mcp__Claude_Browser__computer', 'mcp__github__get_issue', 'mcp__plugin_octopad-staging_octopad-staging__desktop']) assert.doesNotMatch(tool, pattern);
   assert.deepEqual(entries.find((entry) => entry.matcher !== 'Skill'), {
     matcher,
