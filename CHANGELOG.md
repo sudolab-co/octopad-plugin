@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.0.0 - Unreleased
+
+- `octopad-pad` 15.0.0: update Priorities writing rules for the Core Pad Cockpit Spatial V10 structure (`stands`, `remains`, `waiting_on`, conditional 1-line `watch`, omitting redundant priority `tldr` and `Next:` lines), add `outside.tldr` overview (also read at `start_session`) and thematic `group` labels on marked `outside` sentences, keep `sentence.text` plain without bold markup so one follow-up session can work a section's steps together or split them, and align note/reminder guidance with the priority info pop-up and woven context. Needs the companion server release supporting `stands`, `remains`, `waiting_on`, `watch`, and `group` on `pad` `save`. All four distributions move to 48.0.0.
+
 ## 46.2.0 - Unreleased
 
 - `octopad-pad` 14.1.0: write each Smart Report in the first language that applies (the tab's `guidance`, the person's language in chat or the sub-agent brief, their Pad, priorities and tasks, or the brief's `ui_language` as fallback), keeping the tab's existing language when the person's message is language-neutral. Companion server release renames the `pad` `context` header line to `ui_language:` and passes the user's message language in the background Pad update sub-agent brief. All four distributions move to 46.2.0.

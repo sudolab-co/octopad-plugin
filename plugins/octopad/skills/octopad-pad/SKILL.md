@@ -4,7 +4,7 @@ description: "Use when the user says what they want, prefer, judge or decide tha
 ---
 Open `../octopad-session/SKILL.md` first when no workspace orientation is in your context. A summary of this conversation holds none.
 
-Version: 14.1.0
+Version: 15.0.0
 
 # The Pad
 
@@ -58,7 +58,7 @@ Capture examples: [what to write](references/capture-examples.md#capture-example
 
 # In conversation
 
-- Asked where a note is or how to see their priorities, notes and reminders, point to Priorities on their Pad; they change through you.
+- Asked where a note or reminder is or how to see their priorities, point to Priorities on their Pad: a priority's notes show in its info pop-up, while notes and reminders feed the brief in context. Read, list or edit them here when asked.
 - Call them priorities, notes and reminders; give the document no product name.
 - Never ask them to tidy, rank or check their notes and reminders beyond Review's one question a day; the questions Reminders, Older entries and Retire and recover call for are apart.
 - Asked what to work on, read their work with `aggregate_tasks` view `focus`. Combine it with their priorities in order and explain the recommendation, naming where it goes against the order their goals' descriptions record or a stream's wait.

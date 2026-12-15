@@ -46,7 +46,16 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
     {
       "key": "theme:3f9a1c27",
       "title": "Atlas launch",
-      "tldr": "- **Where it stands:** the app passed build review and waits for the store listing.\n- **Blocked on you:** pricing answer holds the store submission.\n- **Next step:** decide pricing, then launch store screenshots and release notes.",
+      "stands": [
+        { "text": "App passed build review and is ready for store submission.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444441" } ] }
+      ],
+      "remains": [
+        { "text": "Set Atlas pricing, then deliver store screenshots and release notes.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444444" }, { "kind": "task", "id": "44444444-4444-4444-8444-444444444445" }, { "kind": "task", "id": "44444444-4444-4444-8444-444444444446" } ] }
+      ],
+      "waiting_on": [
+        { "label": "Waiting on Maya (legal sign-off)", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444447" } ] }
+      ],
+      "watch": "Pricing decision holds the store submission since 2026-11-12.",
       "sentences": [
         { "mark": "needs_you", "text": "Answer the pricing question so the store listing can go out.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444444" } ],
           "detail": "Waiting since 2026-11-12; the store listing needs the price.", "prompt": "Open \"Set the Atlas price\" and walk me through the two options so I can answer." },
@@ -56,9 +65,12 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
     },
     {
       "key": "outside",
+      "tldr": "Two overdue tasks need a new date or closure and the pricing page copy is ready; the newsletter draft can wait.",
       "sentences": [
-        { "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
+        { "group": "Account clean-up", "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
           "detail": "They were due on 2026-10-02 and 2026-10-20.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." },
+        { "group": "Website updates", "mark": "unblocked", "text": "Publish the updated pricing page copy.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555555" } ],
+          "detail": "Review finished on 2026-10-19.", "prompt": "Open \"Publish updated pricing page copy\" and prepare the release." },
         { "text": "The newsletter draft can wait.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555556" } ] }
       ]
     }

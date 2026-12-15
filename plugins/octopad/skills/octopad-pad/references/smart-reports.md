@@ -40,7 +40,8 @@
   - `needs_you` when the person must act; `unblocked` when a blocker is gone and the work is ready; `risk`.
   - `correction` only when evidence shows a claim of an earlier Pad was wrong when written, the sentence saying which and why, its evidence in `refs`, and never in `outside`. A state that has since changed is news, not a correction.
   - Never mark work that merely finished, or a claim you have not checked.
-  - A `needs_you` or `unblocked` sentence says, as an instruction, what the person does (approve, answer, decide between, start), never only announces: what they act on in `refs`, its reason in `detail`, and in `prompt` what they would paste into an AI session to do it, in their own voice, naming each task by its title.
+  - Write each `sentence.text` as one plain sentence with no bold markup; put extra context in `detail` so the info pop-up and follow-up session carry it.
+  - For a `needs_you` or `unblocked` sentence, state what the person does (approve, answer, decide between, start), never only announce it. Cite its tasks in `refs`, put its reason in `detail`, and write `prompt` in their voice naming each task by title so one follow-up session can work the section's steps together or split them.
 - Priorities: never put a priority proposal in Priorities or any other Smart Report; instead propose priority changes in the conversation, as the skill's Priorities section says. An update sub-agent returns each proposal to the main session.
 - `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; finished streams go in `outside` (Priorities).
 - Live blocks and charts, data charts included:
@@ -62,11 +63,18 @@ It is the single main tab of the Pad, organized around the person's priorities i
 
 - `alert`: only for an incident that touches all their work, saying what happened, what it breaks for them and what fixes it, with a `prompt` when they can act. Otherwise none.
 - One section per active priority on their list, sent with its `key` from `context` and its title, in their list's order; skip a priority only when nothing in it moves, waits or has a date soon.
-  - `tldr`: 2 to 4 short project-management bullets (multi-line Markdown, bold lead on each bullet, plain words for a reader without the context): where the priority stands, what moved, what is blocked or late, and the next step.
-  - Fold overdue work and upcoming dates for this priority into its `tldr` and sentences rather than a separate section.
-  - `sentences`: what waits on them (`needs_you`), what is late (`risk`), and ready AI sessions (`unblocked`), each as an instruction naming what the session does, its why in `detail`, cited tasks in `refs`, and a ready `prompt`.
+  - `stands` (shown under Where it stands): 1 to 3 short bullets on the current phase and what just landed, each with its linked tasks in `refs` so clicking `(i)` opens them.
+  - `remains` (shown under What remains): 1 to 4 short bullets on the macro milestones left to close the priority, never a raw task dump, each with its linked tasks in `refs`.
+  - `waiting_on` (shown under What remains): external waits on teammates, each as `{label: "Waiting on <name> (<what>)", refs: [...]}`. Never put external teammate waits in `sentences` or `watch`.
+  - `watch`: omit when clean. Otherwise write one short line only for real blockers, overdue deadlines that threaten delivery, risks or brief corrections, weaving relevant priority notes or reminders in context.
+  - Omit `tldr` on priority sections when `stands` and `remains` carry the summary, and write no `Next:` summary line: `sentences` holds the follow-up steps directly.
+  - Fold overdue work and upcoming dates for this priority into `stands`, `remains`, `watch` and `sentences` rather than a separate section.
+  - `sentences` (collapsed under Next steps and bundled into Start session): what waits on them (`needs_you`), what is late (`risk`), and ready work (`unblocked`), each one plain sentence with its why in `detail`, cited tasks in `refs`, and guidance in `prompt`.
   - Write each `prompt` in the person's voice naming every task by title. Use `unblocked` only for ready tasks (to do, or blocked with no reason, every dependency done, unassigned or theirs).
-- `outside` section (shown as On your radar): work outside every priority that calls the person: overdue items (`risk`), what they decide (`needs_you`), ready sessions (`unblocked`), each with `detail` and `prompt`, then unmarked items that can wait.
+- `outside` section (shown as On your radar): work outside every priority that calls the person.
+  - `tldr`: a concise 1 to 3 sentence overview of what needs attention outside their priorities, also read at `start_session`. Weave relevant off-priority notes and due reminders into context, and cite only the specific tasks each point acts on.
+  - `sentences`: overdue items (`risk`), what they decide (`needs_you`), ready work (`unblocked`), each with `detail` and `prompt`, then unmarked items that can wait.
+  - Set `group` (2 to 4 words in the user's language) on each marked `outside` sentence to cluster actionable items into 2 to 4 subject themes named after the work itself, never after a workspace or an urgency level.
   - Finished streams: when `context` lists completed or cancelled streams whose goals are all closed, or with no goal, add one `needs_you` sentence citing them, its `detail` saying why each looks done, and its `prompt` starting a session that archives what should be archived.
     - Add to that `prompt`: "For each stream the person keeps, record in its update with `work_streams` `set_status` that they keep it, and why when they say."
     - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read, say so and propose nothing for it.
