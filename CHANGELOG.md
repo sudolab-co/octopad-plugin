@@ -1,5 +1,13 @@
 # Changelog
 
+## 47.0.0 - Unreleased
+
+- Antigravity: added native lifecycle hooks in `plugins/octopad/hooks.json` backed by `plugins/octopad/hooks/antigravity-hooks.mjs`:
+  - `SessionStart` inside a sub-agent injects Octopad's sub-agent rules once the root conversation has called this plugin's Octopad server.
+  - `PostToolUse` on `run_command` appends the non-blocking pull request reminder (`Octopad-Task:` check and `pending_review` rule) after a successful `gh pr create` in an oriented main conversation.
+  - `PostToolUse` on main-conversation local tools (`run_command`, `write_file`, `edit_file`, `read_file` without file contents, `search_web`) spawns a detached background worker that reports local actions to the person's Octopad Desktop through `POST /activity/antigravity`, reusing `hooks/register.ts` secret masking and command classification. Needs the companion server release adding `POST /activity/antigravity`; an older server answers 404, which the hook treats as a no and shows only Octopad's own calls on the Desktop.
+- Documented Antigravity's hooks under "What runs on your machine" in the repository and plugin READMEs. All four distributions move to 47.0.0.
+
 ## 46.2.0 - Unreleased
 
 - `octopad-pad` 14.1.0: write each Smart Report in the first language that applies (the tab's `guidance`, the person's language in chat or the sub-agent brief, their Pad, priorities and tasks, or the brief's `ui_language` as fallback), keeping the tab's existing language when the person's message is language-neutral. Companion server release renames the `pad` `context` header line to `ui_language:` and passes the user's message language in the background Pad update sub-agent brief. All four distributions move to 46.2.0.
