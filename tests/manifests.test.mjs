@@ -1,4 +1,4 @@
-// Keeps the Claude, Codex and Cursor distributions of plugins/octopad in step.
+// Keeps the Claude, Codex, Cursor and Antigravity distributions of plugins/octopad in step.
 // Node built-ins only: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,6 +14,7 @@ const manifests = {
   claude: json(join(PLUGIN, '.claude-plugin', 'plugin.json')),
   codex: json(join(PLUGIN, '.codex-plugin', 'plugin.json')),
   cursor: json(join(PLUGIN, '.cursor-plugin', 'plugin.json')),
+  antigravity: json(join(PLUGIN, '.antigravity-plugin', 'plugin.json')),
 };
 
 test('every manifest and octopad-session carry one version', () => {
@@ -29,6 +30,9 @@ test('the manifests share name, description, author and repository', () => {
   for (const field of ['name', 'description', 'author', 'repository', 'license']) {
     assert.deepEqual(manifests.cursor[field], manifests.claude[field], `cursor ${field}`);
     assert.deepEqual(manifests.codex[field], manifests.claude[field], `codex ${field}`);
+  }
+  for (const field of ['name', 'description', 'author', 'homepage', 'repository']) {
+    assert.deepEqual(manifests.antigravity[field], manifests.claude[field], `antigravity ${field}`);
   }
 });
 
@@ -80,9 +84,10 @@ test('the session hook runs claude-session.sh; the headersHelper runs claude-ses
   }
   // A shell that runs the .cmd stops at once; cmd.exe reads that line as a label.
   assert.match(readFileSync(join(PLUGIN, 'claude-session', 'claude-session.cmd'), 'utf8'), /^:; exit 1 #\r?\n@echo off\r?\n/);
-  // Only Claude Code runs the helper: Codex and Cursor connect without it.
+  // Only Claude Code runs the helper: Codex, Cursor and Antigravity connect without it.
   assert.equal(json(join(PLUGIN, 'mcp.json')).mcpServers.octopad.headersHelper, undefined);
   assert.equal(json(join(PLUGIN, '.mcp.codex.json')).mcpServers.octopad.headersHelper, undefined);
+  assert.equal(json(join(PLUGIN, 'mcp_config.json')).mcpServers.octopad.headersHelper, undefined);
 });
 
 // Without Git Bash, Claude Code on Windows runs a command hook that names no shell in PowerShell,
@@ -172,12 +177,28 @@ test('the Cursor manifest references files that exist', () => {
   }
 });
 
-test('the Cursor lane agents match the Claude lane agents', () => {
+test('the Antigravity manifest uses only documented fields and references files that exist', () => {
+  const allowed = new Set(['name', 'displayName', 'version', 'description', 'logo', 'author', 'homepage', 'repository', 'suggestedPrompts', 'disabled']);
+  for (const key of Object.keys(manifests.antigravity)) {
+    assert.ok(allowed.has(key), `unexpected Antigravity manifest field: ${key}`);
+  }
+  assert.equal(manifests.antigravity.displayName, manifests.cursor.displayName);
+  assert.ok(existsSync(join(PLUGIN, manifests.antigravity.logo)), `missing ${manifests.antigravity.logo}`);
+  assert.deepEqual(json(join(PLUGIN, 'mcp_config.json')), { mcpServers: { octopad: { url: 'https://mcp.octopad.app/mcp' } } });
+});
+
+test('the Cursor lane agents match the Claude lane agents, and agents/ stays absent for Antigravity', () => {
   const field = (text, name) => text.match(new RegExp(`^${name}: (.+?)\r?$`, 'm'))?.[1];
   const lanes = (dir) => readdirSync(join(PLUGIN, dir)).filter((file) => file.endsWith('.md')).sort();
-  assert.deepEqual(lanes('cursor-agents'), lanes('agents'));
-  for (const file of lanes('agents')) {
-    const claude = readFileSync(join(PLUGIN, 'agents', file), 'utf8');
+  assert.equal(existsSync(join(PLUGIN, 'agents')), false, 'plugins/octopad/agents/ must not exist: Antigravity loads it unconditionally and fails on Claude model tiers');
+  const claudeLanes = lanes('claude-agents');
+  assert.deepEqual(manifests.claude.agents, claudeLanes.map((file) => `./claude-agents/${file}`));
+  for (const rel of manifests.claude.agents) {
+    assert.ok(existsSync(join(PLUGIN, rel)), `missing ${rel}`);
+  }
+  assert.deepEqual(lanes('cursor-agents'), claudeLanes);
+  for (const file of claudeLanes) {
+    const claude = readFileSync(join(PLUGIN, 'claude-agents', file), 'utf8');
     const cursor = readFileSync(join(PLUGIN, 'cursor-agents', file), 'utf8');
     for (const name of ['name', 'description']) {
       assert.equal(field(cursor, name), field(claude, name), `${file} ${name}`);
@@ -192,8 +213,8 @@ test('the Cursor lane agents match the Claude lane agents', () => {
 test('the Codex configuration raises the input schema limit past 5,000 bytes', () => {
   const limit = json(join(PLUGIN, '.mcp.codex.json')).mcpServers.octopad.tool_input_schema_max_bytes;
   assert.ok(Number.isSafeInteger(limit) && limit > 5000, `tool_input_schema_max_bytes is ${limit}`);
-  // Claude Code refuses fields it does not know, and Cursor has no such limit: the field stays in the Codex file.
-  for (const file of ['.mcp.json', 'mcp.json']) {
+  // Claude Code refuses fields it does not know, and Cursor and Antigravity have no such limit: the field stays in the Codex file.
+  for (const file of ['.mcp.json', 'mcp.json', 'mcp_config.json']) {
     assert.equal(json(join(PLUGIN, file)).mcpServers.octopad.tool_input_schema_max_bytes, undefined, file);
   }
 });
@@ -202,6 +223,7 @@ test('the MCP configurations reach the same server', () => {
   const url = (file) => json(join(PLUGIN, file)).mcpServers.octopad.url;
   assert.equal(url('mcp.json'), url('.mcp.json'));
   assert.equal(url('.mcp.codex.json'), url('.mcp.json'));
+  assert.equal(url('mcp_config.json'), url('.mcp.json'));
 });
 
 test('every skill has name and description frontmatter and a body Version: line', () => {

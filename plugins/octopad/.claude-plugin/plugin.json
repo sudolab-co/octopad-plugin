@@ -1,6 +1,6 @@
 {
   "name": "octopad",
-  "version": "46.0.0",
+  "version": "46.1.0",
   "description": "Connect Octopad and load its skills for work, knowledge, documentation, the CRM and Octoplan, under the methodology served by the server.",
   "author": {
     "name": "Sudolab"
@@ -14,6 +14,14 @@
     "documentation",
     "planning",
     "crm"
+  ],
+  "agents": [
+    "./claude-agents/octoplan-fable-xhigh.md",
+    "./claude-agents/octoplan-opus-high.md",
+    "./claude-agents/octoplan-opus-max.md",
+    "./claude-agents/octoplan-opus-medium.md",
+    "./claude-agents/octoplan-opus-xhigh.md",
+    "./claude-agents/octoplan-sonnet-high.md"
   ],
   "mcpServers": "./.mcp.json",
   "hooks": {

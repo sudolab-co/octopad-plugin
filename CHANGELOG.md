@@ -1,5 +1,11 @@
 # Changelog
 
+## 46.1.0 - Unreleased
+
+- The plugin now installs natively in Antigravity (`agy plugin install https://github.com/sudolab-co/octopad-plugin`), sharing the same skills and Octoplan as Claude Code, Codex and Cursor. Antigravity reads `plugins/octopad/.antigravity-plugin/plugin.json` and connects through `plugins/octopad/mcp_config.json` (the server address alone), with no hooks or mod.
+- Claude Code's Octoplan lane agents move from `plugins/octopad/agents/` to `plugins/octopad/claude-agents/`, declared explicitly in `.claude-plugin/plugin.json`, so Antigravity's plugin loader does not scan Claude-only model tiers and fail validation.
+- Documented Antigravity install steps and hook status in the repository and plugin READMEs. Needs no server change beyond what production already runs (OAuth Protected Resource Metadata on `/mcp` and Antigravity chat confirmation fallback). All four distributions move to 46.1.0.
+
 ## 46.0.0 - 2026-12-15
 
 - `octopad-pad` 14.0.0: rename Today's brief to Priorities (`On your radar` for `outside`), retire separate per-priority tabs and the separate `due` section (dates and start-day proposals fold into each priority section or `outside`), require multi-line project-management bullet `tldr` per priority with concrete AI sessions to launch, and add the all-clients morning Pad ritual (key points + 3 to 5 proposed sessions on direct ask; 1-line factual hook + proactive review offer on background sub-agent runs). Needs the companion server release accepting multi-line `section.tldr`, `risk` in `outside`, and integrated `dates` routing.
