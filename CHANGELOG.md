@@ -1,5 +1,9 @@
 # Changelog
 
+## 46.2.0 - Unreleased
+
+- `octopad-pad` 14.1.0: write each Smart Report in the first language that applies (the tab's `guidance`, the person's language in chat or the sub-agent brief, their Pad, priorities and tasks, or the brief's `ui_language` as fallback), keeping the tab's existing language when the person's message is language-neutral. Companion server release renames the `pad` `context` header line to `ui_language:` and passes the user's message language in the background Pad update sub-agent brief. All four distributions move to 46.2.0.
+
 ## 46.1.0 - Unreleased
 
 - The plugin now installs natively in Antigravity (`agy plugin install https://github.com/sudolab-co/octopad-plugin`), sharing the same skills and Octoplan as Claude Code, Codex and Cursor. Antigravity reads `plugins/octopad/.antigravity-plugin/plugin.json` and connects through `plugins/octopad/mcp_config.json` (the server address alone), with no hooks or mod.
