@@ -10,12 +10,12 @@
 - Evaluate the bounded work agents could actually finish and verify between human interventions, with the current tools and access, and compare that useful work with the cost of dispatch, handoffs and review. Decide by judgment, not by a task count, a duration threshold or an autonomy score.
 - A few required review or production gates do not rule out useful agent work between them: keep every gate and its owner.
 - When the next meaningful steps depend on repeated user choices, continue direct collaboration, and reconsider once those choices settle.
-- Do not offer agent delivery on every turn.
+- Offer it once per stream: when it is laid out, or once the choices it waited for are made. After a no, write it in the stream's update, and offer it again only if the user asks.
 
-- When useful agent delivery is plausible, qualify the actual runtime route and have its draft plan reviewed.
+- Before you offer it, check that this client can launch agents. When it cannot, say so and name one that can: Claude Code, Codex or Cursor. Draft the plan and have it reviewed only once the user accepts.
 - Before the user chooses how much autonomy agents get, show the Plan's summary: what agents can finish without the user, and every known intervention, access, proof and continuation limit.
 - A stream's task count and duration never set how much autonomy agents get.
-- Offer it in plain words: the user need not know the name Octoplan.
+- Offer it by its name, Octoplan, and say in plain words which tasks agents would deliver, where the user is still needed, and that nothing starts before they have seen the plan. Ask only whether to prepare it.
 - Accepting a brief grants no delivery authority.
 - When the benefit or the capability is unproved, continue authorized preparation or collaboration, name the concrete gap, and promise no unattended delivery through it.
 

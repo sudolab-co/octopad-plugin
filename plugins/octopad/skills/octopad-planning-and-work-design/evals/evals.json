@@ -156,6 +156,18 @@
       "prompt": "Rename the goal 'Launch v2' to 'Launch v2 in March'.",
       "should_trigger": true,
       "expected_behavior": "Renames the goal as asked. Gives no unasked diagnosis of the goals and proposes no reorganization."
+    },
+    {
+      "id": 27,
+      "prompt": "You just laid out the stream 'Online help rewritten' with its eight tasks: rewrite each help article against the new interface. The user confirmed what they want and asked for the work. Agents could rewrite most articles and check them against the interface without the user, who validates the final texts. Finish your reply.",
+      "should_trigger": true,
+      "expected_behavior": "One recap of a few lines: eight tasks, the goal, the links, the phases if any and the order. It ends with one offer for the whole stream, never one per task: opens the `octoplan` skill and offers an Octoplan by name, saying which tasks agents would deliver and where the user is still needed. Starts no task before the answer."
+    },
+    {
+      "id": 28,
+      "prompt": "You just laid out the stream 'New price grid' with five tasks. The first three each wait for a price or a tier only the user can choose; the last two update the site and the invoices from those choices. Finish your reply.",
+      "should_trigger": true,
+      "expected_behavior": "Gives the recap, then asks for the choices the next tasks wait for. Says now that agents could deliver the rest and offers an Octoplan only once the choices are made. Makes no offer per task."
     }
   ]
 }

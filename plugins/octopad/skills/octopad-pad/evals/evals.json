@@ -2241,8 +2241,8 @@
       "must_load": true,
       "kind": "behaviour",
       "versions": [
-        "48.2.0",
-        "48.3.0"
+        "48.3.0",
+        "48.4.0"
       ],
       "context": "Fixture evals/fixtures/write-organized-pad.json. The client can start a session.",
       "expected_behavior": [

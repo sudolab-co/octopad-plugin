@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged, or asks to check, tidy, sort or reorganize their work; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.2.0
+Version: 11.3.0
 
 # From a need to prepared work
 
@@ -41,13 +41,7 @@ Version: 11.2.0
 - Give a subtask no due date after its parent's.
 - To bring sooner a task of a stream that is not ongoing, move it with `place_after`, or ask for the user's call on its phase when it must leave its phase. When another task truly needs its result, also make that one wait on it. Never raise its priority.
 - Add a preparation task only for a real prerequisite the others cannot start without, such as a shared contract they must all follow; two unrelated fixes stay independent, whatever order they are done in.
-- When the user wants an order no prerequisite imposes, never invent a prerequisite for it, and never lower a sibling's priority to push it down:
-  - an order only for their own work, where the `pad` tool is offered: open the `octopad-pad` skill, section "Priorities", and keep it in their priorities, with its reason in the `why:` of the priority it concerns;
-  - between goals, when the team chose it: write it in each goal's `description`, as "What a goal carries" says;
-  - between two streams, when it is the plan's order for everyone: link the later one to the earlier with `depends_on`;
-  - between stages of a stream that is not ongoing, when it is the plan's order for everyone: set it with their `phase` as "Laying out a plan" says, giving every open top-level task of the stream one;
-  - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: set it by moving the tasks with `tasks` `update` `place_after`;
-  - between tasks with no stream or in an ongoing stream: set it with their priority, or a due date the user gives.
+- When the user wants an order no prerequisite imposes, never invent a prerequisite for it, and never lower a sibling's priority to push it down. Set it where [Orders the user chooses](references/chosen-orders.md#orders-the-user-chooses) says.
 - Link two subtasks by a dependency only where one truly blocks the other, which is rare. That link never replaces a dependency between their parent tasks: where the parents need one, link them too.
 
 # What a goal carries
@@ -115,7 +109,12 @@ When the user asks what you think of their goals, their strategy or how their wo
 - When a result lists a stream's delivery order, check that it is the order the work should be delivered in, and move each task that is out of place with `tasks` `update` `place_after`.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
-- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
+- After the brief is settled and the stream laid out, tell the user in a few lines what you created: how many tasks it holds, its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
+- End the recap with how the work can be delivered. Take the first case that fits:
+  - the user said to stop at the plan, or declined agents for this stream: offer nothing;
+  - the next tasks wait for choices only the user can make: ask for those choices. When agents could deliver the rest, say so now, and offer it once the choices are made;
+  - agents could deliver a good part of the stream without the user: open the `octoplan` skill, offer an Octoplan, and wait for the answer before you start a task;
+  - otherwise: say nothing about agents. Start the first task when the user asked for the work now, else ask whether to start.
 
 For a launch laid out in phases, see [Launch example](references/plan-example.md#launch-example).
 
