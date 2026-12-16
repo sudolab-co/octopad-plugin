@@ -1,10 +1,10 @@
 # Changelog
 
-## 48.0.0 - Unreleased
+## 48.0.0 - 2026-12-16
 
 - `octopad-pad` 15.0.0: update Priorities writing rules for the Core Pad Cockpit Spatial V10 structure (`stands`, `remains`, `waiting_on`, conditional 1-line `watch`, omitting redundant priority `tldr` and `Next:` lines), add `outside.tldr` overview (also read at `start_session`) and thematic `group` labels on marked `outside` sentences, keep `sentence.text` plain without bold markup so one follow-up session can work a section's steps together or split them, and align note/reminder guidance with the priority info pop-up and woven context. Needs the companion server release supporting `stands`, `remains`, `waiting_on`, `watch`, and `group` on `pad` `save`. All four distributions move to 48.0.0.
 
-## 47.0.0 - Unreleased
+## 47.0.0 - 2026-12-16
 
 - Antigravity: added native lifecycle hooks in `plugins/octopad/hooks.json` backed by `plugins/octopad/hooks/antigravity-hooks.mjs`:
   - `SessionStart` inside a sub-agent injects Octopad's sub-agent rules once the root conversation has called this plugin's Octopad server.
@@ -12,11 +12,11 @@
   - `PostToolUse` on main-conversation local tools (`run_command`, `write_file`, `edit_file`, `read_file` without file contents, `search_web`) spawns a detached background worker that reports local actions to the person's Octopad Desktop through `POST /activity/antigravity`, reusing `hooks/register.ts` secret masking and command classification. Needs the companion server release adding `POST /activity/antigravity`; an older server answers 404, which the hook treats as a no and shows only Octopad's own calls on the Desktop.
 - Documented Antigravity's hooks under "What runs on your machine" in the repository and plugin READMEs. All four distributions move to 47.0.0.
 
-## 46.2.0 - Unreleased
+## 46.2.0 - 2026-12-16
 
 - `octopad-pad` 14.1.0: write each Smart Report in the first language that applies (the tab's `guidance`, the person's language in chat or the sub-agent brief, their Pad, priorities and tasks, or the brief's `ui_language` as fallback), keeping the tab's existing language when the person's message is language-neutral. Companion server release renames the `pad` `context` header line to `ui_language:` and passes the user's message language in the background Pad update sub-agent brief. All four distributions move to 46.2.0.
 
-## 46.1.0 - Unreleased
+## 46.1.0 - 2026-12-16
 
 - The plugin now installs natively in Antigravity (`agy plugin install https://github.com/sudolab-co/octopad-plugin`), sharing the same skills and Octoplan as Claude Code, Codex and Cursor. Antigravity reads `plugins/octopad/.antigravity-plugin/plugin.json` and connects through `plugins/octopad/mcp_config.json` (the server address alone), with no hooks or mod.
 - Claude Code's Octoplan lane agents move from `plugins/octopad/agents/` to `plugins/octopad/claude-agents/`, declared explicitly in `.claude-plugin/plugin.json`, so Antigravity's plugin loader does not scan Claude-only model tiers and fail validation.
