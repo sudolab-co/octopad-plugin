@@ -1,5 +1,10 @@
 # Changelog
 
+## 48.3.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.3.0: once a stream is laid out, the recap says how many tasks it holds and ends with how the work can be delivered: it asks for the choices the next tasks wait for, offers an Octoplan when agents could deliver a good part of the stream, or says nothing about agents.
+- `octoplan` 13.3.0: opens when a stream that agents could deliver in good part has just been laid out or is opened. The AI offers it by its name, once per stream, says which tasks agents would deliver and where you are still needed, first checks that the client can launch agents, and drafts the plan only once you accept. Needs no server change. All four distributions move to 48.3.0.
+
 ## 48.2.0 - Unreleased
 
 - `octopad-session` 48.2.0: when you ask your AI for a prompt to start another session yourself, it writes it in the form you ask for, by default a few plain sentences that name the task and say why the work is needed, without the start brief request. Sessions the AI starts or proposes itself keep the same handoff. Needs no server change. All four distributions move to 48.2.0.

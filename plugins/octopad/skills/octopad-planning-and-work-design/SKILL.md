@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged, or asks to check, tidy, sort or reorganize their work; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.2.0
+Version: 11.3.0
 
 # From a need to prepared work
 
@@ -115,7 +115,12 @@ When the user asks what you think of their goals, their strategy or how their wo
 - When a result lists a stream's delivery order, check that it is the order the work should be delivered in, and move each task that is out of place with `tasks` `update` `place_after`.
 - When a later task can be written only once the task it waits for is done, say in that dependency's rationale what it takes from it. Copy no sentence across edges.
 
-- After the brief is settled and the stream laid out, tell the user in a few lines what you created: its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
+- After the brief is settled and the stream laid out, tell the user in a few lines what you created: how many tasks it holds, its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
+- End the recap with how the work can be delivered. Take the first case that fits:
+  - the user said to stop at the plan, or declined agents for this stream: offer nothing;
+  - the next tasks wait for choices only the user can make: ask for those choices. When agents could deliver the rest, say so now, and offer it once the choices are made;
+  - agents could deliver a good part of the stream without the user: open the `octoplan` skill, offer an Octoplan, and wait for the answer before you start a task;
+  - otherwise: say nothing about agents. Start the first task when the user asked for the work now, else ask whether to start.
 
 For a launch laid out in phases, see [Launch example](references/plan-example.md#launch-example).
 
