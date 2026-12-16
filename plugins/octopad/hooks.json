@@ -1,0 +1,23 @@
+{
+  "octopad": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node --no-warnings ./hooks/antigravity-hooks.mjs SessionStart",
+        "timeout": 5
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(run_command|write_file|edit_file|read_file|call_mcp_tool|search_web)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --no-warnings ./hooks/antigravity-hooks.mjs PostToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -185,6 +185,14 @@ test('the Antigravity manifest uses only documented fields and references files 
   assert.equal(manifests.antigravity.displayName, manifests.cursor.displayName);
   assert.ok(existsSync(join(PLUGIN, manifests.antigravity.logo)), `missing ${manifests.antigravity.logo}`);
   assert.deepEqual(json(join(PLUGIN, 'mcp_config.json')), { mcpServers: { octopad: { url: 'https://mcp.octopad.app/mcp' } } });
+  const agHooks = json(join(PLUGIN, 'hooks.json'));
+  assert.deepEqual(Object.keys(agHooks), ['octopad']);
+  assert.deepEqual(agHooks.octopad.SessionStart, [{ type: 'command', command: 'node --no-warnings ./hooks/antigravity-hooks.mjs SessionStart', timeout: 5 }]);
+  assert.deepEqual(agHooks.octopad.PostToolUse, [{
+    matcher: '^(run_command|write_file|edit_file|read_file|call_mcp_tool|search_web)$',
+    hooks: [{ type: 'command', command: 'node --no-warnings ./hooks/antigravity-hooks.mjs PostToolUse', timeout: 5 }],
+  }]);
+  assert.ok(existsSync(join(PLUGIN, 'hooks', 'antigravity-hooks.mjs')));
 });
 
 test('the Cursor lane agents match the Claude lane agents, and agents/ stays absent for Antigravity', () => {
