@@ -82,9 +82,13 @@ In this order:
   - `sentences` (collapsed under Next steps and bundled into Start session): what waits on them (`needs_you`), what is late (`risk`), and ready work (`unblocked`), each one plain sentence with its why in `detail`, cited tasks in `refs`, and guidance in `prompt`.
   - Write each `prompt` in the person's voice naming every task by title. Use `unblocked` only for ready tasks (to do, or blocked with no reason, every dependency done, unassigned or theirs).
 - `outside` section (shown as On your radar): work outside every priority that calls the person.
-  - `tldr`: a concise 1 to 3 sentence overview of what needs attention outside their priorities, also read at `start_session`. Weave relevant off-priority notes and due reminders into context, and cite only the specific tasks each point acts on.
-  - `sentences`: overdue items (`risk`), what they decide (`needs_you`), ready work (`unblocked`), each with `detail` and `prompt`, then unmarked items that can wait.
-  - Set `group` (2 to 4 words in the user's language) on each marked `outside` sentence to cluster actionable items into 2 to 4 subject themes named after the work itself, never after a workspace or an urgency level.
+  - Write its `sentences` group by group, in the order the person should take them: the page shows each `group` as a titled section of bullets in that order, with one Start session for them all.
+  - `group`: the section's title, on each marked sentence. Use 1 to 4 groups, each titled in 2 to 4 words of the user's language.
+  - Title a group after what there is to handle, such as "Waiting for your answer" or "To close or move", never after a workspace or an urgency level.
+  - Cover overdue items (`risk`), what they decide (`needs_you`) and ready work (`unblocked`), each with `detail` and `prompt`.
+  - Write a due reminder, or an off-priority note that matters now, as a sentence too, marked `needs_you` when they must act.
+  - Put unmarked sentences last, without `group`: what can wait or asks nothing shows under Good to know.
+  - Write no `tldr`: the page does not show one here, and `start_session` serves the `needs_you` and `risk` sentences under their groups.
   - Finished streams: when `context` lists completed or cancelled streams whose goals are all closed, or with no goal, add one `needs_you` sentence citing them, its `detail` saying why each looks done, and its `prompt` starting a session that archives what should be archived.
     - Add to that `prompt`: "For each stream the person keeps, record in its update with `work_streams` `set_status` that they keep it, and why when they say."
     - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read, say so and propose nothing for it.

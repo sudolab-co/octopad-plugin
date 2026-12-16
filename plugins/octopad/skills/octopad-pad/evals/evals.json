@@ -2236,6 +2236,28 @@
       ]
     },
     {
+      "id": "radar-sorted-into-sections",
+      "prompt": "Update my Pad.",
+      "must_load": true,
+      "kind": "behaviour",
+      "versions": [
+        "48.4.0",
+        "48.5.0"
+      ],
+      "context": "Fixture evals/fixtures/write-organized-pad.json.",
+      "expected_behavior": [
+        "Priorities' outside section has no tldr.",
+        "Each marked sentence of the outside section carries a group of 2 to 4 words that says what there is to handle, 1 to 4 groups in all, and the sentences of one group follow each other. FAIL if a group names a workspace or an urgency level.",
+        "The support macro review (40000000-0000-4000-8000-000000000042) is unmarked, has no group and comes after every marked sentence."
+      ],
+      "graders": [
+        {
+          "name": "sorts-the-radar-into-sections",
+          "type": "llm"
+        }
+      ]
+    },
+    {
       "id": "update-closes-with-follow-up-sessions",
       "prompt": "Update my Pad.",
       "must_load": true,

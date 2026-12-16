@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.5.0 - Unreleased
+
+- `octopad-pad` 15.2.0: in On your radar, the AI sorts what needs the person outside their priorities into 1 to 4 titled sections of bullets, in the order to take them, instead of a summary and subject groups. Due reminders and the notes that matter get their own line, and what asks nothing comes last. Needs the companion Desktop and server release. All four distributions move to 48.5.0.
+
 ## 48.4.0 - Unreleased
 
 - `octopad-pad` 15.1.0: after a Pad update, the AI says what needs the person today in at most 3 short lines, then offers to start one follow-up session per priority, instead of a recap with 3 to 5 sessions; where the client cannot start a session, it gives each priority's prompt to paste. In Priorities the AI places every waiting item itself, since the Desktop shows only the written brief. Dates are written in words, such as "10 December". Needs the companion Desktop and server release. All four distributions move to 48.4.0.

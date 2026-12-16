@@ -65,11 +65,10 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
     },
     {
       "key": "outside",
-      "tldr": "Two overdue tasks need a new date or closure and the pricing page copy is ready; the newsletter draft can wait.",
       "sentences": [
-        { "group": "Account clean-up", "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
+        { "group": "To close or move", "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
           "detail": "They were due on 2026-10-02 and 2026-10-20.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." },
-        { "group": "Website updates", "mark": "unblocked", "text": "Publish the updated pricing page copy.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555555" } ],
+        { "group": "Ready to publish", "mark": "unblocked", "text": "Publish the updated pricing page copy.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555555" } ],
           "detail": "Review finished on 2026-10-19.", "prompt": "Open \"Publish updated pricing page copy\" and prepare the release." },
         { "text": "The newsletter draft can wait.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555556" } ] }
       ]
