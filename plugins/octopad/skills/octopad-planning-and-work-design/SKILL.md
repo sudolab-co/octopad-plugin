@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks what you think of their goals, their strategy or how their work is arranged, or asks to check, tidy, sort or reorganize their work; you are about to propose a new goal, a new order between goals or streams, or a regrouping of work; before laying out several tasks as a plan; a request holds several deliverables or a step another member carries out; a task you are about to write lists parts each finished and checked on its own; a step you leave for later waits for an event after its task closes; you are about to create, change, complete, cancel, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal's primary signal gets a new figure; the user keeps on purpose a stream that looks finished or idle; one stream waits on another or matters to it; a task leaves its stream by archive, deletion or move; a result, decision or new task changes a fact a stream's remaining tasks rely on; how many tasks, nesting, prerequisites, priority order, a date or repeating work is undecided or wrong; or a test would launch AI sessions, take someone's time or cost money, or fails. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.1.0
+Version: 11.2.0
 
 # From a need to prepared work
 
@@ -35,6 +35,7 @@ Version: 11.1.0
   - work that waits for an event after its task closes, such as a spec edit due once a release reaches production when a merge closes the task. When you leave such work for later, create or reuse its task then, depending on the task that brings the event, or, when no member's task brings it, `blocked` with the event as its reason.
 - Keep an effort flat by default: the stream and its top-level tasks, never one parent per stage.
 - Give a chosen test one task per system it tests, such as a signup flow or a reminder service. Put all that system's cases in its What, each with what it proves, beside its run budget, never also in a deliverable's Done when.
+  - When people try something in real use to find what to correct, choose its structure as "Advising on goals and how work is arranged" says, not as a test task.
 - Make a test task depend on each task it tests and on each step another member runs for them.
 - Give a test its levels, such as a protocol to approve and then its runs, as subtasks, never one subtask per case. Accepting its result is its reviewer's yes, never a task.
 - Give a subtask no due date after its parent's.
@@ -52,7 +53,7 @@ Version: 11.1.0
 # What a goal carries
 
 - Record a number goal's new primary-signal figure with `goals` `record_measurement`: its `note` saying where it comes from, and its `sources` when a record holds it. A number goal is judged from that figure, never from its done tasks.
-- A goal names one destination everyone involved shares, written as the place to reach ("Reach 50 active accounts"), never as an activity, and never split into targets per person: those do not move people whose work is interlocked.
+- A goal names one destination everyone involved shares: a change to reach ("Reach 50 active accounts") or something delivered ("Online payment is live"), never an activity. Never split it into targets per person: those do not move people whose work is interlocked. A part judged on its own can have its own goal, as "Advising on goals and how work is arranged" says.
 - Say in `success_criterion` how the goal will be judged met: one to three signals, one of them primary, readable while the work runs and not only on the closing day.
 - Where the route is known, make the primary signal an outcome target: `nature: "number"`, the measure's current value in `baseline_value`, the threshold it must reach in `target_value` and its unit in `target_unit`.
 - Where the work is new and the route unknown, use a learning signal instead, such as "document 3 methods that work".
@@ -70,9 +71,13 @@ When the user asks what you think of their goals, their strategy or how their wo
 - Diagnose first and ask what is missing about direction or priorities before you propose or launch sub-agents: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
 - When you report what a wide read or its marks found, put the two- or three-line diagnosis and your one recommendation first, with counts or lists as brief proof behind them.
 
-1. **Diagnose before you propose.** From their priorities, the goals, the streams and their latest updates, the links, the dates and the owners, say in two or three lines where the activity stands, what holds it back and what it bets on now.
-2. **Name a result, not a thing to deliver.** A goal says what will have changed, in a form that can be checked; a release or a document serves it.
-3. **Keep goals few and distinct, with nothing important left out.** Each piece of work has one place.
+1. **Diagnose before you propose.** From their priorities, the goals, the streams and their latest updates, the links, the dates and the owners, say in two or three lines where the activity stands, what holds it back and what it bets on now. When the user says a goal is done or reached, their word wins over its signals and its figure.
+2. **Start from what the user wants in the end.** Open your proposal with that result, why it matters, what else must be true for them to call it a success, how they will see it and who says it is reached. Before you propose, ask for what they have not told you and you cannot work out.
+3. **Choose the structure that shows what lags.** Keep few, distinct goals at the top, nothing important left out, and each piece of work in one place.
+   - Give a part its own goal, linked to the one it serves, rather than a stream under the shared goal, when both hold: it is judged met on its own; and it needs several streams, or no one can name yet all the work it takes.
+   - A part whose work can be named now and fits in one stream is a stream.
+   - Check that the parts together are enough to reach the goal they serve.
+   - For examples, read [Cases of goal structures](references/goal-structures.md#cases-of-goal-structures).
 4. **Say what comes now, next and later, each with its reason:** a real prerequisite, or the user's priority.
 5. **Give one recommendation, not a list of options:** the change in one sentence, what it moves and why, and what would change your mind. Propose the smallest change that is enough, and write it once the user says yes.
 

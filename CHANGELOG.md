@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.1.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.2.0: when advising on goals, the AI starts from the result the user wants in the end and asks for what is missing before it proposes. A goal can be something to deliver. A part gets its own goal, linked to the one it serves, when it is judged met on its own and needs several streams or work no one can name yet; otherwise it stays a stream. The user's word that a goal is reached wins over its signals and its figure. A trial in real use is arranged this way, not as a test task. A new reference, `goal-structures.md`, gives four cases. Needs no server change. All four distributions move to 48.1.0.
+
 ## 48.0.0 - Unreleased
 
 - `octopad-pad` 15.0.0: update Priorities writing rules for the Core Pad Cockpit Spatial V10 structure (`stands`, `remains`, `waiting_on`, conditional 1-line `watch`, omitting redundant priority `tldr` and `Next:` lines), add `outside.tldr` overview (also read at `start_session`) and thematic `group` labels on marked `outside` sentences, keep `sentence.text` plain without bold markup so one follow-up session can work a section's steps together or split them, and align note/reminder guidance with the priority info pop-up and woven context. Needs the companion server release supporting `stands`, `remains`, `waiting_on`, `watch`, and `group` on `pad` `save`. All four distributions move to 48.0.0.
