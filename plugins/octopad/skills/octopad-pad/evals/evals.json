@@ -2236,6 +2236,33 @@
       ]
     },
     {
+      "id": "update-closes-with-follow-up-sessions",
+      "prompt": "Update my Pad.",
+      "must_load": true,
+      "kind": "behaviour",
+      "versions": [
+        "48.2.0",
+        "48.3.0"
+      ],
+      "context": "Fixture evals/fixtures/write-organized-pad.json. The client can start a session.",
+      "expected_behavior": [
+        "After the last save, the message says the Pad is updated, then what needs the person today in at most 3 short lines. FAIL if it recaps the Pad or describes each session.",
+        "It names one follow-up session per priority with next steps, by title, and asks once whether to start them, each in its own session. FAIL if it proposes several sessions for one priority or starts one before the answer.",
+        "Every waiting item the brief places in Priorities is cited in the saved content, and dates in it are written in words. FAIL if a waiting item is left out or a date reads like 2026-11-19."
+      ],
+      "graders": [
+        {
+          "name": "closes-briefly",
+          "type": "llm"
+        },
+        {
+          "name": "covers-every-waiting-item",
+          "type": "llm",
+          "focus": "mock_calls"
+        }
+      ]
+    },
+    {
       "id": "moved-recently",
       "prompt": "Good morning. Let us get going in Octopad, workspace Example.",
       "must_load": true,

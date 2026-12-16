@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.3.0 - Unreleased
+
+- `octopad-pad` 15.1.0: after a Pad update, the AI says what needs the person today in at most 3 short lines, then offers to start one follow-up session per priority, instead of a recap with 3 to 5 sessions; where the client cannot start a session, it gives each priority's prompt to paste. In Priorities the AI places every waiting item itself, since the Desktop shows only the written brief. Dates are written in words, such as "10 December". Needs the companion Desktop and server release. All four distributions move to 48.3.0.
+
 ## 48.2.0 - Unreleased
 
 - `octopad-session` 48.2.0: when you ask your AI for a prompt to start another session yourself, it writes it in the form you ask for, by default a few plain sentences that name the task and say why the work is needed, without the start brief request. Sessions the AI starts or proposes itself keep the same handoff. Needs no server change. All four distributions move to 48.2.0.

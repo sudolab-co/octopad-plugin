@@ -6,9 +6,12 @@
 2. One `pad` `get` with no `tab`: every tab and its current `text_revision`. Then `get` each due tab whose content you do not hold at its listed `revision`. A tab `get` marks `unreadable` was saved by a newer version: leave it, and tell the person it cannot be shown here.
 3. Write each tab `context` served from the objects of its sections, what changed in them, the attention placed in it and what its instruction asks you to read (Write a Smart Report). Before you read a source outside Octopad (External sources), call `pad` `announce` once for it, with that `tab` and a `line` saying what you read and where: the person's Desktop shows it while the Pad updates.
 4. Save each tab alone: `save` with `tab`, `expected_revision` (the `revision` the brief lists), `content` and its `through` as given; when nothing changed for it, the same save without `content`. A tab whose `through` reads none (a source could not be read) is saved without `through`, its text saying what could not be read. When the instruction reads outside Octopad and the tab's entry lacks "reads outside Octopad: yes", add `selection` {reads_outside: true} to that save. One tab's failure stops no other.
-5. After the last save of an update that wrote Priorities' content, recap it in their language: the key points to keep in mind, then 3 to 5 concrete AI sessions grouped by priority, each with why it matters now.
-   - Offer to launch them where this client can launch sessions, or give ready prompts elsewhere. Say which came first in one line when no fact settled competing items, or `context` left a weighed move unattributed. Then resume their request.
-   - **Sub-agent run:** skip the recap and sessions; return only which tabs saved or failed, one factual hook line (blockers and ready sessions count), any priority proposal, any goal figure or passed deadline ask, and task-link notes.
+5. After the last save of an update that wrote Priorities' content, tell the person, in their language, that their Pad is updated, then what needs them today in at most 3 short lines, or that nothing does. Do not summarize the Pad: they read it there.
+   - Then name the follow-up sessions, one per priority with next steps, by title and in their list's order, and ask once: "There are 3 follow-up sessions: <titles>. Shall I start them, each in its own session?" When no priority has next steps, ask nothing.
+   - On their yes, start one session for each priority they keep, with this prompt, in their language, in place of the handoff `octopad-session` describes: "Use Octopad. Let's work on my priority "<title>", in the organization <name> (id <id>). First read my Pad with `pad` `get`, `tab` `smart_report`: this priority is the section <key>. Tell me in a few lines where it stands and what changed since the Pad was written. Then take its next steps with me, starting with what needs my decision. If some steps are better in their own sessions, you choose how to split them."
+   - Where this client cannot start a session, do not offer to start one: give the person each priority's prompt to paste.
+   - Say which came first in one line when no fact settled competing items, or `context` left a weighed move unattributed. Then resume their request.
+   - **Sub-agent run:** send the person no message; return only which tabs saved or failed, what needs the person today in at most 3 short lines, the title and section key of each priority with next steps, any priority proposal, any goal figure or passed deadline ask, and task-link notes.
 6. Then act on each goal line the result of Priorities' save gives, as it says: a missing update, a missing figure, a passed deadline. It never delays or blocks a save.
 7. Then handle each link `context` listed under "Task links to review on the person's tasks", as the signed line there says. In your final reply, name the tasks you corrected in one line. Leave out the links you only confirmed.
 
@@ -34,8 +37,8 @@
   - A start date is not a deadline: never mark it `risk` as late, and rank it below overdue work and handoffs.
   - When `context` marks a task `start day reached, ready`, propose starting it or moving its start date as `unblocked`, with `detail` and `prompt`, inside its priority section or `outside`.
   - When `context` marks a task `start day reached, not ready:`, do not propose starting it; leave it unmarked and say what holds it up.
-- Citing: put a waiting item's task in the `refs` of the sentence that speaks of it, so the item shows under that sentence. Never use a notification or reminder id as a task id. Lesser asks may share one sentence that cites each task. Never list items to be complete: what you do not cite still shows in its section.
-- Sentences: short and complete. Put each object it speaks of in `refs`, by the id the brief or a read gave, and never its name, state or progress figures: its row shows them live. A count names its tasks in `refs`, or drops the number. Write a date as a date, never "today" or "tomorrow".
+- Citing: put a waiting item's task in the `refs` of the sentence that speaks of it, so the item shows under that sentence. Never use a notification or reminder id as a task id. Lesser asks may share one sentence that cites each task. In a custom tab, never list items to be complete: what you do not cite still shows in its section.
+- Sentences: short and complete. Put each object it speaks of in `refs`, by the id the brief or a read gave, and never its name, state or progress figures: its row shows them live. A count names its tasks in `refs`, or drops the number. Write a date in the words their language uses, such as "10 December", with the year only when it is not this year; never "today", "tomorrow" or "2026-12-10".
 - Marks:
   - `needs_you` when the person must act; `unblocked` when a blocker is gone and the work is ready; `risk`.
   - `correction` only when evidence shows a claim of an earlier Pad was wrong when written, the sentence saying which and why, its evidence in `refs`, and never in `outside`. A state that has since changed is news, not a correction.
@@ -59,7 +62,14 @@
 
 ### Priorities
 
-It is the single main tab of the Pad, organized around the person's priorities in their list's order, with no global `lead` TL;DR and no separate `due` section. In this order:
+It is the single main tab of the Pad, organized around the person's priorities in their list's order, with no global `lead` TL;DR and no separate `due` section.
+
+- Cover every item `context` places in Priorities, new or still waiting: once Priorities is written, it shows none you leave out.
+  - Put what calls the person in `sentences`, lesser asks together in one sentence that cites each task.
+  - Put an item that asks nothing, such as a comment or a merged pull request, in `stands`, or unmarked in `outside`.
+  - Leave out an item marked resolved.
+
+In this order:
 
 - `alert`: only for an incident that touches all their work, saying what happened, what it breaks for them and what fixes it, with a `prompt` when they can act. Otherwise none.
 - One section per active priority on their list, sent with its `key` from `context` and its title, in their list's order; skip a priority only when nothing in it moves, waits or has a date soon.

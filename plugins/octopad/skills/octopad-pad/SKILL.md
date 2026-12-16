@@ -4,7 +4,7 @@ description: "Use when the user says what they want, prefer, judge or decide tha
 ---
 Open `../octopad-session/SKILL.md` first when no workspace orientation is in your context. A summary of this conversation holds none.
 
-Version: 15.0.0
+Version: 15.1.0
 
 # The Pad
 
@@ -113,7 +113,7 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 - Write nothing for what they do now ("I'm picking X back up", "while Y runs I do Z"): it changes neither order nor intent.
 - Never undo their correction without a new fact.
 - For a priority they drop, name its unfinished work in one restatement line: open tasks they do, own or wait on under its refs. Ask whether to close, set aside or keep it. Set aside: leave tasks as they are and add a reminder. Other changes ask nothing more.
-- When they have no priorities, propose them from their work, once in the conversation: as your answer when they ask what to work on, what matters or to organize their work, at an opening with no precise ask, right after you give them the daily update's recap, or right after you create a stream or goal of theirs. It applies when Priorities says they have none ("No priority on the person's list yet." or "No priority, note or reminder yet.") and serves after it either the lines "Their work, read now, to propose priorities from" or "Their work could not be read now", when a tool result says "The user has no priorities yet.", or when you read their whole document in a known format and it has neither a Priorities nor a Focus themes entry, or only an empty one.
+- When they have no priorities, propose them from their work, once in the conversation: as your answer when they ask what to work on, what matters or to organize their work, at an opening with no precise ask, right after you tell them their Pad is updated, or right after you create a stream or goal of theirs. It applies when Priorities says they have none ("No priority on the person's list yet." or "No priority, note or reminder yet.") and serves after it either the lines "Their work, read now, to propose priorities from" or "Their work could not be read now", when a tool result says "The user has no priorities yet.", or when you read their whole document in a known format and it has neither a Priorities nor a Focus themes entry, or only an empty one.
 - Before proposing, or asking what matters after thin work or a declined proposal, read [Propose from their work](references/proposing-priorities.md#propose-from-their-work) and [Ask once](references/proposing-priorities.md#ask-once). Ask only after saving `priorities_asked:`; while it stands, Ask once decides.
 - Where you cannot save their priorities, propose none.
 - After their work is imported from another tool, make one pass over what came in, even while `priorities_asked:` stands, as [proposing priorities](references/proposing-priorities.md#imported-work) says. A goal clarification is only ever proposed.
