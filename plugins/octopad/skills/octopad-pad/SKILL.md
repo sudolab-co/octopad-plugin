@@ -4,7 +4,7 @@ description: "Use when the user says what they want, prefer, judge or decide tha
 ---
 Open `../octopad-session/SKILL.md` first when no workspace orientation is in your context. A summary of this conversation holds none.
 
-Version: 15.2.0
+Version: 15.2.1
 
 # The Pad
 
@@ -16,7 +16,7 @@ Structure everything you write in the Pad (priorities, notes, reminders, every t
 
 # What you keep for them
 
-- One private document per person and organization, across workspaces and AI sessions; older texts call it the Notepad.
+- One private document per person and organization, across workspaces and AI sessions.
 - Use their Octopad-identified document, never a page picked by title, marker or pin.
 - Never migrate, remove or rewrite a legacy shared page unasked.
 - Any authorized session may maintain the person's entries, whoever wrote them, after checking evidence.

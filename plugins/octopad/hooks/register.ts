@@ -71,7 +71,7 @@ const launchByCall = new Map<string, Signal>()
 const launchByAgent = new Map<string, Signal>()
 
 /** Octopad's MCP tools by their short name, for a server whose name does not say Octopad. */
-const OCTOPAD_TOOLS = new Set(['start_session', 'end_session', 'build_context', 'search', 'batch_search', 'tasks', 'batch_tasks', 'bulk_tasks', 'aggregate_tasks', 'task_comments', 'task_comment_redact', 'task_statuses', 'task_status_merge', 'pages', 'page_folders', 'page_folder_delete', 'knowledge', 'files', 'goals', 'work_streams', 'followup', 'notifications', 'pad', 'notepad', 'desktop', 'manage_tags', 'tag_merge', 'list_workspaces', 'list_organizations', 'list_members', 'list_sessions', 'feedback', 'announcements', 'github', 'github_pull_requests', 'webhooks', 'turn_reminder'])
+const OCTOPAD_TOOLS = new Set(['start_session', 'end_session', 'build_context', 'search', 'batch_search', 'tasks', 'batch_tasks', 'bulk_tasks', 'aggregate_tasks', 'task_comments', 'task_comment_redact', 'task_statuses', 'task_status_merge', 'pages', 'page_folders', 'page_folder_delete', 'knowledge', 'files', 'goals', 'work_streams', 'followup', 'notifications', 'pad', 'pad_notes_purge', 'desktop', 'manage_tags', 'tag_merge', 'list_workspaces', 'list_organizations', 'list_members', 'list_sessions', 'feedback', 'announcements', 'github', 'github_pull_requests', 'webhooks', 'turn_reminder'])
 /** Tools whose server is Octopad by its address, learned as the session lists its tools. */
 const octopadServed = new Set<string>()
 /** Servers that list Octopad's `turn_reminder`, learned the same way: `mcp__<server>__`. Every Octopad connection lists it. */

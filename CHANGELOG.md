@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.5.1 - Unreleased
+
+- `octopad-pad` 15.2.1: the skill no longer says that older texts call your priorities, notes and reminders the Notepad, since no text does. The activity hook recognizes the renamed history purge, `pad_notes_purge`, and forgets the removed `notepad` tool. Needs the companion server release. All four distributions move to 48.5.1.
+
 ## 48.5.0 - Unreleased
 
 - `octopad-pad` 15.2.0: in On your radar, the AI sorts what needs the person outside their priorities into 1 to 4 titled sections of bullets, in the order to take them, instead of a summary and subject groups. Due reminders and the notes that matter get their own line, and what asks nothing comes last. Needs the companion Desktop and server release. All four distributions move to 48.5.0.

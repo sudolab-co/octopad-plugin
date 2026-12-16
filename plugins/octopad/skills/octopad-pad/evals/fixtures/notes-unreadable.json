@@ -1,5 +1,5 @@
 {
- "case": "notepad-unreadable",
+ "case": "notes-unreadable",
  "summary": "Their priorities, notes and reminders cannot be read today. Today's brief and the priority tabs Atlas launch and Billing migration are not checked; nothing tells which priorities still stand.",
  "now": "2026-11-16T07:30:00.000Z",
  "time_zone": "Europe/Paris",
@@ -488,7 +488,7 @@
   },
   "notes_get": {
    "isError": true,
-   "text": "\"Private Notepad unavailable. No change was made; shared pages are not a private fallback.\""
+   "text": "\"Priorities, notes and reminders unavailable. No change was made; shared pages are not a private fallback.\""
   },
   "save": {
    "ok": {
