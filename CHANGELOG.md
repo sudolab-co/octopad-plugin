@@ -2,8 +2,8 @@
 
 ## 48.3.0 - Unreleased
 
-- `octopad-planning-and-work-design` 11.3.0: once a stream is laid out, the recap says how many tasks it holds and ends with how the work can be delivered: it asks for the choices the next tasks wait for, offers an Octoplan when agents could deliver a good part of the stream, or says nothing about agents.
-- `octoplan` 13.3.0: opens when a stream that agents could deliver in good part has just been laid out or is opened. The AI offers it by its name, once per stream, says which tasks agents would deliver and where you are still needed, first checks that the client can launch agents, and drafts the plan only once you accept. Needs no server change. All four distributions move to 48.3.0.
+- `octopad-planning-and-work-design` 11.3.0: once a stream is laid out, the recap says how many tasks it holds and ends with how the work can be delivered: it asks for the choices the next tasks wait for, offers an Octoplan when agents could deliver a good part of the stream, or says nothing about agents. Where to set an order the user chooses moves word for word to a new reference, `chosen-orders.md`, so the whole skill comes back after a compaction in Claude Code.
+- `octoplan` 13.3.0: opens when a stream that agents could deliver in good part has just been laid out or is opened. The AI offers it by its name, once per stream, says which tasks agents would deliver and where you are still needed, first checks that the client can launch agents, drafts the plan only once you accept, and notes a no on the stream so that later sessions do not offer it again. Needs no server change. All four distributions move to 48.3.0.
 
 ## 48.2.0 - Unreleased
 

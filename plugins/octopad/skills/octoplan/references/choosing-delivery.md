@@ -10,7 +10,7 @@
 - Evaluate the bounded work agents could actually finish and verify between human interventions, with the current tools and access, and compare that useful work with the cost of dispatch, handoffs and review. Decide by judgment, not by a task count, a duration threshold or an autonomy score.
 - A few required review or production gates do not rule out useful agent work between them: keep every gate and its owner.
 - When the next meaningful steps depend on repeated user choices, continue direct collaboration, and reconsider once those choices settle.
-- Offer it once per stream: when it is laid out, or once the choices it waited for are made. After a no, offer it again only if the user asks.
+- Offer it once per stream: when it is laid out, or once the choices it waited for are made. After a no, write it in the stream's update, and offer it again only if the user asks.
 
 - Before you offer it, check that this client can launch agents. When it cannot, say so and name one that can: Claude Code, Codex or Cursor. Draft the plan and have it reviewed only once the user accepts.
 - Before the user chooses how much autonomy agents get, show the Plan's summary: what agents can finish without the user, and every known intervention, access, proof and continuation limit.
