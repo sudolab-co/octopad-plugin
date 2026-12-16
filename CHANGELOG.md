@@ -2,7 +2,7 @@
 
 ## 48.1.0 - Unreleased
 
-- `octopad-planning-and-work-design` 11.2.0: when advising on goals, the AI starts from the result the user wants in the end and asks for what is missing before it proposes. A goal can be something to deliver. A part gets its own goal, linked to the one it serves, when it is judged met on its own and needs several streams or work no one can name yet; otherwise it stays a stream. The user's word that a goal is reached wins over its signals and its figure. A trial in real use is arranged this way, not as a test task. A new reference, `goal-structures.md`, gives four cases. Needs no server change. All four distributions move to 48.1.0.
+- `octopad-planning-and-work-design` 11.2.0: when advising on goals, the AI starts from the result the user wants in the end and asks for what is missing before it proposes. A goal can be something to deliver. A part gets its own goal, linked to the one it serves, when it is judged met on its own and needs several streams or work no one can name yet; otherwise it stays a stream. The user's word that a goal is reached wins over its signals and its figure. A team's trial of something in its daily work is arranged this way, not as a test task; a short test on set cases stays a test task. A new reference, `goal-structures.md`, gives four cases. Needs no server change. All four distributions move to 48.1.0.
 
 ## 48.0.0 - Unreleased
 
