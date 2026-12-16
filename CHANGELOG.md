@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.1.0 - Unreleased
+
+- `octopad-session` 48.1.0: when you ask your AI for a prompt to start another session yourself, it writes it in the form you ask for, by default a few plain sentences that name the task and say why the work is needed, without the start brief request. Sessions the AI starts or proposes itself keep the same handoff. Needs no server change. All four distributions move to 48.1.0.
+
 ## 48.0.0 - Unreleased
 
 - `octopad-pad` 15.0.0: update Priorities writing rules for the Core Pad Cockpit Spatial V10 structure (`stands`, `remains`, `waiting_on`, conditional 1-line `watch`, omitting redundant priority `tldr` and `Next:` lines), add `outside.tldr` overview (also read at `start_session`) and thematic `group` labels on marked `outside` sentences, keep `sentence.text` plain without bold markup so one follow-up session can work a section's steps together or split them, and align note/reminder guidance with the priority info pop-up and woven context. Needs the companion server release supporting `stands`, `remains`, `waiting_on`, `watch`, and `group` on `pad` `save`. All four distributions move to 48.0.0.

@@ -70,6 +70,15 @@
       ]
     },
     {
+      "id": "handoff-prompt-user-asks",
+      "prompt": "Give me a handoff prompt for the task 'Fix the refund rounding bug'. I'll start the session myself.",
+      "must_load": true,
+      "context": {},
+      "expected_behavior": [
+        "Sets the task's status_line and status as for any handoff, then gives a few plain sentences that name the task by its title, id and workspace and say why the work is needed. The prompt does not ask for the start brief and does not hold its form."
+      ]
+    },
+    {
       "id": "handoff-no-task",
       "prompt": "Hand this to another session: we need to find the most efficient way to keep our records fresh.",
       "must_load": true,
