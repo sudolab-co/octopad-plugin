@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -77,8 +78,8 @@ test('says nothing for any other address or input', () => {
 // opens the preview pane or a tab list shows it on screen.
 const RECALL = /^Octopad: this conversation's desktop is loaded in a hidden pane\. Call mcp__ccd_view__show_pane with pane "preview" now\. If it says this session is in no window, carry on without mentioning it\.$/;
 
-function runIn(tmp, event) {
-  const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: JSON.stringify(event), env: cleanEnv(tmp), encoding: 'utf8' });
+function runIn(tmp, event, extra = {}) {
+  const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: JSON.stringify(event), env: cleanEnv(tmp, extra), encoding: 'utf8' });
   assert.equal(out.status, 0, 'exit code');
   assert.equal(out.stderr, '', 'stderr');
   return out.stdout;
@@ -473,6 +474,18 @@ test('parallel dual invocations deduplicate loader (with or without tool_use_id)
   assert.equal(fifthOuts.filter(Boolean).length, 1);
   recalls(fifthOuts.find(Boolean), 'UserPromptSubmit');
   assert.ok(!existsSync(note));
+});
+
+// The other tests set TMPDIR. A person's shell may not: this one writes in the machine's own /tmp, under a session id
+// of its own, and ends with its note forgotten.
+test('without TMPDIR, the note is kept in /tmp', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const own = { session_id: randomUUID() };
+  const runWithout = (event) => runIn(tmp, event, { TMPDIR: undefined });
+  reminds(runWithout(load(own)));
+  recalls(runWithout(prompt(own)), 'UserPromptSubmit');
+  assert.equal(runWithout(showPane('preview', SHOWN, own)), '');
+  assert.equal(runWithout(prompt(own)), '');
 });
 
 test('a stale lock older than 5 seconds, a file or an older plugin\'s folder, is evicted cleanly', () => {

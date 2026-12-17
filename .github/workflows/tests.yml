@@ -1,0 +1,25 @@
+# The plugin's own checks, on the three systems it runs on. They read this checkout only: no secret,
+# no sign-in and no model call.
+name: Tests
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # npm 12 runs a package's install script, which puts the claude program in place, only when allowed.
+      - run: npm install --global --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@stable
+      - run: node --test "tests/*.test.mjs"
+      - run: claude plugin validate --strict .
+      - run: claude plugin validate --strict plugins/octopad
+      - run: claude plugin test plugins/octopad
