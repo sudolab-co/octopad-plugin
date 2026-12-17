@@ -475,14 +475,17 @@ test('parallel dual invocations deduplicate loader (with or without tool_use_id)
   assert.ok(!existsSync(note));
 });
 
-test('a stale lock older than 5 seconds is evicted cleanly', () => {
-  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
-  const note = noteOf(tmp);
-  runIn(tmp, load());
-  const lock = `${note}.lock`;
-  mkdirSync(lock, { mode: 0o700 });
-  const old = new Date(Date.now() - 10_000);
-  utimesSync(lock, old, old);
-  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
-  assert.ok(!existsSync(lock));
+test('a stale lock older than 5 seconds, a file or an older plugin\'s folder, is evicted cleanly', () => {
+  for (const form of ['file', 'folder']) {
+    const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+    const note = noteOf(tmp);
+    runIn(tmp, load());
+    const lock = `${note}.lock`;
+    if (form === 'file') writeFileSync(lock, '', { mode: 0o600 });
+    else mkdirSync(lock, { mode: 0o700 });
+    const old = new Date(Date.now() - 10_000);
+    utimesSync(lock, old, old);
+    recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+    assert.ok(!existsSync(lock), form);
+  }
 });
