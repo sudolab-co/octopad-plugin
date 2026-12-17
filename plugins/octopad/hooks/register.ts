@@ -10,6 +10,8 @@ import type { Register } from 'claude-code'
  * for this conversation, and only after Octopad said yes, it sends them to the plugin's own Octopad server (see
  * "Sending" below). No hook waits on a send: a timer sends.
  *
+ * Apart from that, it asks Octopad about each `gh pr create` the AI runs, before it runs (see pullRequestAnswer).
+ *
  * The server reads this shape as it is: a new version adds fields, never renames or removes one.
  *
  * The plugin's Codex hook (`codex-activity.mjs`, beside this file) builds its signals with this file's own functions,
@@ -162,9 +164,8 @@ function programOf(word: string): string {
 /** A project's own check script: `tools/check.sh`, `./test.sh`, `scripts/lint`. */
 const isCheckScript = (word: string) => /[\\/]|\.(sh|ps1|bat|cmd)$/i.test(word) && checkScript(programOf(word))
 
-/** Whether one part of a command (no `&&`, `;` or `|` in it) runs a check. */
-function partChecks(part: string): boolean {
-  const words = part.trim().replace(/^[({\s]+/, '').split(/\s+/).filter(Boolean)
+/** Where a command's program stands among its words, past what leads it. */
+function programAt(words: string[]): number {
   let i = 0
   let wrapper: string | undefined
   for (;;) {
@@ -177,6 +178,13 @@ function partChecks(part: string): boolean {
     if (Object.hasOwn(WRAPPERS, programOf(word))) { wrapper = programOf(word); i++; continue }
     break
   }
+  return i
+}
+
+/** Whether one part of a command (no `&&`, `;` or `|` in it) runs a check. */
+function partChecks(part: string): boolean {
+  const words = part.trim().replace(/^[({\s]+/, '').split(/\s+/).filter(Boolean)
+  const i = programAt(words)
   const program = words[i] === undefined ? '' : programOf(words[i]!)
   const rest = words.slice(i + 1).map(word => word.replace(/^["']|["']$/g, ''))
   if (rest.some(word => NOT_A_RUN.test(word))) return false
@@ -196,7 +204,7 @@ function partChecks(part: string): boolean {
   // `biome format --write` formats; `biome format` alone reports what it would change.
   if (program === 'biome' && firstArg === 'format' && rest.some(word => word === '--write' || word === '--fix' || word === '--apply')) return false
   if (program === 'deno' && firstArg === 'task') return checkScript(after('task'))
-  if (program in RUNNER_VERBS) return RUNNER_VERBS[program]!.test(firstArg)
+  if (Object.hasOwn(RUNNER_VERBS, program)) return RUNNER_VERBS[program]!.test(firstArg)
   if (['node', 'bun', 'deno', 'tsx'].includes(program)) {
     if (rest.includes('--test') || (program === 'bun' && firstArg === 'test')) return true
   }
@@ -253,6 +261,101 @@ export function classify(command: unknown): 'check' | 'review' | 'other' {
   if (bare.split(/&&|\|\||[;|\n(){}]/).some(partChecks)) return 'check'
   for (const script of scripts) { const inner = classify(script); if (inner !== 'other') return inner }
   return 'other'
+}
+
+/** Whether these words only lead a command: a negation, a condition's keyword, then what a program may follow. */
+function leads(text: string): boolean {
+  const words = text.replace(/^(?:[\s{!]|(?:if|elif|while|until)\s)+/, '').split(/\s+/).filter(Boolean)
+  return programAt([...words, 'gh']) === words.length
+}
+
+/** `gh pr create`, `gh` named bare or by its path, as Octopad's server reads it. */
+const GH_PR_CREATE = /(?:[\w.~+-]*\/)*gh[ \t]+pr[ \t]+create(?![\w-])/y
+const HEREDOC = /<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w.-]*))/y
+const ANSI_QUOTED = /\$'(?:[^'\\]|\\[^])*'/y
+
+/**
+ * The `gh pr create` command a shell line runs, cut out of it with its here-documents, or undefined when the line
+ * runs none: one only named in a quoted text, a comment, a here-document or another command's words is not run. The
+ * line is read as a shell splits it, in one pass; one that cannot be read to its end gives undefined.
+ */
+export function prCreateOf(line: unknown): string | undefined {
+  if (typeof line !== 'string' || !/\bgh[ \t]+pr[ \t]+create\b/.test(line)) return undefined
+  let found: string | undefined
+  /** The here-documents the current line opened: their text follows it. */
+  const docs: { mark: string; tabs: boolean; own: boolean }[] = []
+  const at = (pattern: RegExp, i: number) => { pattern.lastIndex = i; return pattern.exec(line) }
+  const unread = () => new Error('unread')
+
+  /** Read past a double-quoted text, whose substitutions run commands. */
+  const quoted = (i: number): number => {
+    for (; i < line.length; i++) {
+      if (line[i] === '\\') i++
+      else if (line[i] === '"') return i
+      else if (line[i] === '`') i = commands(i + 1, '`')
+      else if (line.startsWith('$(', i)) i = commands(i + 2, ')')
+    }
+    throw unread()
+  }
+
+  /** Read commands up to `close`, whose place it returns. */
+  const commands = (i: number, close: string): number => {
+    /** The current command so far, its quoted texts and substitutions blanked, and whether a word starts here. */
+    let words = ''
+    let fresh = true
+    /** Where its `gh pr create` starts. */
+    let from = -1
+    const add = (text: string) => { words += text; fresh = /\s/.test(text) }
+    const end = () => {
+      if (from >= 0) found = line.slice(from, i)
+      from = -1
+      words = ''
+      fresh = true
+    }
+    for (; i < line.length; i++) {
+      const c = line[i]!
+      let doc: RegExpExecArray | null
+      let run: RegExpExecArray | null
+      if (c === close) { end(); return i }
+      if (c === '\\') add(line[++i] === '\n' ? ' ' : '_')
+      else if (c === "'") { i = line.indexOf("'", i + 1); if (i < 0) throw unread(); add('_') }
+      else if (c === '"') { i = quoted(i + 1); add('_') }
+      else if (c === '`') { i = commands(i + 1, '`'); add('_') }
+      else if (c === '$' && at(ANSI_QUOTED, i)) { i = ANSI_QUOTED.lastIndex - 1; add('_') }
+      else if (line.startsWith('$(', i)) { i = commands(i + 2, ')'); add('_') }
+      else if (c === '(') { i = commands(i + 1, ')'); words = ''; fresh = true }
+      else if (c === '#' && fresh) { end(); i = line.indexOf('\n', i) - 1; if (i < 0) i = line.length }
+      else if (line.startsWith('<<<', i)) { i += 2; add(' ') }
+      else if (c === '<' && (doc = at(HEREDOC, i))) {
+        docs.push({ mark: (doc[2] ?? doc[3] ?? doc[4])!, tabs: doc[1] === '-', own: from >= 0 })
+        i += doc[0].length - 1
+        add(' ')
+      }
+      else if (c === '\n') {
+        end()
+        for (const { mark, tabs, own } of docs.splice(0)) {
+          const start = i
+          let text: string
+          do {
+            if (i >= line.length) throw unread()
+            const next = line.indexOf('\n', i + 1)
+            text = line.slice(i + 1, next < 0 ? line.length : next).replace(/\r$/, '')
+            i = next < 0 ? line.length : next
+          } while ((tabs ? text.replace(/^\t+/, '') : text) !== mark)
+          if (own) found += line.slice(start, i)
+        }
+      }
+      // `2>&1` and `&>file` redirect; any other `&` ends the command.
+      else if (c === ';' || c === '|' || c === ')' || (c === '&' && !/[<>]/.test(line[i - 1] ?? '') && line[i + 1] !== '>')) end()
+      else if (fresh && found === undefined && from < 0 && (run = at(GH_PR_CREATE, i)) && leads(words)) { from = i; i += run[0].length - 1; add('_') }
+      else add(c)
+    }
+    if (close) throw unread()
+    end()
+    return i
+  }
+  try { commands(0, '') } catch { return undefined }
+  return found
 }
 
 // The summary a check prints when something in it failed, though the command may still exit 0 (its output piped
@@ -991,6 +1094,27 @@ async function flush(urgent = false) {
   }
 }
 
+/** How long a `gh pr create` waits for Octopad's answer, at most. */
+const PR_WAIT_MS = 10_000
+
+/**
+ * Octopad's answer about the pull request a shell call opens: a refusal, or a line for the AI. Only that `gh pr create`
+ * command leaves the machine, never the rest of its line; any other command sends nothing. A sub-agent's call asks
+ * nothing, since Octopad answers the main conversation alone. With no answer, the pull request goes on.
+ */
+async function pullRequestAnswer($, e): Promise<{ deny?: string; context?: string }> {
+  const command = e.tool === 'Bash' && !e.agentId ? prCreateOf(e.command) : undefined
+  if (!command) return {}
+  try {
+    const answer = await Promise.race([
+      $.mcp.call(OWN_SERVER, 'turn_reminder', { event: 'pr_create', command }),
+      new Promise<undefined>(done => { $.clock.after(PR_WAIT_MS, () => done(undefined)) }),
+    ])
+    const said = JSON.parse(answer?.content?.find(block => block?.type === 'text')?.text || '{}').hookSpecificOutput
+    return said?.permissionDecision === 'deny' ? { deny: String(said.permissionDecisionReason) } : { context: said?.additionalContext }
+  } catch { return {} }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     run = ''
@@ -1064,7 +1188,8 @@ export const register: Register = on => {
         queue(s)
       }
     } catch { s = undefined }
-    const ran = await next(e)
+    const pr = await pullRequestAnswer($, e)
+    const ran = pr.deny ? { deny: pr.deny } : await next(e)
     if (s) {
       try { settle(s, String(e.tool), ran as unknown as Record<string, unknown>) } catch { /* keep what the signal has */ }
       const held = pending.get(s.id)
@@ -1072,7 +1197,7 @@ export const register: Register = on => {
       if (s.kind === 'agent') { try { ended(s, e as unknown as Record<string, unknown>, ran as unknown as Record<string, unknown>) } catch { /* keep the launch without its output */ } }
       try { queue(s) } catch { /* the call's end goes unsent */ }
     }
-    return ran
+    return pr.context && ran.deny === undefined ? { ...ran, context: [...(ran.context ?? []), pr.context] } : ran
   }).catch(($, e, next) => next(e))
 
   // A sub-agent started by an Agent call: its id joins the launch to the sub-agent's own calls and to its end.

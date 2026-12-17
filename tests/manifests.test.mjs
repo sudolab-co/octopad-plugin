@@ -16,6 +16,8 @@ const manifests = {
   cursor: json(join(PLUGIN, '.cursor-plugin', 'plugin.json')),
   antigravity: json(join(PLUGIN, '.antigravity-plugin', 'plugin.json')),
 };
+// Claude Code reads its hooks here, beside the mod (see "Claude Code's hooks sit in hooks/hooks.json").
+const claudeHooks = json(join(PLUGIN, 'hooks', 'hooks.json')).hooks;
 
 test('every manifest and octopad-session carry one version', () => {
   const session = readFileSync(join(PLUGIN, 'skills', 'octopad-session', 'SKILL.md'), 'utf8');
@@ -45,18 +47,26 @@ test('each marketplace points at plugins/octopad', () => {
   for (const source of sources) assert.equal(source, './plugins/octopad');
 });
 
+// Claude Code loads the hooks of the manifest and of hooks/hooks.json together, so one kept in both runs twice, and
+// the Claude desktop app copies no plugin whose manifest sets hooks to an SSH machine.
+test('Claude Code\'s hooks sit in hooks/hooks.json beside the mod, and none in its manifest', () => {
+  const document = json(join(PLUGIN, 'hooks', 'hooks.json'));
+  assert.deepEqual(Object.keys(document), ['modules', 'hooks']);
+  assert.deepEqual(document.modules, ['./register.ts']);
+  assert.equal(manifests.claude.hooks, undefined);
+  // Codex reads hooks/hooks.json too when its manifest names no hooks file.
+  assert.equal(manifests.codex.hooks, './hooks.codex.json');
+});
+
 test('the reminder hook calls turn_reminder on the plugin\'s own server, in Claude Code and Codex', () => {
   const server = Object.keys(json(join(PLUGIN, '.mcp.json')).mcpServers)[0];
   const handlers = (hooks) => (hooks.UserPromptSubmit ?? []).flatMap((entry) => entry.hooks);
-  const claude = handlers(manifests.claude.hooks);
+  const claude = handlers(claudeHooks);
   assert.deepEqual(claude, [
-    { type: 'mcp_tool', server: `plugin:${manifests.claude.name}:${server}`, tool: 'turn_reminder', timeout: 10 },
+    { type: 'mcp_tool', server: `plugin:${manifests.claude.name}:${server}`, tool: 'turn_reminder', timeout: 5 },
     // The desktop pane hook's recall at the person's message (tests/desktop-pane.test.mjs).
     { type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', shell: 'bash', timeout: 10 },
   ]);
-  assert.equal(manifests.codex.hooks, './hooks.codex.json');
-  // Claude Code also loads hooks/hooks.json: it holds only the mod, so no classic hook runs twice.
-  assert.deepEqual(json(join(PLUGIN, 'hooks', 'hooks.json')), { modules: ['./register.ts'] });
   const codex = handlers(json(join(PLUGIN, 'hooks.codex.json')).hooks);
   assert.deepEqual(codex, [{ type: 'mcp_tool', server, tool: 'turn_reminder', timeout: 10 }]);
 });
@@ -75,7 +85,7 @@ test('the ChatGPT app matcher takes the production app\'s Octopad tools and noth
 // one: the helper runs claude-session.cmd first, which exits 0, and the command for macOS and
 // Linux begins with set -f, which cmd.exe fails on, so cmd.exe never looks for a program there.
 test('the session hook runs claude-session.sh; the headersHelper runs claude-session.cmd, then claude-session.sh where that cannot run', () => {
-  const entries = (manifests.claude.hooks.SessionStart ?? []).filter((entry) => entry.matcher === undefined);
+  const entries = (claudeHooks.SessionStart ?? []).filter((entry) => entry.matcher === undefined);
   assert.deepEqual(entries, [{ hooks: [{ type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.sh" hook; exit 0', shell: 'bash', timeout: 10 }] }]);
   const server = json(join(PLUGIN, '.mcp.json')).mcpServers.octopad;
   assert.equal(server.headersHelper, '"${CLAUDE_PLUGIN_ROOT}/claude-session/claude-session.cmd" header || ( set -f && cd -P -- "${CLAUDE_PLUGIN_ROOT}/claude-session" && /bin/sh ./claude-session.sh header )');
@@ -95,7 +105,7 @@ test('the session hook runs claude-session.sh; the headersHelper runs claude-ses
 // where another user of the machine can put a program (sh.cmd, sh.bat, sh.exe). A hook that names
 // "shell": "bash" never runs there: Claude Code refuses it before it starts any program.
 test('every command hook asks for bash, so Claude Code never runs it in PowerShell', () => {
-  const commands = Object.values(manifests.claude.hooks)
+  const commands = Object.values(claudeHooks)
     .flatMap((entries) => entries.flatMap((entry) => entry.hooks))
     .filter((hook) => hook.type === 'command');
   assert.equal(commands.length, 3);
@@ -107,7 +117,7 @@ test('every command hook asks for bash, so Claude Code never runs it in PowerShe
 });
 
 test('the desktop pane hook runs after the Claude app Browser pane loads a page, lists, selects or opens its tabs, after show_pane, and after Octopad calls, in Claude Code only', () => {
-  const entries = manifests.claude.hooks.PostToolUse ?? [];
+  const entries = claudeHooks.PostToolUse ?? [];
   const matcher = 'mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__browser_batch|mcp__Claude_Browser__tabs_context|mcp__Claude_Browser__tabs_select|mcp__Claude_Browser__tabs_create|mcp__ccd_view__show_pane|mcp__plugin_octopad_octopad__.*';
   // The other PostToolUse entry reports a skill opening (matcher `Skill`).
   assert.deepEqual(entries.map((entry) => entry.matcher).sort(), ['Skill', matcher]);
@@ -135,23 +145,24 @@ test('the desktop pane hook runs after the Claude app Browser pane loads a page,
 
 test('the moment hooks call turn_reminder with their event; Codex runs the compact call and the sub-agent start', () => {
   const server = `plugin:${manifests.claude.name}:${Object.keys(json(join(PLUGIN, '.mcp.json')).mcpServers)[0]}`;
-  const call = (input, extra = {}) => ({ type: 'mcp_tool', ...extra, server, tool: 'turn_reminder', timeout: 10, input });
+  const call = (input, timeout = 10) => ({ type: 'mcp_tool', server, tool: 'turn_reminder', timeout, input });
   const agent = { agent_id: '${agent_id}' };
   const expected = {
-    PreToolUse: [
-      { matcher: 'Bash', hooks: [call({ event: 'pr_create', command: '${tool_input.command}', ...agent }, { if: 'Bash(gh pr create *)' })] },
-    ],
     SubagentStart: [{ hooks: [call({ event: 'subagent_start', ...agent })] }],
-    SubagentStop: [{ hooks: [call({ event: 'subagent_stop', ...agent })] }],
+    // Octopad answers nothing when a sub-agent ends, a skill opens or a message comes: the call only has to reach it.
+    SubagentStop: [{ hooks: [call({ event: 'subagent_stop', ...agent }, 2)] }],
     PreCompact: [{ hooks: [call({ event: 'pre_compact', ...agent })] }],
   };
-  for (const [event, entries] of Object.entries(expected)) assert.deepEqual(manifests.claude.hooks[event], entries, event);
+  for (const [event, entries] of Object.entries(expected)) assert.deepEqual(claudeHooks[event], entries, event);
+  // No hook sends a shell command: Claude Code's `if` filter runs a hook on commands it cannot split, whatever they
+  // run. The mod reads the command on the machine and asks Octopad only about a pull request (register.test.ts).
+  assert.equal(claudeHooks.PreToolUse, undefined);
   // No hook runs at the end of a turn, and none before a sub-agent launch.
-  assert.equal(manifests.claude.hooks.Stop, undefined);
-  const compact = (manifests.claude.hooks.SessionStart ?? []).filter((entry) => entry.matcher === 'compact');
+  assert.equal(claudeHooks.Stop, undefined);
+  const compact = (claudeHooks.SessionStart ?? []).filter((entry) => entry.matcher === 'compact');
   assert.deepEqual(compact, [{ matcher: 'compact', hooks: [call({ event: 'session_compact', ...agent })] }]);
-  const skill = (manifests.claude.hooks.PostToolUse ?? []).filter((entry) => entry.matcher === 'Skill');
-  assert.deepEqual(skill, [{ matcher: 'Skill', hooks: [call({ event: 'skill_opened', skill: '${tool_input.skill}', ...agent })] }]);
+  const skill = (claudeHooks.PostToolUse ?? []).filter((entry) => entry.matcher === 'Skill');
+  assert.deepEqual(skill, [{ matcher: 'Skill', hooks: [call({ event: 'skill_opened', skill: '${tool_input.skill}', ...agent }, 2)] }]);
   // Codex's SessionStart event carries no agent_id, and a placeholder Codex cannot fill fails the
   // hook, so that entry sends the event alone; its SubagentStart event carries one, and its
   // session_id, which names the root conversation, since that hook's call names only the sub-agent's thread.

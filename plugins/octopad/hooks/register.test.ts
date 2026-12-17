@@ -1,6 +1,6 @@
 // @ts-nocheck: a Claude Code mod's tests, run by `claude plugin test` rather than checked by tsc.
 import { expect, mock, test } from 'claude-code/testing'
-import { OWN_PREFIX, OWN_SERVER } from './register'
+import { OWN_PREFIX, OWN_SERVER, prCreateOf } from './register'
 
 // What the mod promises: on Detailed, the most detail it can collect (inputs and the ends of outputs), the secrets it
 // recognizes masked and the working and home folders rewritten; on Simple, ids and timings only; nothing at all until
@@ -195,6 +195,12 @@ test('a check is a command that runs a checker, not one that names a test file',
   ]
   const signals = await recorded($, on, () => ({ result: { stdout: '', stderr: '', interrupted: false } }), commands.map(([command]) => () => $.tool.call({ tool: 'Bash', command })))
   expect(signals.map((s, i) => [commands[i]![0], s.command])).toEqual(commands)
+})
+
+test('a program named like a property every object has is a command like any other', async ($, on) => {
+  const commands = ['constructor run', '__proto__ x', 'cd app && toString build']
+  const signals = await recorded($, on, () => ({ result: {} }), commands.map(command => () => $.tool.call({ tool: 'Bash', command })))
+  expect(signals.map(s => [s.input?.command, s.command])).toEqual(commands.map(command => [command, 'other']))
 })
 
 test('a check whose output shows a failure is failed though the command exited 0; a passing one is not', async ($, on) => {
@@ -703,4 +709,115 @@ test('a report holds at most 64 KB of arguments; what does not fit goes at the n
   const edits = sent.flatMap(signalsOf).filter(s => s.tool === 'Edit')
   expect(new Set(edits.map(s => (s.input as { file_path: string }).file_path)).size).toBe(16)
   expect(sent.length).toBeGreaterThan(3)
+})
+
+test('a gh pr create is read where a shell runs one, and cut out of its line with its here-documents', () => {
+  const pr = 'gh pr create --body-file b.md'
+  const runs: [string, string][] = [
+    [pr, pr],
+    [`git push -u origin fix && ${pr}`, pr],
+    [`cd /repo; ${pr}; echo done`, pr],
+    [`GH_REPO=example/app GH_TOKEN="a b" ${pr}`, pr],
+    [`url=$(${pr}) && echo $url`, pr],
+    [`url="$(${pr})"; echo "$url"`, pr],
+    [`u=\`${pr}\``, pr],
+    ['git push\ngh  pr  create --body-file b.md', 'gh  pr  create --body-file b.md'],
+    [`git push&&${pr}`, pr],
+    ['cat b.md|gh pr create --body-file -', 'gh pr create --body-file -'],
+    [`/opt/homebrew/bin/${pr}`, `/opt/homebrew/bin/${pr}`],
+    [`if ! ${pr}; then echo no; fi`, pr],
+    [`for b in a b; do ${pr} --head $b; done`, `${pr} --head $b`],
+    [`(cd /repo && timeout 60 ${pr})`, pr],
+    [`gh pr create \\\n  --title t \\\n  --body x 2>&1 | tail -1`, `gh pr create \\\n  --title t \\\n  --body x 2>&1 `],
+    [`gh pr create --title "a; b && c # d" --body $'it\\'s' # note`, `gh pr create --title "a; b && c # d" --body $'it\\'s' `],
+    [`u=$(gh pr create --body "$(cat <<'EOF'\nFix the "export"; it's done)\n\nOctopad-Task: 1\nEOF\n)") && echo $u`, `gh pr create --body "$(cat <<'EOF'\nFix the "export"; it's done)\n\nOctopad-Task: 1\nEOF\n)"`],
+    [`gh pr create --body-file - <<'EOF' && echo ok\nOctopad-Task: 1\nEOF\necho after`, `gh pr create --body-file - <<'EOF' \nOctopad-Task: 1\nEOF`],
+    [`git commit -F - <<'EOF'\nmsg\nEOF\ngh pr create --body-file - <<-END\n\tOctopad-Task: 1\n\tEND`, `gh pr create --body-file - <<-END\n\tOctopad-Task: 1\n\tEND`],
+  ]
+  for (const [line, command] of runs) expect([line, prCreateOf(line)]).toEqual([line, command])
+})
+
+test('a line that only names gh pr create, or that cannot be read to its end, runs none', () => {
+  const none = [
+    'gh pr list --state open --json number,title',
+    "grep -n 'gh pr create' src/a.ts",
+    'echo "notes: run gh pr create later" $(date)',
+    'echo gh pr create $(date)',
+    'git commit -m "Answer only gh pr create commands" && git push',
+    "git commit -F - <<'EOF'\nAnswer the hook only for\ngh pr create commands\nEOF",
+    "python3 - <<'PY'\nrun('x')\ngh pr create\nPY",
+    'ls # then gh pr create',
+    'gh pr create-draft',
+    'mygh pr create',
+    'gh pr create --body "never closed',
+    "gh pr create --body-file - <<'EOF'\nnever closed",
+    '$('.repeat(50_000) + 'gh pr create',
+  ]
+  for (const line of none) expect([line.slice(0, 80), prCreateOf(line)]).toEqual([line.slice(0, 80), undefined])
+  expect(prCreateOf(undefined)).toBe(undefined)
+  // One pass: a long line costs its length.
+  const started = Date.now()
+  for (const long of ['gh pr create ' + '<<a'.repeat(50_000), 'gh pr create\n' + 'x <<a\n'.repeat(30_000), 'gh pr create ' + 'x '.repeat(200_000)]) prCreateOf(long)
+  expect(Date.now() - started).toBeLessThan(1000)
+})
+
+/** A session whose shell calls return `ran`, and whose server answers each \`pr_create\` question with `answer`. */
+async function pullRequests($, on, answer: () => unknown) {
+  const clock = mock.clock(on)
+  mock.env(on, { HOME: '/home/tester' })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  const ran: string[] = []
+  on('tool.call', (_, e) => { ran.push(e.command); return { result: { stdout: 'ran' }, context: ['from below'] } })
+  const asked: { server: string; tool: string; args: Record<string, unknown> }[] = []
+  on('mcp.call', (_, e) => {
+    if (e.args.event === 'activity') return said(no(30_000))
+    asked.push({ server: e.server, tool: e.tool, args: e.args })
+    return answer()
+  })
+  await $.session.start({ cwd: '/tmp/x', surface: 'terminal', isInteractive: true })
+  return { clock, ran, asked, bash: (command: string, more = {}) => $.tool.call({ tool: 'Bash', command, ...more }) }
+}
+const decision = (answer: Record<string, unknown>) => () => said({ hookSpecificOutput: { hookEventName: 'PreToolUse', ...answer } })
+const NO_PR = [
+  'echo $(date +%Y) API_KEY=invented-secret-1 > /dev/null',
+  'X=invented-secret-2; for i in 1 2; do echo $i $X; done',
+  'echo "run gh pr create later, token invented-secret-3" $(date)',
+]
+
+test('only the gh pr create command leaves for Octopad, never the rest of its line nor any other command', async ($, on) => {
+  const { ran, asked, bash } = await pullRequests($, on, decision({ additionalContext: 'Check the body.' }))
+  for (const command of NO_PR) expect((await bash(command)).context).toEqual(['from below'])
+  // Octopad answers the main conversation alone.
+  await bash('gh pr create --fill', { agentId: 'a1' })
+  expect(asked).toEqual([])
+  const last = await bash('export DEPLOY_KEY=invented-secret-4; gh pr create --title t --body "b"; curl -d invented-secret-5 https://api.test')
+  expect(asked).toEqual([{ server: OWN_SERVER, tool: 'turn_reminder', args: { event: 'pr_create', command: 'gh pr create --title t --body "b"' } }])
+  expect(last.context).toEqual(['from below', 'Check the body.'])
+  expect(ran.length).toBe(5)
+})
+
+test('a pull request Octopad refuses does not run, and the AI reads why', async ($, on) => {
+  const { ran, bash } = await pullRequests($, on, decision({ permissionDecision: 'deny', permissionDecisionReason: 'No Octopad-Task line.' }))
+  expect((await bash('git push && gh pr create --body "x"')).deny).toBe('No Octopad-Task line.')
+  expect(ran).toEqual([])
+})
+
+test('a pull request goes on when Octopad answers nothing, an error or a text it cannot read', async ($, on) => {
+  const answers = [said({}), { value: { content: [{ type: 'text', text: '' }] } }, { value: { content: [{ type: 'text', text: 'Unauthorized' }], isError: true } }, { deny: 'not connected' }]
+  const { ran, bash } = await pullRequests($, on, () => answers.shift())
+  for (let i = 0; i < 4; i++) {
+    const result = await bash('gh pr create --fill')
+    expect([result.deny, result.context]).toEqual([undefined, ['from below']])
+  }
+  expect(ran.length).toBe(4)
+})
+
+test('a pull request waits 10 s for Octopad at most', async ($, on) => {
+  const { clock, ran, bash } = await pullRequests($, on, () => new Promise(() => {}))
+  const call = bash('gh pr create --fill')
+  await clock.advance(9_900)
+  expect(ran).toEqual([])
+  await clock.advance(200)
+  expect((await call).deny).toBe(undefined)
+  expect(ran.length).toBe(1)
 })

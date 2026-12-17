@@ -14,7 +14,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PLUGIN = join(ROOT, 'plugins', 'octopad');
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-const hooks = json(join(PLUGIN, '.claude-plugin', 'plugin.json')).hooks;
+const hooks = json(join(PLUGIN, 'hooks', 'hooks.json')).hooks;
 const commandOf = (entries, file) =>
   entries.flatMap((entry) => entry.hooks).find((hook) => hook.type === 'command' && hook.command.includes(file)).command;
 
