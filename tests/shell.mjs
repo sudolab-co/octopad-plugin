@@ -52,7 +52,9 @@ export function helperArgv(command, switches = []) {
   return [join(SYSTEM_ROOT, 'System32', 'cmd.exe'), ['/d', ...switches, '/s', '/c', `"${command}"`], { windowsVerbatimArguments: true }];
 }
 
-// A cleared environment whose temporary folder is `tmp`.
+// A cleared environment whose temporary folder is `tmp`. On Windows, TMP and TEMP reach PowerShell,
+// but Git Bash sets its /tmp once for all its running processes, from the first one: while another
+// Git Bash runs, only TMPDIR moves a script that writes under ${TMPDIR:-/tmp}.
 export function cleanEnv(tmp, extra = {}) {
   if (!WINDOWS) return { PATH: '/usr/bin:/bin', TMPDIR: tmp, ...extra };
   const system32 = join(SYSTEM_ROOT, 'System32');
@@ -62,6 +64,7 @@ export function cleanEnv(tmp, extra = {}) {
     PATH: [system32, SYSTEM_ROOT, join(system32, 'WindowsPowerShell', 'v1.0')].join(';'),
     TMP: tmp,
     TEMP: tmp,
+    TMPDIR: tmp,
     ...extra,
   };
 }

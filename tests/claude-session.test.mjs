@@ -20,8 +20,9 @@ const OWNER = join(ROOT, 'tests', 'owner.mjs');
 // The records folder is named after the user: its uid, or on Windows its SID.
 const USER = WINDOWS ? powershell('[Security.Principal.WindowsIdentity]::GetCurrent().User.Value').trim() : String(process.getuid());
 const NO_HEADER = '{}\n';
-// The longest a header may take without waiting for the hook: PowerShell alone takes about half a second.
-const AT_ONCE_MS = WINDOWS ? 3000 : 100;
+// The longest a header may take without waiting for the hook, on a busy machine too: the wait is at least 2 seconds
+// on macOS and Linux, and on Windows PowerShell alone takes about half a second.
+const AT_ONCE_MS = WINDOWS ? 3000 : 1000;
 // The helper's stderr: nothing on Windows, where cmd.exe runs claude-session.cmd; on macOS and
 // Linux, at most the shell's line for that file, which is not executable there (zsh words it
 // "permission denied: <file>").
