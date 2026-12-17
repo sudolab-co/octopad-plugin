@@ -1,5 +1,11 @@
 # Changelog
 
+## 48.7.0 - Unreleased
+
+- Antigravity: each text the AI writes, runs or reads back is masked before it is shortened, so a secret that falls where a long text is cut no longer reaches your Desktop in part.
+- Antigravity and Codex: a report that ends after your AI opened the Desktop again no longer keeps that Desktop from showing what the AI does. The two hooks now share one module, `hooks/activity-report.mjs`.
+- Codex: when Octopad does not answer, the AI waits 2 seconds at most at each of your messages and after a compaction, instead of 10. A first message sent before Codex has connected to Octopad can show the hook as failed; the message still goes through.
+
 ## 48.6.0 - Unreleased
 
 - Claude Code: your shell commands are read on your machine before a pull request, and Octopad receives only the `gh pr create` command itself, no longer the whole command line. The plugin's mod does this in place of a hook, and Octopad's reminder and refusal stay. Where Claude Code does not run the mod, Octopad no longer checks the pull request.
