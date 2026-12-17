@@ -1,6 +1,6 @@
 // @ts-nocheck: a Claude Code mod's tests, run by `claude plugin test` rather than checked by tsc.
 import { expect, mock, test } from 'claude-code/testing'
-import { OWN_PREFIX, OWN_SERVER, prCreateOf } from './register'
+import { OWN_PREFIX, OWN_SERVER, inputOf, outputOf, prCreateOf } from './register'
 
 // What the mod promises: on Detailed, the most detail it can collect (inputs and the ends of outputs), the secrets it
 // recognizes masked and the working and home folders rewritten; on Simple, ids and timings only; nothing at all until
@@ -290,6 +290,44 @@ test('a text too long to mask whole is cut at line breaks, so no secret loses th
   expect(signals[0]!.output?.startsWith('{"stdout":"LOG_LEVEL=info\\n')).toBe(true)
   expect(signals[0]!.output?.includes('API_KEY_LAST=•••')).toBe(true)
   expect(signals[1]!.output?.includes('word')).toBe(false)
+})
+
+test('a secret of any kind and length that a cut before masking crosses leaves no part of itself', () => {
+  // Texts made mostly of long secrets, so that masking shortens them enough to bring each cut into the part kept.
+  const fill = (n: number) => {
+    let out = ''
+    for (let i = 0; out.length + 200 <= n; i++) out += `API_KEY_${String(i).padStart(3, '0')}=${'Zq9'.repeat(70)}`.slice(0, 199) + '\n'
+    const left = n - out.length
+    return out + (left >= 16 ? `API_KEY_END=${'Z'.repeat(left - 13)}\n` : left > 0 ? `${'x'.repeat(left - 1)}\n` : '')
+  }
+  const kinds: [string, (v: string) => string][] = [
+    ['assignment', v => `DB_PASSWORD=${v}`],
+    ['JSON field', v => `  "password": "${v}",`],
+    ['single-quoted field', v => `  'api_key': '${v}',`],
+    ['address', v => `DATABASE_URL=postgres://deploy:${v}@db.example.test/app`],
+    ['header', v => `Authorization: Bearer ${v}`],
+    ['flag', v => `deploy --token ${v}`],
+    ['GitHub token', v => fake('gh', 'p_') + v],
+    ['Anthropic key', v => fake('sk-', 'ant-') + v],
+  ]
+  for (const size of [20, 60, 200, 1000]) {
+    const value = 'Inv3ntSecr3t'.repeat(90).slice(0, size)
+    const pieces = Array.from({ length: size - 4 }, (_, i) => value.slice(i, i + 5))
+    const leaks = (text: string) => {
+      const sent = JSON.stringify([inputOf({ tool: 'Write', content: text }), outputOf(text, 'Bash')])
+      return pieces.some(piece => sent.includes(piece))
+    }
+    for (const [kind, line] of kinds) {
+      const target = line(value)
+      const at = target.indexOf(value)
+      expect([kind, size, 'whole', leaks(`${target}\n`)]).toEqual([kind, size, 'whole', false])
+      // The cut falls at offset k of the secret's line: in its name, on either side of its value's start, in its value.
+      for (const k of new Set([1, at - 1, at, at + 1, at + Math.floor(size / 2), target.length - 1, target.length])) {
+        expect([kind, size, k, 'start', leaks(fill(8000 - k) + target + '\n' + fill(20_000))]).toEqual([kind, size, k, 'start', false])
+        expect([kind, size, k, 'end', leaks(fill(20_000) + target + '\n' + fill(8000 - (target.length + 1 - k)))]).toEqual([kind, size, k, 'end', false])
+      }
+    }
+  }
 })
 
 test('a service role key, a credentials object and a long refusal are masked or cut; a JSON title named for a key is kept', async ($, on) => {
