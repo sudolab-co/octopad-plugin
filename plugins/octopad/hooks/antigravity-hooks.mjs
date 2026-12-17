@@ -7,32 +7,29 @@
  *    conversation, appends the non-blocking pull request reminder to the command's output (`overwriteResult`).
  * 3. `PostToolUse` on local tools in the main conversation (`run_command`, `write_file`, `edit_file`, `read_file`,
  *    `search_web`): spawns a detached background worker (never blocking on HTTP, never writing tool payloads to disk)
- *    that reports local actions to the person's Octopad Desktop through `POST /activity/antigravity`, masked and
- *    classified by the Claude Code mod's own functions (`register.ts`, beside this file).
+ *    that reports local actions to the person's Octopad Desktop through `POST /activity/antigravity`, masked, then cut,
+ *    and classified by the Claude Code mod's own functions (`register.ts`, beside this file).
  *
- * Authentication of activity reports mirrors `codex-activity.mjs`: SHA-256 of the conversation id plus the Desktop
- * conversation key read from the answer to this plugin server's own `desktop` `open` call. Until a key is read, no
- * request is sent; before sending content, the worker asks with no content first and sends only while the Desktop is
- * open on Detailed mode.
+ * Activity reports go as the Codex hook's do (`activity-report.mjs`, beside this file): SHA-256 of the conversation id
+ * plus the Desktop conversation key read from the answer to this plugin server's own `desktop` `open` call. Until a key
+ * is read, no request is sent; before sending content, the worker asks with no content first and sends only while the
+ * Desktop is open on Detailed mode.
  *
  * Always drains stdin, writes only valid Antigravity hook JSON on stdout (and nothing in background `send` mode),
  * prints nothing to stderr, and exits 0.
  */
 import { spawn } from 'node:child_process'
-import { createHash, randomBytes } from 'node:crypto'
-import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { canImportMod, conversationOf, keepKey, linkKey, mergeState, privateFolder, readState, report } from './activity-report.mjs'
 
-const UNTIL_MS = 30_000
-const REQUEST_MS = 5_000
-const BATCH_MAX = 40_000
+export { batchOf } from './activity-report.mjs'
+
 const FILES_MAX = 20
-const STALE_MS = 24 * 60 * 60_000
+const EDIT_MAX = 500
 const STDIN_MAX = 2 * 1024 * 1024
-const PIPE_MAX_BYTES = 14_000
-const PIPE_FIELD_MAX = 4_000
 
 const ACTIVITY_TOOLS = new Set(['run_command', 'write_file', 'edit_file', 'read_file', 'search_web'])
 const EXIT_ENVELOPE = /^Command exited with code (\d+)\.\r?\n(?:\r?\nCommand output:\r?\n)?/
@@ -199,9 +196,8 @@ function parseArgs(value) {
 }
 
 /**
- * The conversation key in the answer to a `desktop` `open` call on this plugin's own Octopad server: the `session`
- * of the Desktop link Octopad wrote there. Null for any other call, error, missing server name, or answer naming
- * more than one session.
+ * The conversation key in the answer to a `desktop` `open` call on this plugin's own Octopad server. Null for any
+ * other call, error, missing server name or answer (linkKey).
  */
 export function keyOf(payload, expectedServer) {
   if (!payload || payload.error || typeof expectedServer !== 'string' || !expectedServer) return null
@@ -212,11 +208,7 @@ export function keyOf(payload, expectedServer) {
   if (args.ToolName !== 'desktop') return null
   const callArgs = parseArgs(args.Arguments)
   if (callArgs.action !== 'open') return null
-  const text = typeof payload.result === 'string' ? payload.result : JSON.stringify(payload.result ?? '')
-  const keys = new Set()
-  for (const m of text.matchAll(/session=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-f-])/gi)) keys.add(m[1].toLowerCase())
-  const key = /\/(?:desktop\?|auth\/desktop\?org=[0-9a-f-]{36}&)session=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-f-])/i.exec(text)?.[1].toLowerCase() ?? null
-  return key && keys.size === 1 ? key : null
+  return linkKey(payload.result)
 }
 
 /** Whether a PostToolUse payload is a non-error Octopad MCP call to this plugin's own server. */
@@ -227,71 +219,16 @@ export function isOwnOctopadCall(payload, expectedServer) {
   return typeof expectedServer === 'string' && expectedServer.length > 0 && args.ServerName === expectedServer
 }
 
-function ends(text, max) {
-  if (typeof text !== 'string' || text.length <= max) return text
-  const half = Math.floor(max / 2)
-  return `${text.slice(0, half)}\n…\n${text.slice(text.length - half)}`
-}
-
 /**
- * Trim a PostToolUse payload before piping it to the detached background worker so stdin stays within
- * `PIPE_MAX_BYTES` (avoiding OS pipe buffer stalls), drops unused tool results, and never pipes `read_file` content.
+ * What the background worker needs of a PostToolUse payload: each text whole, never cut here. What marks a secret
+ * stands around it (its name, its quotes, its first letters), so the worker masks a text first and cuts it after, in
+ * the mod's own order (`mask` in `register.ts`). A file read keeps only its line counts, so no file content is piped.
  */
-export function trimForPipe(payload) {
+export function forWorker(payload) {
   const tc = payload?.toolCall
-  if (!tc || typeof tc !== 'object') return null
-  const name = tc.name
-  if (!ACTIVITY_TOOLS.has(name)) return null
-  const args = tc.args && typeof tc.args === 'object' ? tc.args : {}
-  const build = (fieldMax, editMax, maxEdits) => {
-    const trimmedArgs = {}
-    let writeLines
-    if (name === 'run_command') {
-      if (typeof args.CommandLine === 'string') trimmedArgs.CommandLine = ends(args.CommandLine, fieldMax)
-      if (typeof args.toolSummary === 'string') trimmedArgs.toolSummary = ends(args.toolSummary, 500)
-    } else if (name === 'write_file') {
-      if (typeof args.Path === 'string') trimmedArgs.Path = args.Path
-      if (typeof args.Content === 'string') {
-        writeLines = lineCount(args.Content)
-        trimmedArgs.Content = ends(args.Content, fieldMax)
-      }
-    } else if (name === 'edit_file') {
-      if (typeof args.Path === 'string') trimmedArgs.Path = args.Path
-      if (typeof args.Target === 'string') trimmedArgs.Target = ends(args.Target, fieldMax)
-      if (typeof args.Replacement === 'string') trimmedArgs.Replacement = ends(args.Replacement, fieldMax)
-      if (Array.isArray(args.Edits)) {
-        trimmedArgs.Edits = args.Edits.slice(0, maxEdits).map((one) => ({
-          Target: typeof one?.Target === 'string' ? ends(one.Target, editMax) : '',
-          Replacement: typeof one?.Replacement === 'string' ? ends(one.Replacement, editMax) : '',
-        }))
-      }
-    } else if (name === 'read_file') {
-      if (typeof args.Path === 'string') trimmedArgs.Path = args.Path
-      if (typeof args.StartLine === 'number') trimmedArgs.StartLine = args.StartLine
-      if (typeof args.EndLine === 'number') trimmedArgs.EndLine = args.EndLine
-    } else if (name === 'search_web') {
-      if (typeof args.query === 'string') trimmedArgs.query = ends(args.query, Math.min(fieldMax, 1_000))
-    }
-    const result = name === 'read_file'
-      ? readMeta(payload.result, args)
-      : (name === 'run_command' && typeof payload.result === 'string' ? ends(payload.result, fieldMax) : '')
-    return {
-      hookEventName: 'PostToolUse',
-      conversationId: payload.conversationId,
-      rootConversationId: payload.rootConversationId,
-      cwd: typeof payload.cwd === 'string' ? payload.cwd : '',
-      error: typeof payload.error === 'string' ? ends(payload.error, 500) : '',
-      result,
-      ...(writeLines !== undefined ? { _writeLines: writeLines } : {}),
-      toolCall: { id: typeof tc.id === 'string' ? tc.id : '', name, args: trimmedArgs },
-    }
-  }
-  for (const [fieldMax, editMax, maxEdits] of [[PIPE_FIELD_MAX, 500, FILES_MAX], [1_500, 200, 10], [400, 80, 5], [120, 40, 2]]) {
-    const candidate = build(fieldMax, editMax, maxEdits)
-    if (Buffer.byteLength(JSON.stringify(candidate), 'utf8') <= PIPE_MAX_BYTES) return candidate
-  }
-  const minimal = build(0, 0, 1)
-  return Buffer.byteLength(JSON.stringify(minimal), 'utf8') <= PIPE_MAX_BYTES ? minimal : null
+  if (!tc || typeof tc !== 'object' || !ACTIVITY_TOOLS.has(tc.name)) return null
+  const result = tc.name === 'read_file' ? readMeta(payload.result, tc.args) : tc.name === 'run_command' ? payload.result : ''
+  return { ...payload, hookEventName: 'PostToolUse', result }
 }
 
 /**
@@ -329,19 +266,22 @@ export function signalsOf(payload, mod, now) {
     const content = typeof args.Content === 'string' ? args.Content : ''
     const e = { tool: 'Write', file_path: filePath, content }
     const s = build({ id, kind: 'edit', tool: 'Write' }, e, undefined)
-    s.lines = typeof payload._writeLines === 'number' ? payload._writeLines : lineCount(content)
+    s.lines = lineCount(content)
     if (payload.error) s.failed = true
     return [s]
   }
   if (tc.name === 'edit_file') {
     const filePath = typeof args.Path === 'string' ? args.Path : ''
     if (!filePath) return []
-    const edits = Array.isArray(args.Edits) && args.Edits.length > 0
-      ? args.Edits.slice(0, FILES_MAX).map((one) => ({ old_string: typeof one?.Target === 'string' ? one.Target : '', new_string: typeof one?.Replacement === 'string' ? one.Replacement : '' }))
-      : [{ old_string: typeof args.Target === 'string' ? args.Target : '', new_string: typeof args.Replacement === 'string' ? args.Replacement : '' }]
+    const listed = Array.isArray(args.Edits) && args.Edits.length > 0
+    const edits = (listed ? args.Edits.slice(0, FILES_MAX) : [args])
+      .map((one) => ({ old_string: typeof one?.Target === 'string' ? one.Target : '', new_string: typeof one?.Replacement === 'string' ? one.Replacement : '' }))
     return edits.map((one, n) => {
       const e = { tool: 'Edit', file_path: filePath, old_string: one.old_string, new_string: one.new_string }
       const s = build({ id: edits.length === 1 ? id : `${id}-${n}`, kind: 'edit', tool: 'Edit' }, e, undefined)
+      // A long list of edits all fits in one batch: each masked text is cut to its ends, with the mark the server reads
+      // as "not whole".
+      if (listed) for (const key of ['old_string', 'new_string']) if (s.input[key].length > EDIT_MAX) s.input[key] = `${s.input[key].slice(0, EDIT_MAX / 2)}\n…\n${s.input[key].slice(-EDIT_MAX / 2)}`
       if (payload.error) s.failed = true
       return s
     })
@@ -373,15 +313,6 @@ export function signalsOf(payload, mod, now) {
   return []
 }
 
-/** The batch of a call's signals as the server reads it, under BATCH_MAX: outputs go first, then the last signals. */
-export function batchOf(signals) {
-  let kept = signals
-  let batch = JSON.stringify({ v: 1, signals: kept })
-  if (Buffer.byteLength(batch) > BATCH_MAX) { kept = kept.map(({ output: _output, ...rest }) => rest); batch = JSON.stringify({ v: 1, signals: kept }) }
-  while (Buffer.byteLength(batch) > BATCH_MAX && kept.length > 0) { kept = kept.slice(0, -1); batch = JSON.stringify({ v: 1, signals: kept }) }
-  return kept.length > 0 ? batch : null
-}
-
 /**
  * The plugin's own Antigravity MCP server, derived from `.antigravity-plugin/plugin.json` (or `plugin.json`) and
  * `mcp_config.json`. Antigravity registers plugin MCP servers as `${pluginName}_${serverKey}`.
@@ -400,84 +331,14 @@ export function ownServer(root) {
 
 /**
  * Private per-plugin state folder, preferring `PLUGIN_DATA` and falling back only to a user-home private directory
- * (`~/.gemini/antigravity/plugin-data/<pluginName>/antigravity-hooks`), never `/tmp`. Verifies ownership on Unix.
+ * (`~/.gemini/antigravity/plugin-data/<pluginName>/antigravity-hooks`), never `/tmp`.
  */
 export function stateFolder(pluginName, now) {
   const safeName = String(pluginName || 'octopad').replace(/[^A-Za-z0-9_-]/g, '_')
   const base = process.env.PLUGIN_DATA
     ? join(process.env.PLUGIN_DATA, 'antigravity-hooks')
     : join(homedir(), '.gemini', 'antigravity', 'plugin-data', safeName, 'antigravity-hooks')
-  if (process.platform !== 'win32' && typeof process.getuid === 'function') {
-    try {
-      const existing = lstatSync(base)
-      if (existing.isSymbolicLink() || !existing.isDirectory() || existing.uid !== process.getuid()) return null
-    } catch { /* will be created below */ }
-  }
-  mkdirSync(base, { recursive: true, mode: 0o700 })
-  if (process.platform !== 'win32' && typeof process.getuid === 'function') {
-    const st = lstatSync(base)
-    if (st.isSymbolicLink() || !st.isDirectory() || st.uid !== process.getuid()) return null
-  }
-  for (const name of readdirSync(base)) {
-    try { if (now - statSync(join(base, name)).mtimeMs > STALE_MS) unlinkSync(join(base, name)) } catch { /* removed concurrently */ }
-  }
-  return base
-}
-
-function readState(file) {
-  try {
-    const s = JSON.parse(readFileSync(file, 'utf8'))
-    return {
-      oriented: s.oriented === true,
-      key: typeof s.key === 'string' ? s.key : null,
-      until: Number(s.until) || 0,
-      next: Number(s.next) || 0,
-    }
-  } catch {
-    return { oriented: false, key: null, until: 0, next: 0 }
-  }
-}
-
-/** Monotonic read-merge-write so concurrent hook processes never clobber `oriented` or `key`. */
-function mergeState(file, patch) {
-  const prev = readState(file)
-  const merged = {
-    oriented: prev.oriented || patch.oriented === true,
-    key: patch.key ?? prev.key,
-    until: patch.until !== undefined ? patch.until : prev.until,
-    next: patch.next !== undefined ? patch.next : prev.next,
-  }
-  const part = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`
-  writeFileSync(part, JSON.stringify(merged), { mode: 0o600, flag: 'wx' })
-  try {
-    renameSync(part, file)
-  } catch (err) {
-    try { unlinkSync(part) } catch { /* already gone */ }
-    throw err
-  }
-  return merged
-}
-
-function supportsRegisterImport() {
-  const [major, minor] = process.versions.node.split('.').map(Number)
-  return major > 22 || (major === 22 && minor >= 18)
-}
-
-async function ask(address, body, now) {
-  try {
-    const answer = await fetch(address, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(REQUEST_MS),
-    })
-    const said = await answer.json()
-    if (answer.ok && said.send === true) return { until: now + UNTIL_MS, next: 0 }
-    const retry = Number(said.retry_ms)
-    return { until: 0, next: now + (Number.isFinite(retry) && retry > UNTIL_MS ? retry : UNTIL_MS) }
-  } catch {
-    return { until: 0, next: now + UNTIL_MS }
-  }
+  return privateFolder(base, now)
 }
 
 async function readStdin() {
@@ -494,7 +355,7 @@ async function readStdin() {
   return Buffer.concat(chunks).toString('utf8')
 }
 
-function spawnSender(trimmed) {
+function spawnSender(payload) {
   const child = spawn(process.execPath, ['--no-warnings', fileURLToPath(import.meta.url), 'send'], {
     detached: true,
     windowsHide: true,
@@ -502,31 +363,15 @@ function spawnSender(trimmed) {
     env: process.env,
   })
   child.stdin.on('error', () => {})
-  child.stdin.end(JSON.stringify(trimmed))
+  child.stdin.end(JSON.stringify(payload))
   child.unref()
 }
 
 async function runBackgroundSend(payload, root) {
-  if (!supportsRegisterImport() || !isMain(payload)) return
+  if (!canImportMod() || !isMain(payload)) return
   const own = ownServer(root)
-  const now = Date.now()
-  const folder = stateFolder(own.pluginName, now)
-  if (!folder) return
-  const session = createHash('sha256').update(payload.conversationId).digest('hex')
-  const file = join(folder, `${session.slice(0, 32)}.json`)
-  let state = readState(file)
-  if (!state.key || now < state.next) return
-  const named = { session, key: state.key }
-  if (now >= state.until) {
-    const ans = await ask(own.address, named, now)
-    state = mergeState(file, ans)
-    if (now >= state.until) return
-  }
-  const mod = await import('./register.ts')
-  const batch = batchOf(signalsOf(payload, mod, now))
-  if (!batch) return
-  const ans = await ask(own.address, { ...named, batch }, Date.now())
-  mergeState(file, ans)
+  const folder = stateFolder(own.pluginName, Date.now())
+  if (folder) await report(conversationOf(folder, payload.conversationId), own.address, (mod, now) => signalsOf(payload, mod, now))
 }
 
 async function main() {
@@ -548,8 +393,7 @@ async function main() {
       const own = ownServer(root)
       const folder = stateFolder(own.pluginName, Date.now())
       if (folder) {
-        const rootDigest = createHash('sha256').update(payload.rootConversationId).digest('hex')
-        const state = readState(join(folder, `${rootDigest.slice(0, 32)}.json`))
+        const state = readState(conversationOf(folder, payload.rootConversationId).file)
         if (state.oriented) {
           process.stdout.write(JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: SUBAGENT_START_TEXT } }] }))
           return
@@ -572,13 +416,12 @@ async function main() {
       process.stdout.write('{}')
       return
     }
-    const session = createHash('sha256').update(payload.conversationId).digest('hex')
-    const file = join(folder, `${session.slice(0, 32)}.json`)
+    const { file } = conversationOf(folder, payload.conversationId)
 
     if (payload.toolCall?.name === 'call_mcp_tool') {
       if (isOwnOctopadCall(payload, own.serverName)) {
         const key = keyOf(payload, own.serverName)
-        if (key) mergeState(file, { oriented: true, key, until: 0, next: 0 })
+        if (key) keepKey(file, key)
         else if (!readState(file).oriented) mergeState(file, { oriented: true })
       }
       process.stdout.write('{}')
@@ -592,9 +435,9 @@ async function main() {
       output = JSON.stringify({ overwriteResult: `${payload.result}\n\n${PR_REMINDER}` })
     }
 
-    if (state.key && now >= state.next && supportsRegisterImport() && ACTIVITY_TOOLS.has(payload.toolCall?.name)) {
-      const trimmed = trimForPipe(payload)
-      if (trimmed) spawnSender(trimmed)
+    if (state.key && now >= state.next && canImportMod()) {
+      const reported = forWorker(payload)
+      if (reported) spawnSender(reported)
     }
 
     process.stdout.write(output)

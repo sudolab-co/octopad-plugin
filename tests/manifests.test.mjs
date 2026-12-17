@@ -68,7 +68,7 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
     { type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', shell: 'bash', timeout: 10 },
   ]);
   const codex = handlers(json(join(PLUGIN, 'hooks.codex.json')).hooks);
-  assert.deepEqual(codex, [{ type: 'mcp_tool', server, tool: 'turn_reminder', timeout: 10 }]);
+  assert.deepEqual(codex, [{ type: 'mcp_tool', server, tool: 'turn_reminder', timeout: 2 }]);
 });
 
 test('the ChatGPT app matcher takes the production app\'s Octopad tools and nothing else', () => {
@@ -170,7 +170,7 @@ test('the moment hooks call turn_reminder with their event; Codex runs the compa
   // PostToolUse is the activity report, a command hook that asks Octopad for no reminder (tests/codex-activity.test.mjs).
   assert.deepEqual(Object.keys(codex), ['UserPromptSubmit', 'SessionStart', 'PostToolUse', 'PreToolUse', 'SubagentStart']);
   const codexServer = Object.keys(json(join(PLUGIN, '.mcp.codex.json')).mcpServers)[0];
-  assert.deepEqual(codex.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'session_compact' } }] }]);
+  assert.deepEqual(codex.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 2, input: { event: 'session_compact' } }] }]);
   assert.deepEqual(codex.SubagentStart, [{ hooks: [{ type: 'mcp_tool', server: codexServer, tool: 'turn_reminder', timeout: 10, input: { event: 'subagent_start', ...agent, session_id: '${session_id}' } }] }]);
   // Codex has no filter on the command: a local script answers before a shell command, and asks Octopad nothing (tests/codex-pr-create.test.mjs).
   // The second entry asks the plugin's server before a call to the ChatGPT app's Octopad tools, whose names
