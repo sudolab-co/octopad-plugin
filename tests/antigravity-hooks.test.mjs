@@ -15,6 +15,7 @@ import {
   SUBAGENT_START_TEXT,
   batchOf,
   commandSucceeded,
+  forWorker,
   invokesPrCreate,
   isMain,
   isOwnOctopadCall,
@@ -24,7 +25,6 @@ import {
   readMeta,
   signalsOf,
   stateFolder,
-  trimForPipe,
   unwrapCommandResult,
 } from '../plugins/octopad/hooks/antigravity-hooks.mjs';
 import * as mod from '../plugins/octopad/hooks/register.ts';
@@ -145,26 +145,67 @@ test('signalsOf maps run_command, write_file, edit_file (single and Edits array)
   assert.deepEqual(signalsOf(toolCall('run_command', { CommandLine: 'ls' }, 'ok', { conversationId: SUB_CONV, rootConversationId: ROOT_CONV }), mod, NOW), []);
 });
 
-test('trimForPipe enforces UTF-8 byte budget, drops unused results and read_file contents, and preserves write_file line count', () => {
-  const bigContent = Array.from({ length: 500 }, (_, i) => `line ${i} ${'x'.repeat(40)}`).join('\n');
-  const trimmedWrite = trimForPipe(toolCall('write_file', { Path: '/a.ts', Content: bigContent }, 'unused result'));
-  assert.equal(trimmedWrite._writeLines, 500);
-  assert.equal(trimmedWrite.result, '');
-  assert.ok(Buffer.byteLength(JSON.stringify(trimmedWrite), 'utf8') <= 14_000);
-
-  // Multi-byte UTF-8 Edits array stays strictly under PIPE_MAX_BYTES (14 KB).
-  const bigEdits = Array.from({ length: 20 }, () => ({ Target: 'é'.repeat(800), Replacement: '😀'.repeat(800) }));
-  const trimmedEdits = trimForPipe(toolCall('edit_file', { Path: '/b.ts', Edits: bigEdits }, 'unused edit result'));
-  assert.equal(trimmedEdits.result, '');
-  assert.ok(Buffer.byteLength(JSON.stringify(trimmedEdits), 'utf8') <= 14_000);
-
-  const trimmedWeb = trimForPipe(toolCall('search_web', { query: 'octopad' }, 'unused web result'));
-  assert.equal(trimmedWeb.result, '');
+test('forWorker keeps each text whole, and drops unused results and read_file contents', () => {
+  const long = Array.from({ length: 500 }, (_, i) => `line ${i} ${'x'.repeat(40)}`).join('\n');
+  const written = forWorker(toolCall('write_file', { Path: '/a.ts', Content: long }, 'unused result'));
+  assert.equal(written.toolCall.args.Content, long);
+  assert.equal(written.result, '');
+  assert.equal(signalsOf(written, mod, NOW)[0].lines, 500);
+  assert.equal(forWorker(toolCall('run_command', { CommandLine: 'cat a.txt' }, long)).result, long);
+  assert.equal(forWorker(toolCall('search_web', { query: 'octopad' }, 'unused web result')).result, '');
 
   const secret = fake('ghp_', '1234567890abcdefghijklmnopqrstuvwx');
-  const trimmedRead = trimForPipe(toolCall('read_file', { Path: '/secret.txt' }, `Showing lines 1-2 of 2\n1: ${secret}\n2: end`));
-  assert.equal(trimmedRead.result, '{"numLines":2,"startLine":1}');
-  assert.ok(!JSON.stringify(trimmedRead).includes(secret));
+  const read = forWorker(toolCall('read_file', { Path: '/secret.txt' }, `Showing lines 1-2 of 2\n1: ${secret}\n2: end`));
+  assert.equal(read.result, '{"numLines":2,"startLine":1}');
+  assert.ok(!JSON.stringify(read).includes(secret));
+
+  assert.equal(forWorker(toolCall('call_mcp_tool', {}, 'x')), null);
+});
+
+test('a long list of edits goes whole in one batch, each text cut to its ends with the mark the server reads as not whole', () => {
+  const edits = Array.from({ length: 20 }, () => ({ Target: 'a'.repeat(3000), Replacement: `${'b'.repeat(1500)}${'c'.repeat(1500)}` }));
+  const signals = signalsOf(toolCall('edit_file', { Path: '/b.ts', Edits: edits }), mod, NOW);
+  assert.equal(JSON.parse(batchOf(signals)).signals.length, 20);
+  assert.equal(signals[0].input.new_string, `${'b'.repeat(250)}\n…\n${'c'.repeat(250)}`);
+});
+
+test('no part of a secret leaves, wherever a cut falls on it', () => {
+  const value = 'Zq7Wm4Xv9Rt2Kd8Lp3Ns6B';
+  const secrets = {
+    'environment password': `DB_PASSWORD=${value}`,
+    'JSON password': `{"password": "${value} two words"}`,
+    'URL password': `postgres://app:${value}@db.example.com/app`,
+    'GitHub token': fake('ghp_', value),
+    'flag password': `deploy --password ${value}`,
+    'bearer token': `Authorization: Bearer ${value}`,
+  };
+  const fields = {
+    'command output': (text) => toolCall('run_command', { CommandLine: 'cat notes.txt' }, text),
+    command: (text) => toolCall('run_command', { CommandLine: text }),
+    summary: (text) => toolCall('run_command', { CommandLine: 'ls', toolSummary: text }),
+    'written file': (text) => toolCall('write_file', { Path: '/a.txt', Content: text }),
+    'edited text': (text) => toolCall('edit_file', { Path: '/a.txt', Target: text, Replacement: text }),
+    'listed edit': (text) => toolCall('edit_file', { Path: '/a.txt', Edits: [{ Target: text, Replacement: text }] }),
+    'web search': (text) => toolCall('search_web', { query: text }),
+  };
+  const pieces = Array.from({ length: value.length - 4 }, (_, i) => value.slice(i, i + 5));
+  const filler = 'a line of ordinary text\n'.repeat(1000);
+  // Where a text is or was cut, from its start or from its end: a listed edit, an output, an input, a text before its
+  // masking.
+  const size = 20_000;
+  for (const cut of [250, 500, 2_000, 4_000, 8_000, size - 8_000, size - 2_000, size - 250]) {
+    for (const [kind, secret] of Object.entries(secrets)) {
+      for (let at = cut - secret.length - 1; at <= cut + 1; at += 4) {
+        const text = `${filler.slice(0, at - 1)}\n${secret}\n${filler.slice(0, size - at - secret.length - 1)}`;
+        for (const [field, call] of Object.entries(fields)) {
+          const signals = signalsOf(forWorker(call(text)), mod, NOW);
+          assert.equal(signals.length, 1);
+          const sent = JSON.stringify(signals);
+          assert.ok(!pieces.some((piece) => sent.includes(piece)), `${kind} in a ${field}, at ${at}, cut at ${cut}`);
+        }
+      }
+    }
+  }
 });
 
 test('keyOf and isOwnOctopadCall match exact <pluginName>_<serverKey> and reject multi-session answers', () => {
@@ -198,21 +239,22 @@ function pluginAt(address, name = 'octopad') {
   const root = mkdtempSync(join(tmpdir(), 'octopad-ag-hook-'));
   mkdirSync(join(root, '.antigravity-plugin'), { recursive: true });
   mkdirSync(join(root, 'hooks'), { recursive: true });
-  cpSync(join(PLUGIN, 'hooks', 'antigravity-hooks.mjs'), join(root, 'hooks', 'antigravity-hooks.mjs'));
-  cpSync(join(PLUGIN, 'hooks', 'register.ts'), join(root, 'hooks', 'register.ts'));
+  for (const name of ['antigravity-hooks.mjs', 'activity-report.mjs', 'register.ts']) cpSync(join(PLUGIN, 'hooks', name), join(root, 'hooks', name));
   writeFileSync(join(root, '.antigravity-plugin', 'plugin.json'), JSON.stringify({ name, version: '47.0.0' }));
   writeFileSync(join(root, 'mcp_config.json'), JSON.stringify({ mcpServers: { [name]: { url: `${address}/mcp` } } }));
   return root;
 }
 
+/** A local server that answers each report with the next of `answers` (the last one again after them); an answer may be
+ *  a promise, for a server slow to answer. */
 async function serverOf(answers) {
   const requests = [];
   const server = createServer((req, res) => {
     let body = '';
     req.on('data', (chunk) => { body += chunk; });
-    req.on('end', () => {
+    req.on('end', async () => {
       requests.push({ url: req.url, body: JSON.parse(body) });
-      const answer = answers[Math.min(requests.length - 1, answers.length - 1)];
+      const answer = await answers[Math.min(requests.length - 1, answers.length - 1)];
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(answer));
     });
   });
@@ -402,6 +444,35 @@ test('background sender honors send:false backoff and fails silent on HTTP error
   // Down server exits 0 with empty stdout/stderr in send mode.
   const downData = mkdtempSync(join(tmpdir(), 'octopad-ag-down-'));
   await runHook(root, downData, 'PostToolUse', toolCall('call_mcp_tool', { ServerName: 'octopad_octopad', ToolName: 'desktop', Arguments: { action: 'open' } }, LINK));
-  const down = await runHook(root, downData, 'send', trimForPipe(toolCall('search_web', { query: 'down' })));
+  const down = await runHook(root, downData, 'send', forWorker(toolCall('search_web', { query: 'down' })));
   assert.deepEqual(down, { code: 0, stdout: '', stderr: '' });
+});
+
+test('a slow report that ends after the AI opened the Desktop again changes nothing of the new one', async () => {
+  // A conversation's Desktop keeps its key as a rule; another key must not bring the old one back either.
+  const OTHER = '99999999-2222-8333-9444-555555555555';
+  const open = (key) => toolCall('call_mcp_tool', { ServerName: 'octopad_octopad', ToolName: 'desktop', Arguments: { action: 'open' } }, LINK.replace(KEY, key));
+  for (const [late, again] of [{ send: true }, { send: false, retry_ms: 120_000 }].flatMap((answer) => [[answer, KEY], [answer, OTHER]])) {
+    let answerNow;
+    const server = await serverOf([new Promise((resolve) => { answerNow = () => resolve(late); }), late]);
+    const root = pluginAt(server.address);
+    const data = mkdtempSync(join(tmpdir(), 'octopad-ag-late-'));
+    try {
+      await runHook(root, data, 'PostToolUse', open(KEY));
+      const slow = runHook(root, data, 'send', forWorker(toolCall('search_web', { query: 'octopad' })));
+      await waitFor(() => server.requests.length === 1);
+      await runHook(root, data, 'PostToolUse', open(again));
+      answerNow();
+      await slow;
+      const kept = join(data, 'antigravity-hooks', `${createHash('sha256').update(ROOT_CONV).digest('hex').slice(0, 32)}.json`);
+      const { oriented, key, until, next } = JSON.parse(readFileSync(kept, 'utf8'));
+      assert.deepEqual({ oriented, key, until, next }, { oriented: true, key: again, until: 0, next: 0 });
+      // The next call asks again at once, with no content.
+      const before = server.requests.length;
+      await runHook(root, data, 'send', forWorker(toolCall('search_web', { query: 'octopad' })));
+      assert.deepEqual(server.requests[before].body, { session: createHash('sha256').update(ROOT_CONV).digest('hex'), key: again });
+    } finally {
+      await server.close();
+    }
+  }
 });

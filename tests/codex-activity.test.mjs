@@ -113,20 +113,21 @@ test("the conversation key is the Desktop link's, read only from the answer to a
 function pluginAt(address) {
   const root = mkdtempSync(join(tmpdir(), 'octopad-codex-hook-'));
   mkdirSync(join(root, 'hooks'));
-  for (const name of ['codex-activity.mjs', 'register.ts']) cpSync(join(PLUGIN, 'hooks', name), join(root, 'hooks', name));
+  for (const name of ['codex-activity.mjs', 'activity-report.mjs', 'register.ts']) cpSync(join(PLUGIN, 'hooks', name), join(root, 'hooks', name));
   writeFileSync(join(root, '.mcp.codex.json'), JSON.stringify({ mcpServers: { octopad: { type: 'http', url: `${address}/mcp` } } }));
   return root;
 }
 
-/** A local server that answers each report with the next of `answers` (the last one again after them). */
+/** A local server that answers each report with the next of `answers` (the last one again after them); an answer may be
+ *  a promise, for a server slow to answer. */
 async function serverOf(answers) {
   const requests = [];
   const server = createServer((req, res) => {
     let body = '';
     req.on('data', (chunk) => { body += chunk; });
-    req.on('end', () => {
+    req.on('end', async () => {
       requests.push({ url: req.url, body: JSON.parse(body) });
-      const answer = answers[Math.min(requests.length - 1, answers.length - 1)];
+      const answer = await answers[Math.min(requests.length - 1, answers.length - 1)];
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(answer));
     });
   });
@@ -216,4 +217,31 @@ test("it stays silent and succeeds whatever happens: a sub-agent's call, a broke
   const [file] = readdirSync(join(data, 'codex-activity'));
   const kept = JSON.parse(readFileSync(join(data, 'codex-activity', file), 'utf8'));
   assert.ok(kept.key === KEY && kept.until === 0 && kept.next > Date.now());
+});
+
+test('a slow report that ends after the AI opened the Desktop again changes nothing of the new one', async () => {
+  // A conversation's Desktop keeps its key as a rule; another key must not bring the old one back either.
+  const OTHER = '99999999-2222-8333-9444-555555555555';
+  for (const [late, again] of [YES, { ...NO, retry_ms: 120_000 }].flatMap((answer) => [[answer, KEY], [answer, OTHER]])) {
+    let answerNow;
+    let asked;
+    const firstAsked = new Promise((resolve) => { asked = resolve; });
+    const server = await serverOf([{ then: (resolve) => { answerNow = () => resolve(late); asked(); } }, late]);
+    const root = pluginAt(server.address);
+    const data = mkdtempSync(join(tmpdir(), 'octopad-codex-data-'));
+    try {
+      await run(root, data, desktop(LINK));
+      const slow = run(root, data, bash('ls', ''));
+      await firstAsked;
+      await run(root, data, desktop(LINK.replace(KEY, again)));
+      answerNow();
+      assert.deepEqual(await slow, SILENT);
+      const kept = JSON.parse(readFileSync(join(data, 'codex-activity', `${digest.slice(0, 32)}.json`), 'utf8'));
+      assert.deepEqual({ key: kept.key, until: kept.until, next: kept.next }, { key: again, until: 0, next: 0 });
+      // The next call asks again at once, with no content.
+      const before = server.requests.length;
+      await run(root, data, bash('ls', ''));
+      assert.deepEqual(server.requests[before].body, { session: digest, key: again });
+    } finally { await server.close(); }
+  }
 });

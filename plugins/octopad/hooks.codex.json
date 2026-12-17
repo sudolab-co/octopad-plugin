@@ -7,7 +7,7 @@
             "type": "mcp_tool",
             "server": "octopad",
             "tool": "turn_reminder",
-            "timeout": 10
+            "timeout": 2
           }
         ]
       }
@@ -20,7 +20,7 @@
             "type": "mcp_tool",
             "server": "octopad",
             "tool": "turn_reminder",
-            "timeout": 10,
+            "timeout": 2,
             "input": {
               "event": "session_compact"
             }
