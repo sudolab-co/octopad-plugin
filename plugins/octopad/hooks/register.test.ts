@@ -274,6 +274,24 @@ test('secrets in JSON fields, field names and Stripe keys are masked, and a long
   expect(signals[1]!.output?.includes('"key_info_title":"Kept"')).toBe(true)
 })
 
+test('a text too long to mask whole is cut at line breaks, so no secret loses the name that marks it', async ($, on) => {
+  const value = fake('Inv3nted-', 'Pa55-Value')
+  // The last 8,000 characters begin with a password's value; its name, DB_PASSWORD=, lies just before them.
+  let rest = `${value}\n`
+  for (let i = 0; rest.length < 8000 - 220; i++) rest += `API_KEY_${i}=${'Zq9'.repeat(65)}\n`
+  rest += `API_KEY_LAST=${'Zq9'.repeat(200)}`.slice(0, 8000 - rest.length)
+  const env = 'LOG_LEVEL=info\n'.repeat(1400) + 'DB_PASSWORD=' + rest
+  const signals = await recorded($, on, e => ({ result: { stdout: e.command === 'cat .env' ? env : 'word '.repeat(5000), stderr: '', interrupted: false } }), [
+    () => $.tool.call({ tool: 'Bash', command: 'cat .env' }),
+    () => $.tool.call({ tool: 'Bash', command: 'cat one-line.txt' }),
+  ])
+  expect(env.indexOf(value)).toBe(env.length - 8000)
+  expect(JSON.stringify(signals).includes(value)).toBe(false)
+  expect(signals[0]!.output?.startsWith('{"stdout":"LOG_LEVEL=info\\n')).toBe(true)
+  expect(signals[0]!.output?.includes('API_KEY_LAST=•••')).toBe(true)
+  expect(signals[1]!.output?.includes('word')).toBe(false)
+})
+
 test('a service role key, a credentials object and a long refusal are masked or cut; a JSON title named for a key is kept', async ($, on) => {
   const secrets = ['sb_secret_' + 'abcdefghijkl', 'hunter2pass', 'refusedsecret']
   const signals = await recorded($, on, e => {
