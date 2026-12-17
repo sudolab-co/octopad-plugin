@@ -1,5 +1,11 @@
 # Changelog
 
+## 48.8.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.3.1: its description now fits in the 1,024 characters Claude reads, so the AI sees every situation that should open the skill, the last ones included. Same situations, in fewer words.
+- Claude Code: the desktop pane hook keeps its lock exclusive on recent Ubuntu versions, whose `mkdir` could let two Octopad plugins installed together both answer one event.
+- This repository now runs the plugin's tests on macOS, Linux and Windows for every pull request. Needs no server change. All four distributions move to 48.8.0.
+
 ## 48.7.0 - Unreleased
 
 - Antigravity: each text the AI writes, runs or reads back is masked before it is shortened, so a secret that falls where a long text is cut no longer reaches your Desktop in part.
