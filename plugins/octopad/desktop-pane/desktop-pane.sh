@@ -27,7 +27,7 @@
 #   such recall, up to 10 minutes, so a session that stays out of sight costs the AI little.
 #   After 5 recalls the note is forgotten: a person who hid the pane or closed the desktop on
 #   purpose is not asked again for the rest of the session.
-# A POSIX mkdir lock and per-event key deduplicate parallel invocations when two Octopad plugins
+# A lock file and a per-event key deduplicate parallel invocations when two Octopad plugins
 # are installed together. A sub-agent's call (an agent_id) gets no recall and changes no note.
 # Without a note folder, the hook exits after reading its input. Always exits 0 with empty
 # stderr, so it can never block or break a tool call or a message.
@@ -107,7 +107,7 @@ fi
 private() { [ -d "$folder" ] && [ ! -L "$folder" ] && [ -O "$folder" ]; }
 
 locked=no
-unlock() { [ "$locked" = yes ] && rmdir "$lock" 2>/dev/null; locked=no; }
+unlock() { [ "$locked" = yes ] && rm -f "$lock" 2>/dev/null; locked=no; }
 trap 'unlock' EXIT
 trap 'unlock; exit 0' HUP INT TERM
 
@@ -118,12 +118,13 @@ lock_mtime() {
   case "$m" in ''|*[!0-9]*) m= ;; esac
 }
 
-# Atomic POSIX directory lock with stale-lock eviction (>5s).
+# Atomic lock file, with stale-lock eviction (>5s). The shell creates it itself: the mkdir of
+# recent Ubuntu versions (uutils) can succeed for two callers at once. An older plugin's lock is a folder.
 acquire_lock() {
   [ -n "$lock" ] && private && [ ! -L "$lock" ] || return 1
   tries=0
   while [ "$tries" -lt 40 ]; do
-    if (umask 077 && mkdir "$lock") 2>/dev/null; then
+    if (umask 077 && set -C && : > "$lock") 2>/dev/null; then
       locked=yes
       return 0
     fi
@@ -136,7 +137,7 @@ acquire_lock() {
         *)
           if [ $((lnow - m)) -gt 5 ]; then
             tries=$((tries + 1))
-            if rmdir "$lock" 2>/dev/null; then
+            if rmdir "$lock" 2>/dev/null || rm -f "$lock" 2>/dev/null; then
               continue
             fi
           fi
