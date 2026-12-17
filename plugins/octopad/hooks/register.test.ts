@@ -733,6 +733,13 @@ test('a gh pr create is read where a shell runs one, and cut out of its line wit
     [`u=$(gh pr create --body "$(cat <<'EOF'\nFix the "export"; it's done)\n\nOctopad-Task: 1\nEOF\n)") && echo $u`, `gh pr create --body "$(cat <<'EOF'\nFix the "export"; it's done)\n\nOctopad-Task: 1\nEOF\n)"`],
     [`gh pr create --body-file - <<'EOF' && echo ok\nOctopad-Task: 1\nEOF\necho after`, `gh pr create --body-file - <<'EOF' \nOctopad-Task: 1\nEOF`],
     [`git commit -F - <<'EOF'\nmsg\nEOF\ngh pr create --body-file - <<-END\n\tOctopad-Task: 1\n\tEND`, `gh pr create --body-file - <<-END\n\tOctopad-Task: 1\n\tEND`],
+    [`gh pr create --body-file - <<'EOF'\r\nOctopad-Task: 1\r\nEOF\r\necho after`, `gh pr create --body-file - <<'EOF'\r\nOctopad-Task: 1\r\nEOF\r`],
+    [`gh pr create --body-file - <<< "$b"; gh pr create --fill\necho after`, 'gh pr create --body-file - <<< "$b"'],
+    [`f() { ${pr}; }; f`, pr],
+    [`case $x in (a) ${pr};; esac`, pr],
+    [`nohup ${pr}; cat n | xargs -n 1 gh pr view`, pr],
+    [`ssh-add; bash -lc "cd /repo && gh pr create --title \\"a b\\" --fill; ls"`, 'gh pr create --title "a b" --fill'],
+    [`cd /repo && /bin/sh -c '${pr}' 2>/dev/null`, pr],
   ]
   for (const [line, command] of runs) expect([line, prCreateOf(line)]).toEqual([line, command])
 })
@@ -743,6 +750,8 @@ test('a line that only names gh pr create, or that cannot be read to its end, ru
     "grep -n 'gh pr create' src/a.ts",
     'echo "notes: run gh pr create later" $(date)',
     'echo gh pr create $(date)',
+    'echo bash -c "gh pr create"',
+    `git commit -m "run bash -c 'gh pr create' later"`,
     'git commit -m "Answer only gh pr create commands" && git push',
     "git commit -F - <<'EOF'\nAnswer the hook only for\ngh pr create commands\nEOF",
     "python3 - <<'PY'\nrun('x')\ngh pr create\nPY",
@@ -757,7 +766,8 @@ test('a line that only names gh pr create, or that cannot be read to its end, ru
   expect(prCreateOf(undefined)).toBe(undefined)
   // One pass: a long line costs its length.
   const started = Date.now()
-  for (const long of ['gh pr create ' + '<<a'.repeat(50_000), 'gh pr create\n' + 'x <<a\n'.repeat(30_000), 'gh pr create ' + 'x '.repeat(200_000)]) prCreateOf(long)
+  for (const long of ['gh pr create ' + '<<a'.repeat(50_000), 'gh pr create\n' + 'x <<a\n'.repeat(30_000), 'gh pr create ' + 'x '.repeat(200_000),
+    'echo ' + 'gh pr create '.repeat(8_000), 'echo gh pr create ' + `'a' `.repeat(25_000)]) prCreateOf(long)
   expect(Date.now() - started).toBeLessThan(1000)
 })
 

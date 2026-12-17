@@ -151,7 +151,8 @@ const NOT_A_RUN = /^(--version|-V|--help|-h|--init|--collect-only|--co|--showcon
 const WRAPPERS: Record<string, ReadonlySet<string>> = Object.fromEntries(Object.entries({
   npx: ['-p', '--package'], bunx: ['-p', '--package'], pnpx: ['-p', '--package'], exec: [], time: [], sudo: ['-u', '-g'],
   env: ['-u', '--unset', '-C', '--chdir'], 'cross-env': [], dotenv: ['-e', '-c', '-v'], nice: ['-n'], command: [], '&': [],
-  timeout: ['-s', '--signal', '-k', '--kill-after'], do: [], then: [], else: [],
+  timeout: ['-s', '--signal', '-k', '--kill-after'], nohup: [], stdbuf: ['-i', '-o', '-e'],
+  xargs: ['-a', '-d', '-E', '-I', '-L', '-n', '-P', '-s'], do: [], then: [], else: [],
 }).map(([word, options]) => [word, new Set(options)]))
 /** A package manager's options that take a value, before its script (`npm --prefix web run lint`, `pnpm -C web test`). */
 const MANAGER_VALUE = new Set(['--prefix', '-C', '--dir', '--cwd', '--filter', '-F', '-w', '--workspace'])
@@ -273,11 +274,14 @@ function leads(text: string): boolean {
 const GH_PR_CREATE = /(?:[\w.~+-]*\/)*gh[ \t]+pr[ \t]+create(?![\w-])/y
 const HEREDOC = /<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w.-]*))/y
 const ANSI_QUOTED = /\$'(?:[^'\\]|\\[^])*'/y
+/** A shell about to be given its script: `bash -lc`. */
+const SCRIPT_SHELL = /(?:^|\s)(?:[\w.~+-]*\/)*(?:bash|sh|zsh)(?:\.exe)?(?:\s+-\w+)*\s+-\w*c\s+$/
 
 /**
  * The `gh pr create` command a shell line runs, cut out of it with its here-documents, or undefined when the line
  * runs none: one only named in a quoted text, a comment, a here-document or another command's words is not run. The
- * line is read as a shell splits it, in one pass; one that cannot be read to its end gives undefined.
+ * line is read as a shell splits it, in one pass, and so is a script it gives to a shell (`bash -c "…"`); one that
+ * cannot be read to its end gives undefined.
  */
 export function prCreateOf(line: unknown): string | undefined {
   if (typeof line !== 'string' || !/\bgh[ \t]+pr[ \t]+create\b/.test(line)) return undefined
@@ -303,12 +307,14 @@ export function prCreateOf(line: unknown): string | undefined {
     /** The current command so far, its quoted texts and substitutions blanked, and whether a word starts here. */
     let words = ''
     let fresh = true
-    /** Where its `gh pr create` starts. */
+    /** Where its `gh pr create` starts, and whether it named one, run or not: only its first can be run. */
     let from = -1
+    let named = false
     const add = (text: string) => { words += text; fresh = /\s/.test(text) }
     const end = () => {
       if (from >= 0) found = line.slice(from, i)
       from = -1
+      named = false
       words = ''
       fresh = true
     }
@@ -318,8 +324,18 @@ export function prCreateOf(line: unknown): string | undefined {
       let run: RegExpExecArray | null
       if (c === close) { end(); return i }
       if (c === '\\') add(line[++i] === '\n' ? ' ' : '_')
-      else if (c === "'") { i = line.indexOf("'", i + 1); if (i < 0) throw unread(); add('_') }
-      else if (c === '"') { i = quoted(i + 1); add('_') }
+      else if (c === "'" || c === '"') {
+        const open = i + 1
+        i = c === '"' ? quoted(open) : line.indexOf("'", open)
+        if (i < 0) throw unread()
+        // A shell and its options are short: past that, these words hold something else.
+        const shell = found === undefined && words.length < 200 ? SCRIPT_SHELL.exec(words) : null
+        if (shell && leads(words.slice(0, shell.index))) {
+          const script = line.slice(open, i)
+          found = prCreateOf(c === '"' ? script.replace(/\\(["\\$`])/g, '$1') : script)
+        }
+        add('_')
+      }
       else if (c === '`') { i = commands(i + 1, '`'); add('_') }
       else if (c === '$' && at(ANSI_QUOTED, i)) { i = ANSI_QUOTED.lastIndex - 1; add('_') }
       else if (line.startsWith('$(', i)) { i = commands(i + 2, ')'); add('_') }
@@ -347,7 +363,11 @@ export function prCreateOf(line: unknown): string | undefined {
       }
       // `2>&1` and `&>file` redirect; any other `&` ends the command.
       else if (c === ';' || c === '|' || c === ')' || (c === '&' && !/[<>]/.test(line[i - 1] ?? '') && line[i + 1] !== '>')) end()
-      else if (fresh && found === undefined && from < 0 && (run = at(GH_PR_CREATE, i)) && leads(words)) { from = i; i += run[0].length - 1; add('_') }
+      else if (fresh && found === undefined && !named && (run = at(GH_PR_CREATE, i))) {
+        named = true
+        if (leads(words)) { from = i; i += run[0].length - 1 }
+        add('_')
+      }
       else add(c)
     }
     if (close) throw unread()

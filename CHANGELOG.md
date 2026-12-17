@@ -1,5 +1,13 @@
 # Changelog
 
+## 48.6.0 - Unreleased
+
+- Claude Code: your shell commands are read on your machine before a pull request, and Octopad receives only the `gh pr create` command itself, no longer the whole command line. The plugin's mod does this in place of a hook, and Octopad's reminder and refusal stay. Where Claude Code does not run the mod, Octopad no longer checks the pull request.
+- Claude Code: when Octopad does not answer, the AI waits 6 seconds at most at each of your messages and when a sub-agent ends, and 2 when it opens a skill, instead of 10.
+- Claude Code: the plugin's hooks move from its manifest to `hooks/hooks.json`, so the Claude desktop app no longer refuses to copy the plugin to an SSH machine. Such a session gets the skills and the Octopad connection, but not the hooks. Cursor's manifest says it has no hooks, so that Cursor does not read that file.
+- Desktop: a command whose program is named like a built-in JavaScript property, such as `constructor`, shows like any other command.
+- The README says exactly what is sent before a pull request. Needs no server change. All four distributions move to 48.6.0.
+
 ## 48.5.1 - Unreleased
 
 - `octopad-pad` 15.2.1: the skill no longer says that older texts call your priorities, notes and reminders the Notepad, since no text does. The activity hook recognizes the renamed history purge, `pad_notes_purge`, and forgets the removed `notepad` tool. Needs the companion server release. All four distributions move to 48.5.1.

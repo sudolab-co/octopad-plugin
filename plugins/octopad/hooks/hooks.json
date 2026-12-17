@@ -37,7 +37,7 @@
             "type": "mcp_tool",
             "server": "plugin:octopad:octopad",
             "tool": "turn_reminder",
-            "timeout": 5
+            "timeout": 6
           }
         ]
       },
@@ -104,7 +104,7 @@
             "type": "mcp_tool",
             "server": "plugin:octopad:octopad",
             "tool": "turn_reminder",
-            "timeout": 2,
+            "timeout": 6,
             "input": {
               "event": "subagent_stop",
               "agent_id": "${agent_id}"

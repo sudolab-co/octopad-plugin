@@ -63,7 +63,7 @@ test('the reminder hook calls turn_reminder on the plugin\'s own server, in Clau
   const handlers = (hooks) => (hooks.UserPromptSubmit ?? []).flatMap((entry) => entry.hooks);
   const claude = handlers(claudeHooks);
   assert.deepEqual(claude, [
-    { type: 'mcp_tool', server: `plugin:${manifests.claude.name}:${server}`, tool: 'turn_reminder', timeout: 5 },
+    { type: 'mcp_tool', server: `plugin:${manifests.claude.name}:${server}`, tool: 'turn_reminder', timeout: 6 },
     // The desktop pane hook's recall at the person's message (tests/desktop-pane.test.mjs).
     { type: 'command', command: '/bin/sh "${CLAUDE_PLUGIN_ROOT}/desktop-pane/desktop-pane.sh"; exit 0', shell: 'bash', timeout: 10 },
   ]);
@@ -150,7 +150,7 @@ test('the moment hooks call turn_reminder with their event; Codex runs the compa
   const expected = {
     SubagentStart: [{ hooks: [call({ event: 'subagent_start', ...agent })] }],
     // Octopad answers nothing when a sub-agent ends, a skill opens or a message comes: the call only has to reach it.
-    SubagentStop: [{ hooks: [call({ event: 'subagent_stop', ...agent }, 2)] }],
+    SubagentStop: [{ hooks: [call({ event: 'subagent_stop', ...agent }, 6)] }],
     PreCompact: [{ hooks: [call({ event: 'pre_compact', ...agent })] }],
   };
   for (const [event, entries] of Object.entries(expected)) assert.deepEqual(claudeHooks[event], entries, event);
@@ -186,6 +186,8 @@ test('the Cursor manifest references files that exist', () => {
   for (const path of [logo, skills, agents, mcpServers]) {
     assert.ok(existsSync(join(PLUGIN, path)), `missing ${path}`);
   }
+  // Without its own `hooks`, Cursor reads hooks/hooks.json, which holds Claude Code's.
+  assert.deepEqual(manifests.cursor.hooks, { version: 1, hooks: {} });
 });
 
 test('the Antigravity manifest uses only documented fields and references files that exist', () => {

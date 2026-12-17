@@ -1,7 +1,7 @@
 {
   "name": "octopad",
   "displayName": "Octopad",
-  "version": "48.5.1",
+  "version": "48.6.0",
   "description": "Connect Octopad and load its skills for work, knowledge, documentation, the CRM and Octoplan, under the methodology served by the server.",
   "author": {
     "name": "Sudolab"
@@ -20,5 +20,6 @@
   "category": "productivity",
   "skills": "./skills/",
   "agents": "./cursor-agents/",
-  "mcpServers": "./mcp.json"
+  "mcpServers": "./mcp.json",
+  "hooks": { "version": 1, "hooks": {} }
 }
