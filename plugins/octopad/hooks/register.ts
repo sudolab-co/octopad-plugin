@@ -448,8 +448,8 @@ const SINGLE_QUOTED = /'([A-Za-z0-9_-]{1,80})'(\s*:\s*)'(?:[^'\\]|\\.)*'/g
 const QUOTED = /"([A-Za-z0-9_-]{1,80})"(\s*:\s*)"(?:[^"\\]|\\.)*"/g
 /** A field name that says its value is a secret (`api_key`, `password`, `refresh_token`), never `key_info_title`. */
 const SECRET_FIELD = /(?:^|[_-])(?:api[_-]?key|access[_-]?key|private[_-]?key|(?:service[_-]?)?role[_-]?key|signing[_-]?key|secret(?:[_-]?key)?|client[_-]?secret|token|access[_-]?token|refresh[_-]?token|password|passwd|pwd|credentials?)$/i
-// A text is cut to this before it is masked: masking a long run of key-like words takes time that grows with its
-// square. Only the ends of a text are kept anyway, and they lie well inside this.
+// A text is cut to this before it is masked, at line breaks (`linesAtEnds`): masking a long run of key-like words takes
+// time that grows with its square. Only the ends of a text are kept anyway, and they lie well inside this.
 const BEFORE_MASK = 16_000
 // ── The shared secret check, copied byte for byte from the Octopad server's ──
 // The server checks what the mod sends with the same patterns and drops any field they still match: a test in the
@@ -696,7 +696,7 @@ export function forCall<T>(e: Record<string, unknown>, fn: () => T): T {
 }
 
 export function mask(text: string): string {
-  let out = ends(relocate(text), BEFORE_MASK)
+  let out = linesAtEnds(relocate(text), BEFORE_MASK)
   out = out.replace(QUOTED, (field, name: string, colon: string) => (SECRET_FIELD.test(name) ? `"${name}"${colon}"•••"` : field))
   out = out.replace(SINGLE_QUOTED, (field, name: string, colon: string) => (SECRET_FIELD.test(name) ? `'${name}'${colon}'•••'` : field))
   out = out.replace(MASK_ASSIGNED, (_, name: string) => `${name}=•••`)
@@ -713,6 +713,14 @@ const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0,
 // The start of a text says what happened, its end how it finished: keep both.
 function ends(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max / 2)}\n…\n${text.slice(-max / 2)}` : text
+}
+/** The ends of a text too long to mask whole, cut at line breaks: a cut inside a line could keep a secret and leave out
+ *  its name or prefix, which mark it. An end with no line break is left out whole. */
+function linesAtEnds(text: string, max: number): string {
+  if (text.length <= max) return text
+  const head = text.lastIndexOf('\n', max / 2)
+  const tail = text.indexOf('\n', text.length - max / 2 - 1)
+  return `${text.slice(0, Math.max(head, 0))}\n…\n${tail === -1 ? '' : text.slice(tail + 1)}`
 }
 
 /** The call's input, every text masked then cut, nested values flattened to JSON. */
