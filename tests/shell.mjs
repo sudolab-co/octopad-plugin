@@ -54,10 +54,13 @@ export function helperArgv(command, switches = []) {
 
 // A cleared environment whose temporary folder is `tmp`. On Windows, TMP and TEMP reach PowerShell,
 // but Git Bash sets its /tmp once for all its running processes, from the first one: while another
-// Git Bash runs, only TMPDIR moves a script that writes under ${TMPDIR:-/tmp}.
+// Git Bash runs, only TMPDIR moves a script that writes under ${TMPDIR:-/tmp}. It keeps the
+// machine's PowerShell module cache where one is set, as on GitHub's Windows runners: without it,
+// Windows PowerShell analyzes every installed module again at its first command, 11 s or more there.
 export function cleanEnv(tmp, extra = {}) {
   if (!WINDOWS) return { PATH: '/usr/bin:/bin', TMPDIR: tmp, ...extra };
   const system32 = join(SYSTEM_ROOT, 'System32');
+  const cache = process.env.PSModuleAnalysisCachePath;
   return {
     SystemRoot: SYSTEM_ROOT,
     WINDIR: SYSTEM_ROOT,
@@ -65,6 +68,7 @@ export function cleanEnv(tmp, extra = {}) {
     TMP: tmp,
     TEMP: tmp,
     TMPDIR: tmp,
+    ...(cache ? { PSModuleAnalysisCachePath: cache } : {}),
     ...extra,
   };
 }
