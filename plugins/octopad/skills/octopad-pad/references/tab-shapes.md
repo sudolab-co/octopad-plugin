@@ -55,10 +55,10 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
       "waiting_on": [
         { "label": "Waiting on Maya (legal sign-off)", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444447" } ] }
       ],
-      "watch": "Pricing decision holds the store submission since 2026-11-12.",
+      "watch": "Pricing decision holds the store submission since 12 November.",
       "sentences": [
         { "mark": "needs_you", "text": "Answer the pricing question so the store listing can go out.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444444" } ],
-          "detail": "Waiting since 2026-11-12; the store listing needs the price.", "prompt": "Open \"Set the Atlas price\" and walk me through the two options so I can answer." },
+          "detail": "Waiting since 12 November; the store listing needs the price.", "prompt": "Open \"Set the Atlas price\" and walk me through the two options so I can answer." },
         { "mark": "unblocked", "text": "Start the store screenshots and the release notes.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444445" }, { "kind": "task", "id": "44444444-4444-4444-8444-444444444446" } ],
           "detail": "Both are ready since the build passed review.", "prompt": "Start \"Make the store screenshots\" and \"Write the release notes\" and show me each draft." }
       ]
@@ -67,9 +67,9 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
       "key": "outside",
       "sentences": [
         { "group": "To close or move", "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
-          "detail": "They were due on 2026-10-02 and 2026-10-20.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." },
+          "detail": "They were due on 2 October and 20 October.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." },
         { "group": "Ready to publish", "mark": "unblocked", "text": "Publish the updated pricing page copy.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555555" } ],
-          "detail": "Review finished on 2026-10-19.", "prompt": "Open \"Publish updated pricing page copy\" and prepare the release." },
+          "detail": "Review finished on 19 October.", "prompt": "Open \"Publish updated pricing page copy\" and prepare the release." },
         { "text": "The newsletter draft can wait.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555556" } ] }
       ]
     }
