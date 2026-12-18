@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of their goals, strategy or how work is arranged, or to check, tidy, sort or reorganize it; you are about to plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; the user keeps on purpose a stream that looks done or idle; one stream waits on another or matters to it; a request has several deliverables or a step for another member; a task you write lists parts each done and checked on its own; a step left for later awaits an event after its task closes; a stream's task is archived, deleted or moved out; a result, decision or new task changes what a stream's open tasks rely on; task count, nesting, prerequisites, order, dates or repeating work is undecided or wrong; a test fails, or would launch AI sessions, take someone's time or cost money. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.3.1
+Version: 11.3.0
 
 # From a need to prepared work
 
