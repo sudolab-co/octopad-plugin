@@ -1,14 +1,14 @@
 # Changelog
 
-## 48.2.1 - Unreleased
+## 48.2.1 - 2026-12-18
 
 - `octopad-planning-and-work-design` 11.2.1: its description now fits in the 1,024 characters Claude reads, so the AI sees every situation that should open the skill, the last ones included. Same situations, in fewer words. A test now holds every skill's description to that limit. Needs no server change. All four distributions move to 48.2.1.
 
-## 48.2.0 - Unreleased
+## 48.2.0 - 2026-12-18
 
 - `octopad-session` 48.2.0: when you ask your AI for a prompt to start another session yourself, it writes it in the form you ask for, by default a few plain sentences that name the task and say why the work is needed, without the start brief request. Sessions the AI starts or proposes itself keep the same handoff. Needs no server change. All four distributions move to 48.2.0.
 
-## 48.1.0 - Unreleased
+## 48.1.0 - 2026-12-18
 
 - `octopad-planning-and-work-design` 11.2.0: when advising on goals, the AI starts from the result the user wants in the end and asks for what is missing before it proposes. A goal can be something to deliver. A part gets its own goal, linked to the one it serves, when it is judged met on its own and needs several streams or work no one can name yet; otherwise it stays a stream. The user's word that a goal is reached wins over its signals and its figure. A team's trial of something in its daily work is arranged this way, not as a test task; a short test on set cases stays a test task. A new reference, `goal-structures.md`, gives four cases. Needs no server change. All four distributions move to 48.1.0.
 
