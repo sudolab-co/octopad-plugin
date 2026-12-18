@@ -247,12 +247,16 @@ test('the MCP configurations reach the same server', () => {
   assert.equal(url('mcp_config.json'), url('.mcp.json'));
 });
 
-test('every skill has name and description frontmatter and a body Version: line', () => {
+// Claude's skill format caps a description at 1,024 characters: past it, a client cuts the end or refuses the skill.
+// Each description is one line in double quotes, so its length is read whole.
+test('every skill has name and description frontmatter, the description within 1,024 characters, and a body Version: line', () => {
   const dir = join(PLUGIN, 'skills');
   for (const skill of readdirSync(dir)) {
     const text = readFileSync(join(dir, skill, 'SKILL.md'), 'utf8');
     assert.match(text, new RegExp(`^---\\r?\\nname: ${skill}\\r?\\n`), `${skill} name`);
-    assert.match(text, /^description: \S/m, `${skill} description`);
+    const description = text.match(/^description: "(.+)"\r?$/m)?.[1];
+    assert.ok(description, `${skill} description, one line in double quotes`);
+    assert.ok(description.length <= 1024, `${skill} description is ${description.length} characters`);
     const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
     assert.match(body, /^Version: \S+\r?$/m, `${skill} body Version: line`);
   }
