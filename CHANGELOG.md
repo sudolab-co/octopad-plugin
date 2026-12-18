@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.2.1 - Unreleased
+
+- `octopad-planning-and-work-design` 11.2.1: its description now fits in the 1,024 characters Claude reads, so the AI sees every situation that should open the skill, the last ones included. Same situations, in fewer words. A test now holds every skill's description to that limit. Needs no server change. All four distributions move to 48.2.1.
+
 ## 48.2.0 - Unreleased
 
 - `octopad-session` 48.2.0: when you ask your AI for a prompt to start another session yourself, it writes it in the form you ask for, by default a few plain sentences that name the task and say why the work is needed, without the start brief request. Sessions the AI starts or proposes itself keep the same handoff. Needs no server change. All four distributions move to 48.2.0.
