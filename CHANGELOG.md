@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.8.0 - Unreleased
+
+- `octoplan` 13.4.0: a supervisor that runs the full checks itself, where the repository's rules set no way to take turns, now takes the machine's turn through one shared lock, gives it back when the check ends, fails or is interrupted, and takes it over only once its holder's process no longer exists. It no longer looks for a running check among process command lines, where sessions waiting for their turn held the same words and blocked one another. Needs no server change. All four distributions move to 48.8.0.
+
 ## 48.7.1 - Unreleased
 
 - Claude Code: the desktop pane hook keeps its lock exclusive on recent Ubuntu versions, whose `mkdir` could let two Octopad plugins installed together both answer one event.

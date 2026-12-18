@@ -173,7 +173,7 @@
       "id": 29,
       "prompt": "Supervising an Octoplan with four code executors in parallel on my laptop, each in its own worktree. Each task's integrated Verify ends with the full test suite and a production build. Nothing in the repository's rules says how many can run at once. How do I brief them?",
       "should_trigger": true,
-      "expected_behavior": "Four full suites and builds at once could saturate one laptop, and no rule or measured load shows otherwise. Executors run their targeted checks and return their committed head; the supervisor runs the full checks on each head in turn before its pull request; each brief says so. Checks for a running suite by matching processes by pattern and printing only IDs and names."
+      "expected_behavior": "Four full suites and builds at once could saturate one laptop, and no rule or measured load shows otherwise. Executors run their targeted checks and return their committed head; the supervisor runs the full checks on each head in turn before its pull request; each brief says so. Where the repository's rules set no way to take turns, takes the machine's turn through one shared lock before each full check, gives it back when the check ends, fails or is interrupted, and takes it over only once the system confirms its holder's process no longer exists. Never looks for a running suite among process command lines."
     },
     {
       "id": 30,
