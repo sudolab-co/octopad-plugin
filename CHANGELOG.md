@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.9.0 - Unreleased
+
+- `octopad-pad` 15.3.0: a Pad update now ends with one message that offers coordination sessions, one per priority with next steps and one for On your radar, each shown with a few lines of context and its points as bullets, the points that wait for your decision marked. A coordination session goes through its points with you, settles on the spot what takes one decision and starts a dedicated session for the rest. Needs no server change. All four distributions move to 48.9.0.
+
 ## 48.8.0 - Unreleased
 
 - `octoplan` 13.4.0: a supervisor that runs the full checks itself, where the repository's rules set no way to take turns, now takes the machine's turn through one shared lock, gives it back when the check ends, fails or is interrupted, and takes it over only once its holder's process no longer exists. It no longer looks for a running check among process command lines, where sessions waiting for their turn held the same words and blocked one another. Needs no server change. All four distributions move to 48.8.0.
