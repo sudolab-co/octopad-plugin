@@ -21,7 +21,10 @@ Repeat until every task is done or no safe work remains:
 
 - When a defect or finding can recur in other open tasks, add the rule and the failing case to their briefs before dispatch, and send it to the running executors it reaches. When the plan lacks the rule itself, first [fix the plan](#fix-the-plan) for all affected tasks at once.
 - Run tasks in parallel only when their writes are proved independent: different files and outputs, separate workspaces. Never parallelize migrations, shared generated files, or tasks where one shapes the other.
-- When parallel full test suites or builds could saturate one machine, executors run only their targeted checks and you run the full checks on each head, brought up to date with its base, in turn before its pull request. To check for a running suite, match processes by pattern and print only their IDs and names.
+- When parallel full test suites or builds could saturate one machine, executors run only their targeted checks and you run the full checks on each head, brought up to date with its base, in turn before its pull request.
+- Where the target's rules set no way to take turns for full checks, take the machine's turn through one lock that every session finds at the same place, and run each full check only while you hold it:
+  - Give the turn back when the check ends, fails or is interrupted. Take it over only once the system confirms that its holder's process no longer exists.
+  - Never look for a running check among process command lines: a session waiting for its turn holds the same words.
 - To wait for an agent or a check, end your turn only where your runtime wakes you; otherwise wait in the foreground. A message that says "in progress" and stops is a stall.
 
 ## Fix problems
