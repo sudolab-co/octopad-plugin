@@ -17,7 +17,7 @@
 
 ## 48.5.1 - Unreleased
 
-- `octopad-pad` 15.2.1: the skill no longer says that older texts call your priorities, notes and reminders the Notepad, since no text does. The activity hook recognizes the renamed history purge, `pad_notes_purge`, and forgets the removed `notepad` tool. Needs the companion server release. All four distributions move to 48.5.1.
+- `octopad-pad` 15.2.1: the skill no longer says that older texts call your priorities, notes and reminders the Notepad, since no text does. The activity hook recognizes the renamed history purge, `pad_notes_purge`, and forgets the removed `notepad` tool. Needs the companion server release (sudolab-co/octopad#2514), which renames the purge and removes the `notepad` tool and its texts; an older server still serves them. All four distributions move to 48.5.1.
 
 ## 48.5.0 - Unreleased
 
@@ -25,7 +25,7 @@
 
 ## 48.4.0 - Unreleased
 
-- `octopad-pad` 15.1.0: after a Pad update, the AI says what needs the person today in at most 3 short lines, then offers to start one follow-up session per priority, instead of a recap with 3 to 5 sessions; where the client cannot start a session, it gives each priority's prompt to paste. In Priorities the AI places every waiting item itself, since the Desktop shows only the written brief. Dates are written in words, such as "10 December". Needs the companion Desktop and server release. All four distributions move to 48.4.0.
+- `octopad-pad` 15.1.0: after a Pad update, the AI says what needs the person today in at most 3 short lines, then offers to start one follow-up session per priority, instead of a recap with 3 to 5 sessions; where the client cannot start a session, it gives each priority's prompt to paste. In Priorities the AI places every waiting item itself, since the Desktop shows only the written brief. Dates are written in words, such as "10 December". Needs the companion Desktop and server release (sudolab-co/octopad#2487): an older server still asks for a summary after a Pad save, which this skill now forbids. All four distributions move to 48.4.0.
 
 ## 48.3.0 - Unreleased
 
