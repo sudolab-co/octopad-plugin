@@ -30,13 +30,17 @@
 ## 48.3.0 - Unreleased
 
 - `octopad-planning-and-work-design` 11.3.0: once a stream is laid out, the recap says how many tasks it holds and ends with how the work can be delivered: it asks for the choices the next tasks wait for, offers an Octoplan when agents could deliver a good part of the stream, or says nothing about agents. Where to set an order the user chooses moves word for word to a new reference, `chosen-orders.md`, so the whole skill comes back after a compaction in Claude Code.
-- `octoplan` 13.3.0: opens when a stream that agents could deliver in good part has just been laid out or is opened. The AI offers it by its name, once per stream, says which tasks agents would deliver and where you are still needed, first checks that the client can launch agents, drafts the plan only once you accept, and notes a no on the stream so that later sessions do not offer it again. Needs no server change. All four distributions move to 48.3.0.
+- `octoplan` 13.3.0: opens when a stream that agents could deliver in good part has just been laid out or is opened. The AI offers it by its name, once per stream, says which tasks agents would deliver and where you are still needed, first checks that the client can launch agents, drafts the plan only once you accept, and notes a no on the stream so that later sessions do not offer it again. Needs the companion server release with kernel 4.38.0 and the laid-out stream receipt line (sudolab-co/octopad#2491): an older server still asks for one offer per task, which contradicts the single stream offer. All four distributions move to 48.3.0.
 
-## 48.2.0 - Unreleased
+## 48.2.1 - 2026-12-18
+
+- `octopad-planning-and-work-design` 11.2.1: its description now fits in the 1,024 characters Claude reads, so the AI sees every situation that should open the skill, the last ones included. Same situations, in fewer words. A test now holds every skill's description to that limit. Needs no server change. All four distributions move to 48.2.1.
+
+## 48.2.0 - 2026-12-18
 
 - `octopad-session` 48.2.0: when you ask your AI for a prompt to start another session yourself, it writes it in the form you ask for, by default a few plain sentences that name the task and say why the work is needed, without the start brief request. Sessions the AI starts or proposes itself keep the same handoff. Needs no server change. All four distributions move to 48.2.0.
 
-## 48.1.0 - Unreleased
+## 48.1.0 - 2026-12-18
 
 - `octopad-planning-and-work-design` 11.2.0: when advising on goals, the AI starts from the result the user wants in the end and asks for what is missing before it proposes. A goal can be something to deliver. A part gets its own goal, linked to the one it serves, when it is judged met on its own and needs several streams or work no one can name yet; otherwise it stays a stream. The user's word that a goal is reached wins over its signals and its figure. A team's trial of something in its daily work is arranged this way, not as a test task; a short test on set cases stays a test task. A new reference, `goal-structures.md`, gives four cases. Needs no server change. All four distributions move to 48.1.0.
 
