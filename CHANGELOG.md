@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.12.0 - Unreleased
+
+- `manage-product-documentation` 9.3.0, `technical-writing` 4.2.0: `manage-product-documentation` now owns Product Spec prose, length guidance (15,000 characters excluding Links, 3,000 per leaf section or intro, ~300 characters per bullet), observable Promises and Non-goals, flat Need/Outcome/Direction/Ideas/Links sections, in-place updates instead of appending, three-way conflict handling and the operational capability-boundary split test; `technical-writing` now covers technical and user documentation only. Needs no server change. All four distributions move to 48.12.0.
+
 ## 48.11.0 - Unreleased
 
 - `octopad-knowledge-evidence` 5.4.0: the skill no longer allows a next step on a working page. Work to do always goes in a task, as Octopad's methodology says. Needs no server change. All four distributions move to 48.11.0.

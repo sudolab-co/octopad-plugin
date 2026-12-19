@@ -1,8 +1,8 @@
 ---
 name: technical-writing
-description: "Use when writing, editing or reviewing technical documentation, user documentation or a Product Spec, in English or French. Removes AI-flavored prose in the Google developer style. Not for chat, emails, social posts, blogs or marketing copy (pmm-check)."
+description: "Use when writing, editing or reviewing technical documentation or user documentation, in English or French. Removes AI-flavored prose in the Google developer style. Not for Product Specs (manage-product-documentation), chat, emails, social posts, blogs or marketing copy (pmm-check)."
 ---
-Version: 4.1.0
+Version: 4.2.0
 
 # Technical writing
 
@@ -13,7 +13,7 @@ Write documentation for readers who missed the conversation. Use documentation s
 
 ## Voice and grammar
 
-- Active voice, present tense. Second person ("you"), except in a Product Spec.
+- Active voice, present tense, second person ("you").
 - One term per concept: never alternate terms for variety.
 - Define unfamiliar terms on first use. Write for the reader who needs the document with the least prior context.
 - Plain words for a global audience: no idioms, no Latin ("for example", not "e.g.").
@@ -41,7 +41,7 @@ Write documentation for readers who missed the conversation. Use documentation s
 
 ## Scope boundary
 
-- Follow repository conventions and the formats another skill sets when they conflict with this skill, such as a changelog or PR handoff template, or a Product Spec's headings and line forms. This skill governs the sentences inside.
+- Follow repository conventions and the formats another skill sets when they conflict with this skill, such as a changelog or PR handoff template. This skill governs the sentences inside.
 - Never choose facts, document ownership, evidence state or publication authority with this skill.
 - Preserve facts, audience and evidence state, and retain required literal identifiers, user-facing error codes, counts and units.
 - Preserve conflicting sources and return the conflict to the fact owner or user. Choose neither source, edit no disputed fact and mark no resolution.

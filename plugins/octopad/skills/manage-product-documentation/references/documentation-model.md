@@ -52,7 +52,7 @@ Overview: <link> · Architecture: <link> · Ideas: <link>
 
 ## Product Spec
 
-- Keep one evolving Product Spec per significant product system: a coherent user capability, durable behavior or boundary that people need to reason about independently, with its own need, data or rules. Give such a capability its own spec, linked from the affected specs. Split specs only at such a boundary, never for length alone: element subsections let a reader take a long spec in parts.
+- Keep one evolving Product Spec per significant product system, targeting at most 15,000 characters excluding Links (3,000 per leaf section or intro). Split a spec only when a capability passes all three tests: it serves its own user need or actor, its choices and promises can change independently of the rest, and its own tasks or streams refer to it on its own. Link the split specs from each other; never split for length alone, and use element subsections when one coherent system spans several elements.
 - Put vision and offer in the Product Overview and precise shared invariants in a Behavioral Contract.
 - A dropped promise or choice leaves with the Decision that drops it.
 - In a spec of a text users' AIs read, such as a skill, keep its promises with their conditions, exceptions, authority boundaries and failure cases, and link that text at its released revision for the mechanics; never restate it rule by rule.
@@ -70,13 +70,13 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
 ## Outcome
 <The result sought.> Signal: <what shows it is reached>.
 ## Direction
-- <An accepted direction beyond what exists> (<its Task or stream>).
+- <One sentence naming an accepted direction beyond what exists> (<its Task or stream>). (Flat list, no `###` subheadings, no inline dates.)
 ## Choices
-- <A choice that shapes the system>, because <reason> (<its Decision, when one exists>). (A rejected alternative: only a link to its Decision.)
+- <A consequential trade-off that shapes the system>, because <reason> (<its Decision, when one exists>). (A rejected alternative: only a link to its Decision.)
 ## Promises
-- <What it must always or never do for the people it serves: rules protecting their work, data or privacy, accessibility, safety, compatibility, a guarantee they rely on; its conditions and audience when limited>.
+- <An observable, falsifiable guarantee the system must always or never uphold for the people it serves, with its conditions and audience when limited>.
 ## Non-goals
-- <What it could reasonably do and deliberately does not>: <reason>; <neighbouring owner (link)>.
+- <An observable behavior the system could reasonably offer and deliberately does not>: <reason>; <neighbouring owner (link)>.
 ## Known limits
 - <One limit work established: how it really behaves or fails, and what that imposes on whoever designs, changes or judges it> (<source>, <date>; <Engineering Reference for bulk detail>).
 ## Ideas
@@ -86,7 +86,7 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
 ```
 
 - Put in each section only its own content.
-- Write intent (Need, Outcome, Direction, Choices) in short full sentences, each choice with its reason, and one bullet per promise or non-goal.
+- Follow the prose, size and bullet rules in [Write for the reader](../SKILL.md#write-for-the-reader); write each choice with its reason and one bullet per promise or non-goal.
 - Write each fact once, linked elsewhere, in the page's language and the workspace's style, with no transitions, history or comments on sources. Keep no changelog or history page per spec unless the workspace's rule keeps one: chronology lives on the release record or changelog.
 - Put everything else in its home, linked when still needed:
   - what the code does and how, and values and steps chosen while building (screens, wording, parameters, size limits, budgets, ordering): code, tests, the design document, Tasks and release records;
@@ -99,7 +99,7 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
 
 ### Element subsections
 
-When a section covers several elements of the product (a screen, a tool, a step of a flow, a group of rules), give each element a `###` subsection, under the same heading in every section where it appears, so a reader can fetch one element across the spec:
+In `Choices`, `Promises`, `Non-goals` or `Known limits`, when a section covers several elements of the product (a screen, a tool, a step of a flow, a group of rules), give each element a `###` subsection under the same heading in every section where it appears, so a reader can fetch one element across the spec. Keep `Need`, `Outcome`, `Direction`, `Ideas` and `Links` flat, with no `###` subheadings:
 - put a rule that holds for every element in a subsection headed `All elements`, in every language, and write no text outside the subsections;
 - put a rule for some elements but not all under one of them, cross-referenced from each of the others; when an element's rule depends on another element, cross-reference that element's section and heading;
 - when you write to such a section that has no subsections, read the whole spec and give it its subsections in the same edit, a move that changes no content; read it back and check that every old line survived.
