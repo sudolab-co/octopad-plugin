@@ -1,15 +1,15 @@
 ---
 name: technical-writing
-description: "Use when writing, editing or reviewing technical documentation or user documentation, in English or French. Removes AI-flavored prose in the Google developer style. Not for Product Specs (manage-product-documentation), chat, emails, social posts, blogs or marketing copy (pmm-check)."
+description: "Use when writing, editing or reviewing technical documentation or user documentation. Removes AI-flavored prose in the Google developer style. Not for Product Specs (manage-product-documentation), chat, emails, social posts, blogs or marketing copy (pmm-check)."
 ---
-Version: 4.2.0
+Version: 4.2.1
 
 # Technical writing
 
 Write documentation for readers who missed the conversation. Use documentation style, without chat or assistant phrasing.
 
 - Follow the [Google developer documentation style guide](https://developers.google.com/style), distilled below. Consult it for cases not covered here.
-- Apply this guidance in English and French. The target language’s grammar and established product terms take precedence.
+- Apply this guidance in the document's language. The target language's grammar and established product terms take precedence.
 
 ## Voice and grammar
 

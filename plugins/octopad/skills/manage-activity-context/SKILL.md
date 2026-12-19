@@ -2,7 +2,7 @@
 name: manage-activity-context
 description: "Use when the user explains or revises an activity's or project's purpose, beneficiaries, relationships, strategy or constraints; its Activity Overview, or an untyped Company Overview, no longer matches; people or organizations join the activity; you write an Activity Overview; or you work on the organization's context, such as its Company Overview or an Activity Overview, while its sessions still open on an untyped Company Overview. Keeps the Activity Overview and At a glance block. Not for market evidence (manage-market-intelligence) or an offer's marketing (manage-product-marketing)."
 ---
-Version: 9.1.0
+Version: 9.1.1
 
 # Purpose and boundaries
 
@@ -53,7 +53,7 @@ Before mutation, distinguish changed facts, the At a glance keys they alter, and
 The Activity Overview is the Activity family's head page (`head_type: activity_overview`): one for the organization, and one in each workspace that is an activity of its own, such as a client mission or a personal project.
 - Find it by its type, whatever its title.
 - Onboarding seeds the organization's with every At a glance key `missing`: fill that page.
-- File Activity pages in the Activity folder of their scope.
+- File Activity pages in the Activity folder of their scope; if that folder is missing, handle it as the `manage-product-documentation` skill, section "Stop before writing", says.
 
 The Activity Overview's keys:
 
