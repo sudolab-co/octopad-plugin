@@ -85,9 +85,9 @@ A `No documentation impact` claim covers the maintained set of every affected pr
 
 ## Pull requests
 
-When you draft a pull request body, outlines and groundwork included, fix its `Octopad-Task:` line, or sync documentation with a pull request:
+When you draft a pull request body, outlines and groundwork included, fix its `Octopad-Task:` line, or sync documentation with a pull request: the body records the change's documentation impact and ends with exactly one `Octopad-Task:` line holding the task's bare id taken from Octopad, never from a guess.
 - Record the change's documentation impact in the PR body: the spec it names or changes, as [the delivery rule](#the-delivery-rule) says, or `No documentation impact` with the receipt in [Stop before writing](#stop-before-writing).
-- End the PR body with exactly one `Octopad-Task:` line, on its own line, outside comments, code blocks and quotations, holding the task's bare id taken from Octopad, never from a guess.
+- Put the `Octopad-Task:` line on its own line, outside comments, code blocks and quotations.
 - Name a task with no open subtask: where the repository is linked to the workspace through Octopad's GitHub App, a merge into the repository's default branch closes the task the line names, and a task that still has an open subtask may wait in `pending_review` instead. A deliverable that needs several pull requests is a parent with one subtask per pull request.
 - A merge into any other branch, a test or pre-production one included, leaves the task open: name the task there too, never `none`, and again on the PR that carries that work into the default branch.
 - Write `Octopad-Task: none: <reason>` only when no task applies.
