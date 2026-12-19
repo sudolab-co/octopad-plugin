@@ -54,7 +54,10 @@ If the product or system boundary remains materially ambiguous after reading cur
 - Never park an idea the user turned down or dropped.
 - A line leaves the list when the idea is committed, where ordinary commitment handling takes over, or when the user rejects it:
   - remove it rather than replacing it with a rejected or abandoned line, and record a rejection's reason in a Decision;
-  - update its `idea` task as [What a spec holds](../SKILL.md#what-a-spec-holds) says.
+  - update its `idea` task in the same turn:
+    - **Accepted:** rewrite its title and description for the build, remove its `idea` tag and set it `todo`; keep its working page.
+    - **Accepted, with several top-level tasks or a stream:** as above, for laying them out as the `octopad-planning-and-work-design` skill says; link the working page to each task that needs it, then set this task `done`.
+    - **Dropped:** set it `cancelled`.
 - Moving or removing a parked line, or dropping an emptied section, is routine list maintenance, not the content deletion that needs the user's confirmation.
 - Before a Product Map exists, park the idea in the Product Spec it concerns when one exists; otherwise file it as an `on_hold` task tagged `idea` with no date, or reuse the one already filed, say where, and follow the setup playbooks.
 
@@ -99,7 +102,7 @@ An audit alone changes no page: steps 3 to 7 then list what they would change, a
 4. For each page you will change, check intent and coverage as [Work from product intent](../SKILL.md#work-from-product-intent) says. Check a spec against the requests and Decisions it rests on, never rewritten to match code: an accepted promise not yet built stays, its gap a Task. Check each Known limits line against its source and newer evidence. Compare other pages' claims with current code, release evidence, Decisions and user-facing behavior; mark unsupported claims stale or unverified instead of guessing.
 5. Consolidate duplicates only after preserving unique knowledge and history.
 6. Review parked ideas and the Ideas page. Propose removing lines whose problem has lapsed, in one batch; do not remove them silently.
-7. Check each spec section against [What a spec holds](../SKILL.md#what-a-spec-holds) and [Spec sections](documentation-model.md#spec-sections): lines the "Keep a line only if" rule rejects, content that belongs elsewhere, duplicates, undecided points not marked `[open]`, several elements without a subsection each. Prune under [the preservation rule](../SKILL.md#when-content-leaves-a-spec-or-an-architecture-map). Check the Architecture Map against [its rule](documentation-model.md#architecture-map) the same way: lines that belong elsewhere, and its length.
+7. Check each spec against [What a spec holds](../SKILL.md#what-a-spec-holds) and [Spec sections](documentation-model.md#spec-sections): total size past 15,000 characters excluding Links or any leaf section past 3,000, long prose walls, code blocks or source-code paths in prose, inline dates outside Known limits and Ideas, `###` subheadings in flat sections, lines the "Keep a line only if" rule rejects, vague unobservable promises, content that belongs elsewhere, duplicates, undecided points not marked `[open]`, and several elements without a subsection each. Prune under [the preservation rule](../SKILL.md#when-content-leaves-a-spec-or-an-architecture-map), and test whether an oversized spec splits at a capability boundary ([Product Spec](documentation-model.md#product-spec)). Check the Architecture Map against [its rule](documentation-model.md#architecture-map) the same way: lines that belong elsewhere, and its length.
 8. Create or reuse one bounded [documentation-debt Task](documentation-model.md#documentation-debt-task) for related missing evidence, unresolved conflicts, or substantial rewrites.
 9. Report repairs, remaining uncertainty, and the evidence needed to resolve it.
 

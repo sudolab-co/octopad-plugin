@@ -1,8 +1,8 @@
 ---
 name: manage-product-documentation
-description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
+description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when writing, editing or reviewing a Product Spec; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
 ---
-Version: 9.2.0
+Version: 9.3.0
 
 # Manage Product Documentation
 
@@ -64,7 +64,7 @@ For every delivery, a pull request, a merge or a release:
 ## Stop before writing
 
 - Before filing documentation debt, read [Documentation-debt Task](references/documentation-model.md#documentation-debt-task).
-- Before you write or edit technical documentation, user documentation or a Product Spec, open the `technical-writing` skill: it governs the sentences inside this skill's headings and line forms.
+- For technical or user documentation, open the `technical-writing` skill; this skill governs Product Spec prose in [Write for the reader](#write-for-the-reader).
 
 - Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder.
 - Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.
@@ -83,33 +83,31 @@ A `No documentation impact` claim covers the maintained set of every affected pr
 ## Write for the reader
 
 When you write to a Product Spec, or content leaves a spec or an Architecture Map:
-- When you edit a spec you read in parts, read the edited subsections back to check that the change landed there.
-- Change a spec only as [the delivery rule](#the-delivery-rule) allows.
+- Change a spec only as [the delivery rule](#the-delivery-rule) allows. Never append: edit in place with `pages(action: "update")` and `content_updates`, and reread edited subsections after a partial read.
+- Update or remove in the same edit every line your change makes false, redundant or outdated (preservation rule below). If a change contradicts a line without an explicit user choice or active Decision, preserve both and ask.
 
 ### What a spec holds
 
-- Keep a line only if a reader without it could build the wrong thing, undo a choice or break a promise. Keep a value or an observed behavior only when it is the promise or the known limit itself; never invent a need or a reason to keep a line.
-- Never claim a system is built or released beyond what a Known limits line establishes with its source and date; put that claim in user documentation or a Product Fact, with its evidence.
-- Use the headings Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word. Always write Need and Outcome, `[open]` while unknown; omit other empty sections.
-- A spec may still hold "Open questions": treat that section as its Ideas, add no second one, and turn no `[open]` line into a task or a Key Information Question unless the user asks.
-- Mark what is undecided `[open]`, never guessed. Use only two labels, `[open]` and `[idea <date>]`; neither label is delivery.
-- Put each open question about the system, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
-- Write each idea in Ideas as one sentence, `[idea <date>] <idea>, <the problem it addresses>`, linking its `idea` task, a task tagged `idea`, when one exists.
-- Each edit keeps the whole spec coherent: in the same edit, rewrite or remove what your change makes false, redundant or outdated, under the preservation rule below.
-- When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why.
-- When an idea that has an `idea` task is accepted or dropped, update that task in the same turn:
-  - **Accepted:** the task becomes the work. Rewrite its title and description to say what to build, remove its `idea` tag and set it `todo`. Its working page stays on it.
-  - **Accepted, with several top-level tasks or a stream to build it:** as above, but its work is to lay them out as the `octopad-planning-and-work-design` skill says. Link the working page to each task that needs it, then set this task `done`.
-  - **Dropped:** set it `cancelled`.
-- For section content, element subsections and the spec of a text users' AIs read, use [Product Spec](references/documentation-model.md#product-spec).
+- Keep a line only if a reader without it could build the wrong thing, undo a choice or break a promise. Keep a value or behavior only when it is the promise or known limit itself; never invent a need or reason to keep a line.
+- Target at most 15,000 characters excluding Links (3,000 per leaf section or intro). Past either line, prune detail belonging in code, tests, a Decision or a Task, or run the split test ([Product Spec](references/documentation-model.md#product-spec)).
+- Write one rule per bullet, about 300 characters at most: active voice, present tense, third person (never "you"), plain words, no em-dash, no filler or unmeasured adjectives.
+- Write `Promises` and `Non-goals` as observable, falsifiable behaviors; `Choices` as consequential trade-offs with their reason; `Known limits` as verified design constraints with source and date.
+- Never claim a system is built or released beyond a dated `Known limits` line; put shipped claims in user docs or a Product Fact with evidence.
+- Keep code blocks and source-code paths out of spec prose (code entry points go in `Links`), and dates out of `Choices`, `Promises`, `Non-goals` and `Direction`. Date only `Known limits` and `[idea YYYY-MM-DD]`.
+- Use Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word, each once. Always write Need and Outcome (`[open]` while unknown); omit empty sections.
+- Keep Need, Outcome, Direction, Ideas and Links flat (no `###` subheadings). Write each Direction line as one sentence plus its Task or stream link, and each Ideas line as `[idea <date>] <idea>, <problem>` plus its `idea` task (`idea` tag) when one exists.
+- Treat legacy `Open questions` as `Ideas`: add no second section, and turn no `[open]` line into a task or Key Information Question unless the user asks.
+- Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put open questions, an idea's included, on the open task that settles them or in a linked Key Information Question.
+- When an edit touches an `[idea]` line, move accepted ones to Direction, Choices or Promises unlabelled, drop rejected ones with a Decision saying why, and update the `idea` task in the same turn ([Parking](references/lifecycle-playbooks.md#parking)).
+- Templates, element subsections and specs of AI-read texts: [Product Spec](references/documentation-model.md#product-spec).
 
 ### When content leaves a spec or an Architecture Map
 
 The preservation rule:
-- Remove delivery history, and text whose home (code, tests, Task, Decision) you have read and found holding it, without a list.
-- Before anything else leaves, a need, choice, promise, constraint, scenario, rationale or unresolved finding included, list each one on the Task, pull request or reply, never on the page, as kept, moved (where), replaced or unresolved. A move between sections or a link change needs no list.
+- Remove delivery history, or text whose home (code, tests, Task, Decision) you read and found holding it, without a list.
+- Before anything else leaves (need, choice, promise, constraint, scenario, rationale or unresolved finding), list each on the Task, PR or reply, never on the page, as kept, moved (where), replaced or unresolved. Section moves and link changes need no list.
 - Write moved text to its destination and read it back first.
-- Give a substantive rewrite a reviewer who did not write it, who checks both directions: nothing needed lost, nothing kept that the "Keep a line only if" rule rejects.
+- Give a substantive rewrite an independent reviewer checking both directions: nothing needed lost, nothing kept that the "Keep a line only if" rule rejects.
 
 ## Capture exploration without waiting for a build decision
 
@@ -154,19 +152,17 @@ When you draft a pull request body, outlines and groundwork included, fix its `O
 
 ## Work with the other documentation skills
 
-- This skill owns product behavior, release truth, Product Facts and each Product Overview except its Marketing section, which `manage-product-marketing` owns with ICP, positioning, pricing and approved claims.
-- For a Product Fact move or another documentation skill's request or output, read [Pass changes between owners](references/product-scope-and-seams.md#pass-changes-between-owners).
+- This skill owns product behavior, release truth, Product Facts and each Product Overview except its Marketing section (`manage-product-marketing`: ICP, positioning, pricing, approved claims).
+- For a Product Fact move or another skill's request or output, read [Pass changes between owners](references/product-scope-and-seams.md#pass-changes-between-owners).
 
 When owned product truth changes:
 1. Update this skill's canonical records.
-2. Apply the [Product Fact rule](#load-the-needed-guidance) before writing `offer_and_availability`. Update that Product Overview key in the same turn when the change alters it.
+2. Apply the [Product Fact rule](#load-the-needed-guidance) before writing `offer_and_availability`; update that key in the same turn when altered.
 3. Hand each affected downstream output to [its owner](references/product-scope-and-seams.md#pass-changes-between-owners).
 
 ## Administer the documentation system
 
-Keep one Product Overview per offer, one Product Map per product and one evolving Product Spec per significant system.
-
-When product documentation is set up or audited, or a page of it, other than a spec's content, is created, adopted, split, merged or substantially reshaped:
-- Shape the page as the [documentation model](references/documentation-model.md#contents) says in the section named after its type.
-- To set up documentation, follow [Greenfield setup](references/lifecycle-playbooks.md#greenfield-setup) or [Existing-product setup](references/lifecycle-playbooks.md#existing-product-setup).
-- In an audit, inspect a bounded maintained set and report its gaps. Repair nothing, safe metadata and links included, unless the request asks for repairs. Read [Maintenance and audit](references/lifecycle-playbooks.md#maintenance-and-audit) before the first read of maintained content.
+For setup, audits, or creating, adopting, splitting, merging or reshaping a documentation page (other than a spec's content):
+- Shape each page per its type in [documentation model](references/documentation-model.md#contents).
+- Set up via [Greenfield setup](references/lifecycle-playbooks.md#greenfield-setup) or [Existing-product setup](references/lifecycle-playbooks.md#existing-product-setup).
+- For audits, read [Maintenance and audit](references/lifecycle-playbooks.md#maintenance-and-audit) before the first read of maintained content; inspect a bounded maintained set and report gaps without repairing anything (safe metadata and links included) unless asked.
