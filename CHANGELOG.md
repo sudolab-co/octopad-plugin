@@ -2,7 +2,7 @@
 
 ## 48.9.0 - Unreleased
 
-- `octopad-pad` 15.3.0: a Pad update now ends with one message that offers coordination sessions, one per priority with next steps and one for On your radar, each shown with a few lines of context and its points as bullets, the points that wait for your decision marked. A coordination session goes through its points with you, settles on the spot what takes one decision and starts a dedicated session for the rest. Needs no server change. All four distributions move to 48.9.0.
+- `octopad-pad` 15.3.0: a Pad update now ends with one message that offers coordination sessions, one per priority with next steps and one for On your radar, each shown with a few lines of context and its points as bullets, the points that wait for your decision marked, and an alert named right after the opening line. A coordination session goes through its points with you, settles on the spot what takes one decision and starts a dedicated session for the rest. Needs no server change. All four distributions move to 48.9.0.
 
 ## 48.8.0 - Unreleased
 

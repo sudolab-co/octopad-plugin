@@ -6,9 +6,10 @@
 2. One `pad` `get` with no `tab`: every tab and its current `text_revision`. Then `get` each due tab whose content you do not hold at its listed `revision`. A tab `get` marks `unreadable` was saved by a newer version: leave it, and tell the person it cannot be shown here.
 3. Write each tab `context` served from the objects of its sections, what changed in them, the attention placed in it and what its instruction asks you to read (Write a Smart Report). Before you read a source outside Octopad (External sources), call `pad` `announce` once for it, with that `tab` and a `line` saying what you read and where: the person's Desktop shows it while the Pad updates.
 4. Save each tab alone: `save` with `tab`, `expected_revision` (the `revision` the brief lists), `content` and its `through` as given; when nothing changed for it, the same save without `content`. A tab whose `through` reads none (a source could not be read) is saved without `through`, its text saying what could not be read. When the instruction reads outside Octopad and the tab's entry lacks "reads outside Octopad: yes", add `selection` {reads_outside: true} to that save. One tab's failure stops no other.
-5. After the last save of an update that wrote Priorities' content, end the update with one message to the person, in their language, in the shape below, and write nothing beyond it.
+5. After the last save of an update that wrote Priorities' content, send the person one message, in their language, in the shape below, with no recap of the Pad.
    - **Coordination session:** each session the message offers. It takes the points listed under it one at a time with the person, settles on the spot what takes one decision, and starts a dedicated session for the rest.
    - **Opening line:** their Pad is updated, how many coordination sessions you offer, On your radar counting as one, and, once, what a coordination session does.
+   - **Alert:** when Priorities holds an `alert`, name it in one line right after the opening line, with what fixes it.
    - **Priorities:** a heading, then each priority with next steps, in their list's order:
      - its rank and its name as stored, in bold, the number inside the bold: never a Markdown numbered list, which renderers renumber;
      - one or two sentences of context: where it stands and what the session settles or unblocks;
@@ -19,7 +20,7 @@
      - Each group of the Pad's On your radar as an italic label on its own line, named by what the person does, every label in the same form, such as "To answer", "To sort", "To check", "To start".
      - Under each label, its points as bullets, one per bullet. Do not say again that they sit outside the priorities.
    - Give each date in this message relative to today, such as "8 days late", "since yesterday" or "due today", never a date the person must count from: they read it now, while the Pad's text keeps dates in words.
-   - Leave out a part that offers no session. When neither part offers one, say only that their Pad is updated and nothing needs them, and ask nothing.
+   - Leave out a part that offers no session. When neither part offers one, the message holds only that their Pad is updated, the alert if there is one, and that nothing else on the Pad needs them.
    - **Closing question:** one question that shows how to answer, such as "Which shall I start? Answer, for example, "1, 3, radar" or "all"."
    - Where this client cannot start a session, end the message with each session's prompt to paste, in place of the closing question.
    - On their answer, start each session they choose, with this prompt, in their language, in place of the handoff `octopad-session` describes: "Use Octopad. Let's coordinate my priority "<title>", in the organization <name> (id <id>). First read my Pad with `pad` `get`, `tab` `smart_report`: this priority is the section <key>. Tell me in a few lines where it stands and what changed since the Pad was written. Then take its points with me one at a time, starting with what needs my decision. Settle here what takes one decision. For a point that takes more, start a session dedicated to it, with its task in Octopad, or give me its prompt to paste where you cannot start one. Then go to the next point."
@@ -58,7 +59,7 @@
   - `correction` only when evidence shows a claim of an earlier Pad was wrong when written, the sentence saying which and why, its evidence in `refs`, and never in `outside`. A state that has since changed is news, not a correction.
   - Never mark work that merely finished, or a claim you have not checked.
   - Write each `sentence.text` as one plain sentence with no bold markup; put extra context in `detail` so the info pop-up and follow-up session carry it.
-  - For a `needs_you` or `unblocked` sentence, state what the person does (approve, answer, decide between, start), never only announce it. Cite its tasks in `refs`, put its reason in `detail`, and write `prompt` in their voice naming each task by title so one follow-up session can work the section's steps together or split them.
+  - For a `needs_you` or `unblocked` sentence, state what the person does (approve, answer, decide between, start), never only announce it. Cite its tasks in `refs`, put its reason in `detail`, and write `prompt` in their voice naming each task by title so one coordination session can take the section's steps one at a time.
 - Priorities: never put a priority proposal in Priorities or any other Smart Report; instead propose priority changes in the conversation, as the skill's Priorities section says. An update sub-agent returns each proposal to the main session.
 - `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; finished streams go in `outside` (Priorities).
 - Live blocks and charts, data charts included:
