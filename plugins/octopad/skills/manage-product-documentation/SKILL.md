@@ -66,7 +66,9 @@ For every delivery, a pull request, a merge or a release:
 - Before filing documentation debt, read [Documentation-debt Task](references/documentation-model.md#documentation-debt-task).
 - For technical or user documentation, open the `technical-writing` skill; this skill governs Product Spec prose in [Write for the reader](#write-for-the-reader).
 
-- Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder. When the scope lacks a folder a skill names (Product, Market or Activity), create it with `page_folders(action: "create")` in that scope and say so. In organization scope, only an owner or admin can create folders; otherwise file the page with `folder_override: true` and tell the user where it is.
+- Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder.
+- When a scope lacks a folder a skill names (Product, Market or Activity), create it with `page_folders(action: "create")` in that scope and say so.
+  - In organization scope, only an owner or admin can create folders or set `folder_id`; another member creates an allowed Product or Market Overview without `folder_id` (it lands uncategorized) and tells the user where it is.
 - Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.
 - Reuse and link existing pages, streams, tasks, Decisions, repository docs and pull requests. Supersede or redirect a duplicate non-destructively, after preserving its unique facts and links; never delete content or overwrite history automatically.
 - Administer templates, folders, links, classifications, drafts, parked ideas, routine sync, and safe metadata or link repair without asking, except in an audit alone. Record a direction already given without asking for it again.
@@ -88,13 +90,15 @@ A `No documentation impact` claim covers the maintained set of every affected pr
 When you draft a pull request body, outlines and groundwork included, fix its `Octopad-Task:` line, or sync documentation with a pull request: the body records the change's documentation impact and ends with exactly one `Octopad-Task:` line holding the task's bare id taken from Octopad, never from a guess.
 - Record the change's documentation impact in the PR body: the spec it names or changes, as [the delivery rule](#the-delivery-rule) says, or `No documentation impact` with the receipt in [Stop before writing](#stop-before-writing).
 - Put the `Octopad-Task:` line on its own line, outside comments, code blocks and quotations.
-- Name a task with no open subtask: where the repository is linked to the workspace through Octopad's GitHub App, a merge into the repository's default branch closes the task the line names, and a task that still has an open subtask may wait in `pending_review` instead. A deliverable that needs several pull requests is a parent with one subtask per pull request.
+- Name a task with no open subtask: where the repository is linked to the workspace through Octopad's GitHub App, a merge into the default branch closes that task, and a task with an open subtask may wait in `pending_review`.
+  - A deliverable that needs several pull requests is a parent with one subtask per pull request.
 - A merge into any other branch, a test or pre-production one included, leaves the task open: name the task there too, never `none`, and again on the PR that carries that work into the default branch.
 - Write `Octopad-Task: none: <reason>` only when no task applies.
 - When the body leaves needed work for later, a spec edit that waits for production included, create or reuse its task first and name it beside that work, never in the `Octopad-Task:` line, as [the delivery rule](#the-delivery-rule) says.
 - Before you hand the PR body over, check that it holds exactly one `Octopad-Task:` line.
-- Once a pull request to the repository's default branch is open and ready for review, set its task `pending_review`: where the repository is linked to the workspace through Octopad's GitHub App, merging it closes the task, so get its acceptance before the merge. Otherwise, once the pull request is merged, close the task yourself with a completion comment.
-  - In the same turn, read the task's **Linked tasks** and correct each one this change makes wrong: a closing merge leaves no AI there to check them.
+- Once a pull request to the default branch is open and ready for review, set its task `pending_review`: where the repository is linked through Octopad's GitHub App, merging it closes the task, so get acceptance before the merge.
+  - Where the repository is not linked through Octopad's GitHub App, close the task yourself with a completion comment once the pull request is merged.
+  - In the same turn, read the task's **Linked tasks** and correct each one this change makes wrong: when a merge closes the task, no AI is there to check them.
 - Follow the remaining sync steps (linking, revisions, Architecture Map, coverage, pre-release drafts, debt) in [Pull request and delivery sync](references/pull-requests.md#pull-request-and-delivery-sync).
 
 ## Release notes, user docs and Product Facts
