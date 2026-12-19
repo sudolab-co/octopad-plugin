@@ -52,7 +52,7 @@ Overview: <link> · Architecture: <link> · Ideas: <link>
 
 ## Product Spec
 
-- Keep one evolving Product Spec per significant product system, targeting at most 15,000 characters excluding Links (3,000 per leaf section or intro). Split a spec only when a capability passes all three tests: it serves its own user need or actor, its choices and promises can change independently of the rest, and its own tasks or streams refer to it on its own. Link the split specs from each other; never split for length alone, and use element subsections when one coherent system spans several elements.
+- Keep one evolving Product Spec per significant product system. Split a spec only when a capability passes all three tests: it serves its own user need or actor, its choices and promises can change independently of the rest, and its own tasks or streams refer to it on its own. Link the split specs from each other; never split for length alone, and use element subsections when one coherent system spans several elements.
 - Put vision and offer in the Product Overview and precise shared invariants in a Behavioral Contract.
 - A dropped promise or choice leaves with the Decision that drops it.
 - In a spec of a text users' AIs read, such as a skill, keep its promises with their conditions, exceptions, authority boundaries and failure cases, and link that text at its released revision for the mechanics; never restate it rule by rule.
@@ -70,11 +70,11 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
 ## Outcome
 <The result sought.> Signal: <what shows it is reached>.
 ## Direction
-- <One sentence naming an accepted direction beyond what exists> (<its Task or stream>). (Flat list, no `###` subheadings, no inline dates.)
+- <One sentence naming an accepted direction beyond what exists> (<its Task or stream>).
 ## Choices
 - <A consequential trade-off that shapes the system>, because <reason> (<its Decision, when one exists>). (A rejected alternative: only a link to its Decision.)
 ## Promises
-- <An observable, falsifiable guarantee the system must always or never uphold for the people it serves, with its conditions and audience when limited>.
+- <An observable, falsifiable guarantee the system must always or never uphold for the people it serves, such as a rule protecting their work, data or privacy, accessibility, safety or compatibility, with its conditions and audience when limited>.
 ## Non-goals
 - <An observable behavior the system could reasonably offer and deliberately does not>: <reason>; <neighbouring owner (link)>.
 ## Known limits
@@ -99,7 +99,7 @@ A Product Spec gives whoever must decide, build, change or judge a system what c
 
 ### Element subsections
 
-In `Choices`, `Promises`, `Non-goals` or `Known limits`, when a section covers several elements of the product (a screen, a tool, a step of a flow, a group of rules), give each element a `###` subsection under the same heading in every section where it appears, so a reader can fetch one element across the spec. Keep `Need`, `Outcome`, `Direction`, `Ideas` and `Links` flat, with no `###` subheadings:
+In `Choices`, `Promises`, `Non-goals` or `Known limits`, when a section covers several elements of the product (a screen, a tool, a step of a flow, a group of rules), give each element a `###` subsection under the same heading in every section where it appears, so a reader can fetch one element across the spec:
 - put a rule that holds for every element in a subsection headed `All elements`, in every language, and write no text outside the subsections;
 - put a rule for some elements but not all under one of them, cross-referenced from each of the others; when an element's rule depends on another element, cross-reference that element's section and heading;
 - when you write to such a section that has no subsections, read the whole spec and give it its subsections in the same edit, a move that changes no content; read it back and check that every old line survived.
