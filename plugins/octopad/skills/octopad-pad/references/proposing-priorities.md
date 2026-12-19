@@ -16,9 +16,9 @@
 - The proposal holds three parts, in the shape the Priorities entry will hold, plus one line when a line says something is unknown or not read now, and nothing else (a line another rule of the skill calls for, such as Older entries or Review, follows it):
   1. one line saying you propose these from their work and nothing is saved yet;
   2. the numbered list, each line a short name in their terms, its one reason and the goals, streams or key task it rests on, by name, with no id or tool, field or status name;
-  3. one question: save them as they are, or change them?
+  3. one question: save them as they are, or change them? Omit this question where `pad`'s text says `proposal: true` asks the user, and save with `proposal: true` right after saying parts 1 and 2.
 - The reason is drawn from the facts, in plain words, and stays true while the priority holds, such as the result it serves or the team's priority mark: never a count, a wait, a date or a status. The one wait it may state is that it follows the priority whose stream its own waits on.
-- On their yes, read their document with `pad` `notes_get`, take each reference's full id from the whole read of their work, and save the lines they accepted, in the order shown, in the entry format: the name, `why:` with that reason marked as your proposal from their work, not their stated reason, and `refs:` with the goals, streams or key task shown.
+- On their yes (or when `pad`'s text says `proposal: true` asks the user, passing `proposal: true`), read their document with `pad` `notes_get`, take each reference's full id from the whole read of their work, and save the lines they accepted, in the order shown, in the entry format: the name, `why:` with that reason marked as your proposal from their work, not their stated reason, and `refs:` with the goals, streams or key task shown.
 - Invent neither work nor intent. Save only what they accept and as they amend it, then use the saved priorities at once.
 
 ## Ask once

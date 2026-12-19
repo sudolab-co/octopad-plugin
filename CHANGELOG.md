@@ -1,5 +1,9 @@
 # Changelog
 
+## 49.0.0 - Unreleased
+
+- `octopad-smart-reports` 1.0.0 (new), `octopad-pad` 16.0.0: Smart Reports (`Organize the Pad`, `Update the due tabs`, `Tell the person`, `Create a Smart Report`, `Route a correction`, `External sources`, `Write a Smart Report`) move into their own skill so every routed act stays in `SKILL.md` within the compaction restore window. `octopad-pad` inlines `Older entries`, the core entry format, and the core priority proposal and ask-once rules; drops the retired agent-key notes-only branch and `date:` claim; adds the missing description triggers; splits the no-priorities trigger signals; aligns `proposal: true`, outside waits and noted-idea exits with the kernel and `pad` tool texts; and delegates "organize my work" to `octopad-planning-and-work-design` while weighing priorities in order. Needs the companion server release (kernel 4.51.0, `pad`, `pad_notes_purge`, `pad-brief` and `pad-context`). All four distributions move to 49.0.0.
+
 ## 48.12.0 - Unreleased
 
 - `manage-product-documentation` 9.3.0, `technical-writing` 4.2.0: `manage-product-documentation` now owns Product Spec prose, length guidance (15,000 characters excluding Links, 3,000 per leaf section or intro, ~300 characters per bullet), observable Promises and Non-goals, flat Need/Outcome/Direction/Ideas/Links sections, in-place updates instead of appending and the operational capability-boundary split test; `technical-writing` now covers technical and user documentation only. Needs no server change. All four distributions move to 48.12.0.
