@@ -123,7 +123,6 @@ Its definition; the request names what to read, and `reads_outside` makes it due
         "rows": [ { "label": "Hosting", "value": 620, "color": "orange" }, { "label": "Design tools", "value": 280 }, { "label": "Domains", "value": 48 } ] } ] } ] }
 ```
 
-
 ## A reference
 
 A Gmail, Slack or Drive item the content cites:
