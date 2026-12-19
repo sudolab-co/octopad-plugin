@@ -1,25 +1,34 @@
 # Changelog
 
-## 48.9.0 - Unreleased
+## 48.10.0 - Unreleased
 
-- `octopad-pad` 15.3.0: a Pad update now ends with one message that offers coordination sessions, one per priority with next steps and one for On your radar, each shown with a few lines of context and its points as bullets, the points that wait for your decision marked, and an alert named right after the opening line. A coordination session goes through its points with you, settles on the spot what takes one decision and starts a dedicated session for the rest. Needs no server change. All four distributions move to 48.9.0.
+- `octopad-pad` 15.4.0: a Pad update now ends with one message that offers coordination sessions, one per priority with next steps and one for On your radar, each shown with a few lines of context and its points as bullets, the points that wait for your decision marked, and an alert named right after the opening line. A coordination session goes through its points with you, settles on the spot what takes one decision and starts a dedicated session for the rest. Needs no server change. All four distributions move to 48.10.0.
 
-## 48.8.0 - Unreleased
+## 48.9.0 - 2026-12-19
+
+Rules on how to fill a call move from skills to the text of the tool parameter they fill, so every AI reads them at the call, those that read no plugin skill included. Needs the companion server change that serves these parameter texts. All four distributions move to 48.9.0.
+
+- `manage-activity-context` 9.1.0, `manage-market-intelligence` 5.1.0, `manage-product-documentation` 9.2.0: what an At a glance block holds, and editing a page read in parts only by exact replacements, now live in the `pages` tool's `at_a_glance` and `content_updates` texts.
+- `octopad-knowledge-evidence` 5.3.0: naming the decision of another workspace that replaces one now lives in the `knowledge` tool's `superseded_by` text.
+- `octopad-crm` 3.1.0: naming the person a hand-off goes to now lives in the `crm_record` tool's `handoff_to` text.
+- `octopad-pad` 15.3.0: what the `needs_you` and `unblocked` marks mean, refs that never take a notification or reminder id as a task id, a chart's question, data chart rows, what `selection` holds, the text block, `worked_by_agent`, `finishedWindow` in a tab with a period, a workspace scope's views and resending what stays on a save now live in the `pad` tool's parameter texts.
+
+## 48.8.0 - 2026-12-19
 
 - `octoplan` 13.4.0: a supervisor that runs the full checks itself, where the repository's rules set no way to take turns, now takes the machine's turn through one shared lock, gives it back when the check ends, fails or is interrupted, and takes it over only once its holder's process no longer exists. It no longer looks for a running check among process command lines, where sessions waiting for their turn held the same words and blocked one another. Needs no server change. All four distributions move to 48.8.0.
 
-## 48.7.1 - Unreleased
+## 48.7.1 - 2026-12-19
 
 - Claude Code: the desktop pane hook keeps its lock exclusive on recent Ubuntu versions, whose `mkdir` could let two Octopad plugins installed together both answer one event.
 - This repository now runs the plugin's tests on macOS, Linux and Windows for every pull request. Needs no server change. All four distributions move to 48.7.1.
 
-## 48.7.0 - Unreleased
+## 48.7.0 - 2026-12-19
 
 - Antigravity: each text the AI writes, runs or reads back is masked before it is shortened, so a secret that falls where a long text is cut no longer reaches your Desktop in part.
 - Antigravity and Codex: a report that ends after your AI opened the Desktop again no longer keeps that Desktop from showing what the AI does. The two hooks now share one module, `hooks/activity-report.mjs`.
 - Codex: when Octopad does not answer, the AI waits 2 seconds at most at each of your messages and after a compaction, instead of 10. A first message sent before Codex has connected to Octopad can show the hook as failed; the message still goes through.
 
-## 48.6.0 - Unreleased
+## 48.6.0 - 2026-12-19
 
 - Claude Code: your shell commands are read on your machine before a pull request, and Octopad receives only the `gh pr create` command itself, no longer the whole command line. The plugin's mod does this in place of a hook, and Octopad's reminder and refusal stay. Where Claude Code does not run the mod, Octopad no longer checks the pull request.
 - Claude Code: when Octopad does not answer, the AI waits 6 seconds at most at each of your messages and when a sub-agent ends, and 2 when it opens a skill, instead of 10.
@@ -28,19 +37,19 @@
 - Desktop: a text too long to mask whole is cut at line breaks before it is masked, so a secret near the cut keeps the name or prefix that marks it, and is masked. An end that is one line of more than 8,000 characters is left out.
 - The README says exactly what is sent before a pull request. Needs no server change. All four distributions move to 48.6.0.
 
-## 48.5.1 - Unreleased
+## 48.5.1 - 2026-12-19
 
 - `octopad-pad` 15.2.1: the skill no longer says that older texts call your priorities, notes and reminders the Notepad, since no text does. The activity hook recognizes the renamed history purge, `pad_notes_purge`, and forgets the removed `notepad` tool. Needs the companion server release (sudolab-co/octopad#2514), which renames the purge and removes the `notepad` tool and its texts; an older server still serves them. All four distributions move to 48.5.1.
 
-## 48.5.0 - Unreleased
+## 48.5.0 - 2026-12-19
 
 - `octopad-pad` 15.2.0: in On your radar, the AI sorts what needs the person outside their priorities into 1 to 4 titled sections of bullets, in the order to take them, instead of a summary and subject groups. Due reminders and the notes that matter get their own line, and what asks nothing comes last. Needs the companion Desktop and server release. All four distributions move to 48.5.0.
 
-## 48.4.0 - Unreleased
+## 48.4.0 - 2026-12-19
 
 - `octopad-pad` 15.1.0: after a Pad update, the AI says what needs the person today in at most 3 short lines, then offers to start one follow-up session per priority, instead of a recap with 3 to 5 sessions; where the client cannot start a session, it gives each priority's prompt to paste. In Priorities the AI places every waiting item itself, since the Desktop shows only the written brief. Dates are written in words, such as "10 December". Needs the companion Desktop and server release (sudolab-co/octopad#2487): an older server still asks for a summary after a Pad save, which this skill now forbids. All four distributions move to 48.4.0.
 
-## 48.3.0 - Unreleased
+## 48.3.0 - 2026-12-19
 
 - `octopad-planning-and-work-design` 11.3.0: once a stream is laid out, the recap says how many tasks it holds and ends with how the work can be delivered: it asks for the choices the next tasks wait for, offers an Octoplan when agents could deliver a good part of the stream, or says nothing about agents. Where to set an order the user chooses moves word for word to a new reference, `chosen-orders.md`, so the whole skill comes back after a compaction in Claude Code.
 - `octoplan` 13.3.0: opens when a stream that agents could deliver in good part has just been laid out or is opened. The AI offers it by its name, once per stream, says which tasks agents would deliver and where you are still needed, first checks that the client can launch agents, drafts the plan only once you accept, and notes a no on the stream so that later sessions do not offer it again. Needs the companion server release with kernel 4.38.0 and the laid-out stream receipt line (sudolab-co/octopad#2491): an older server still asks for one offer per task, which contradicts the single stream offer. All four distributions move to 48.3.0.

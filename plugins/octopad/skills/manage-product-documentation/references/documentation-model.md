@@ -25,7 +25,6 @@
 - A head page (`head_type: product_overview`) for purpose, experience, design pillars, non-goals and relationships above system specs, with a Marketing section that `manage-product-marketing` writes.
 - Keep one Product Overview per offer: give products sold together to one audience at one price one shared Overview; give a product its own only when its audience or its price differs.
 - Its At a glance keys `audience_and_need`, `promise` and `conditions` belong to `manage-product-marketing`. This skill owns the key `offer_and_availability`: hold it to the Product Fact rule ([Load the needed guidance](../SKILL.md#load-the-needed-guidance)).
-- In an At a glance block, write answers only; keep their provenance in the page body.
 - Keep it distinct from the Product Map, which only indexes.
 
 ## Product Map

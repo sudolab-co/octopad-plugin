@@ -2,7 +2,7 @@
 name: manage-market-intelligence
 description: "Use when a competitor, an alternative customers use, a review of an offer, a customer's words about the market, a rival's launch or pricing move, or a public mention comes up; when asked what rivals or the market say; or when the market report is set up, audited or refreshed. Keeps the market report (the Market Overview) and competitor pages, from sourced and cross-checked research. Not for one customer's record (octopad-crm) or for choosing positioning, target or price (manage-product-marketing)."
 ---
-Version: 5.0.2
+Version: 5.1.0
 
 # Manage market intelligence
 
@@ -52,7 +52,6 @@ Write the Market Overview's At a glance as two short answers:
 - `main_alternatives`: what people use instead, telling observed use from identified candidates;
 - `what_it_implies`: the main implication, with its essential limit.
 
-- Put the essential first: every session of the scope reads them in the Organization Overview, which may cut them at a sentence end.
 - When a change you make on this page or elsewhere alters what these answers say, update them in the same turn.
 
 On a main competitor's page, write its target, offer, business model, prices, channel, dated traction signals, recent moves, customer experience and sources, and its strengths and weaknesses against the activity's verified capabilities for the same need.
