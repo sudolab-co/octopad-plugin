@@ -38,9 +38,7 @@ When the component changes:
 | Technical documentation and user documentation craft | `technical-writing` | Improve expression without changing facts, ownership, evidence state, or publication gates. |
 
 - For a pure marketing request, draft nothing in this skill: open the `manage-product-marketing` skill when it is available; otherwise name that owner and hand the request over without inventing copy.
-- When owned product truth changes, after updating this skill's records and the Overview's `offer_and_availability` ([Work with the other documentation skills](../SKILL.md#work-with-the-other-documentation-skills)):
-  1. Identify every affected downstream output, and hand each one to its owner.
-  2. When that owner's skill is available, the same request authorizes the downstream edit and its own gates are satisfied, open that skill and continue rather than leaving known stale text behind.
+- When owned product truth changes, follow [Work with the other documentation skills](../SKILL.md#work-with-the-other-documentation-skills): identify every affected downstream output and hand each one to its owner. When that owner's skill is available, the same request authorizes the downstream edit and its own gates are satisfied, open that skill and continue rather than leaving known stale text behind.
 - On a correction or rollback, leave the Fact-to-output dependency visible, so affected messages can be reviewed without rewriting unrelated products or outputs.
 - Each owner updates its own At a glance keys in the same turn as the change; the server composes the Organization Overview from them.
 - A handoff does not grant access or mutation authority.

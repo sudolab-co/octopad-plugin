@@ -2,11 +2,11 @@
 name: manage-product-documentation
 description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when writing, editing or reviewing a Product Spec; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
 ---
-Version: 9.3.0
+Version: 9.4.0
 
 # Manage Product Documentation
 
-Read the first three sections at every opening. When you open this skill only to draft a pull request body, read "Preserve lifecycle and product scope", then "Pull requests" and what it links, instead.
+Read the first three sections at every opening. When you open this skill only to draft a pull request body, read "Preserve lifecycle and product scope", then "Pull requests", instead.
 
 ## Work from product intent
 
@@ -66,7 +66,7 @@ For every delivery, a pull request, a merge or a release:
 - Before filing documentation debt, read [Documentation-debt Task](references/documentation-model.md#documentation-debt-task).
 - For technical or user documentation, open the `technical-writing` skill; this skill governs Product Spec prose in [Write for the reader](#write-for-the-reader).
 
-- Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder.
+- Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder. When the scope lacks a folder a skill names (Product, Market or Activity), create it with `page_folders(action: "create")` in that scope and say so. In organization scope, only an owner or admin can create folders; otherwise file the page with `folder_override: true` and tell the user where it is.
 - Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.
 - Reuse and link existing pages, streams, tasks, Decisions, repository docs and pull requests. Supersede or redirect a duplicate non-destructively, after preserving its unique facts and links; never delete content or overwrite history automatically.
 - Administer templates, folders, links, classifications, drafts, parked ideas, routine sync, and safe metadata or link repair without asking, except in an audit alone. Record a direction already given without asking for it again.
@@ -76,38 +76,43 @@ For every delivery, a pull request, a merge or a release:
   - a consequential decision the normal product or repository review does not already handle;
   - deletion, irreversible overwrite, or another destructive consolidation.
 
-A `No documentation impact` claim covers the maintained set of every affected product.
-- Write it only with the receipt [Proving no documentation impact](references/pull-requests.md#proving-no-documentation-impact) sets. Search alone, or an inventory of the wrong product, proves nothing.
+A `No documentation impact` claim covers the maintained set of every affected product. Search alone, or an inventory of the wrong product, proves nothing. Prove it and write the receipt beside the claim:
+1. Harvest terms from the changed lines and each touched file's header comments.
+2. List that maintained set without a title filter and read its descriptions or summaries.
+3. Open likely candidates, and supplement the inventory with search over the harvested names and product terms.
+4. Record the receipt on one line: affected product or products, terms searched, pages inventoried, candidates read or `no candidate`, and either the document the change cites or `the change cites no document`.
 - When behavior changed while no page owns it, that is a gap: record one documentation-debt item instead of closing the question.
 
-## Write for the reader
+## Pull requests
 
-When you write to a Product Spec, or content leaves a spec or an Architecture Map:
-- Change a spec only as [the delivery rule](#the-delivery-rule) allows. Never append: edit in place with `pages(action: "update")` and `content_updates`, and reread edited subsections after a partial read.
-- Update or remove in the same edit every line your change makes false, redundant or outdated (preservation rule below).
+When you draft a pull request body, outlines and groundwork included, fix its `Octopad-Task:` line, or sync documentation with a pull request:
+- Record the change's documentation impact in the PR body: the spec it names or changes, as [the delivery rule](#the-delivery-rule) says, or `No documentation impact` with the receipt in [Stop before writing](#stop-before-writing).
+- End the PR body with exactly one `Octopad-Task:` line, on its own line, outside comments, code blocks and quotations, holding the task's bare id taken from Octopad, never from a guess.
+- Name a task with no open subtask: where the repository is linked to the workspace through Octopad's GitHub App, a merge into the repository's default branch closes the task the line names, and a task that still has an open subtask may wait in `pending_review` instead. A deliverable that needs several pull requests is a parent with one subtask per pull request.
+- A merge into any other branch, a test or pre-production one included, leaves the task open: name the task there too, never `none`, and again on the PR that carries that work into the default branch.
+- Write `Octopad-Task: none: <reason>` only when no task applies.
+- When the body leaves needed work for later, a spec edit that waits for production included, create or reuse its task first and name it beside that work, never in the `Octopad-Task:` line, as [the delivery rule](#the-delivery-rule) says.
+- Before you hand the PR body over, check that it holds exactly one `Octopad-Task:` line.
+- Once a pull request to the repository's default branch is open and ready for review, set its task `pending_review`: where the repository is linked to the workspace through Octopad's GitHub App, merging it closes the task, so get its acceptance before the merge. Otherwise, once the pull request is merged, close the task yourself with a completion comment.
+  - In the same turn, read the task's **Linked tasks** and correct each one this change makes wrong: a closing merge leaves no AI there to check them.
+- Follow the remaining sync steps (linking, revisions, Architecture Map, coverage, pre-release drafts, debt) in [Pull request and delivery sync](references/pull-requests.md#pull-request-and-delivery-sync).
 
-### What a spec holds
+## Release notes, user docs and Product Facts
 
-- Keep a line only if a reader without it could build the wrong thing, undo a choice or break a promise. Keep a value or an observed behavior only when it is the promise or known limit itself; never invent a need or reason to keep a line.
-- Target at most 15,000 characters excluding Links (3,000 per leaf section or intro). Past either line, prune detail belonging in code, tests, a Decision or a Task, or run the split test ([Product Spec](references/documentation-model.md#product-spec)).
-- Write one rule per bullet, about 300 characters at most: active voice, present tense, third person, plain words, one term per concept, no em-dash, no filler or unmeasured adjectives. Write Need as "I want".
-- Write `Promises` and `Non-goals` as observable, falsifiable behaviors; `Choices` as consequential trade-offs with their reason; `Known limits` as verified design constraints with source and date.
-- Never claim a system is built or released beyond a dated `Known limits` line; put shipped claims in user docs or a Product Fact with evidence.
-- Keep code blocks and source-code paths out of spec prose (code entry points go in `Links`), and dates out of `Choices`, `Promises`, `Non-goals` and `Direction`. Date only `Known limits` and `[idea YYYY-MM-DD]`.
-- Use Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word, each once. Always write Need and Outcome (`[open]` while unknown); omit empty sections.
-- Keep Need, Outcome, Direction, Ideas and Links flat (no `###`). Write each Direction line as one sentence plus its Task or stream link, and each Ideas line as `[idea <date>] <idea>, <problem>` plus its `idea` task (`idea` tag) when one exists.
-- Treat legacy `Open questions` as `Ideas`: add no second section, and turn no `[open]` line into a task or Key Information Question unless the user asks.
-- Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put each open question, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
-- When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why. Update its `idea` task in the same turn ([Parking](references/lifecycle-playbooks.md#parking)).
-- Templates, element subsections and specs of AI-read texts: [Product Spec](references/documentation-model.md#product-spec).
+When release notes, user documentation, a Product Fact or a marketing claim resting on one is drafted or revised:
+- The Product Fact rule: before you draft, create or activate a Product Fact or a marketing claim, read evidence competent to prove its exact claim, product scope and state, as [Product Facts](references/documentation-model.md#product-facts) defines it; without it, create no Fact or dependent approved copy, and name the gap.
+- Draft and reconcile user documentation and release notes, pre-release drafts included, as [Downstream documents](references/lifecycle-playbooks.md#downstream-documents) says, and keep every review the product or repository requires.
 
-### When content leaves a spec or an Architecture Map
+## Record what work establishes about a system
 
-The preservation rule:
-- Remove delivery history, or text whose home (code, tests, Task, Decision) you read and found holding it, without a list.
-- Before anything else leaves (including need, choice, promise, constraint, scenario, rationale or unresolved finding), list each on the Task, PR or reply, never on the page, as kept, moved (where), replaced or unresolved. Section moves and link changes need no list.
-- Write moved text to its destination and read it back first.
-- Give a substantive rewrite a reviewer who did not write it, who checks both directions: nothing needed lost, nothing kept that the "Keep a line only if" rule rejects.
+When work (a test, a measurement, an incident, a diagnosis, an analysis or an audit of that system) shows how a system really behaves or fails, in a way whoever later designs, changes or judges it must take into account:
+- First search the spec and the records it links: when the limit is already written there, even as the reason of another line, move it under Known limits or update it there with the new evidence, and never present it as a discovery.
+- In the same turn and without asking, write it as a line under Known limits in the owning spec, even while that work stays open: a task comment, a report or a note alone does not record it.
+- Put a limit several systems share in the spec of the system it belongs to, linked from the others' specs.
+- When no spec owns the system, record the limit as Key Information on the work's stream or task, say no spec owns it, and file one documentation-debt item.
+- When later evidence shows a limit no longer holds, replace or remove its line and name that evidence on the Task.
+- Not limits: a result that confirms the intended behavior, a defect to fix, a measurement that constrains no design.
+- Recording a limit does not repair the documentation: an audit of the documentation set still only reports.
 
 ## Capture exploration without waiting for a build decision
 
@@ -129,26 +134,34 @@ When the user settles how the product behaves, read the owning spec before you a
 - Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there and updating its `idea` task as [Parking](references/lifecycle-playbooks.md#parking) says; work tracking owns its execution.
 - Log it as a Decision with the `knowledge` tool too.
 
-## Record what work establishes about a system
+## Write for the reader
 
-When work (a test, a measurement, an incident, a diagnosis, an analysis or an audit of that system) shows how a system really behaves or fails, in a way whoever later designs, changes or judges it must take into account:
-- First search the spec and the records it links: when the limit is already written there, even as the reason of another line, move it under Known limits or update it there with the new evidence, and never present it as a discovery.
-- In the same turn and without asking, write it as a line under Known limits in the owning spec, even while that work stays open: a task comment, a report or a note alone does not record it.
-- Put a limit several systems share in the spec of the system it belongs to, linked from the others' specs.
-- When no spec owns the system, record the limit as Key Information on the work's stream or task, say no spec owns it, and file one documentation-debt item.
-- When later evidence shows a limit no longer holds, replace or remove its line and name that evidence on the Task.
-- Not limits: a result that confirms the intended behavior, a defect to fix, a measurement that constrains no design.
-- Recording a limit does not repair the documentation: an audit of the documentation set still only reports.
+When you write to a Product Spec, or content leaves a spec or an Architecture Map:
+- Change a spec only as [the delivery rule](#the-delivery-rule) allows. Never append: edit in place with `pages(action: "update")` and `content_updates`, and reread edited subsections after a partial read.
+- Update or remove in the same edit every line your change makes false, redundant or outdated (preservation rule below).
 
-## Load the needed guidance
+### What a spec holds
 
-When release notes, user documentation, a Product Fact or a marketing claim resting on one is drafted or revised:
-- The Product Fact rule: before you draft, create or activate a Product Fact or a marketing claim, read evidence competent to prove its exact claim, product scope and state, as [Product Facts](references/documentation-model.md#product-facts) defines it; without it, create no Fact or dependent approved copy, and name the gap.
-- Draft and reconcile user documentation and release notes, pre-release drafts included, as [Downstream documents](references/lifecycle-playbooks.md#downstream-documents) says, and keep every review the product or repository requires.
+- Keep a line only if a reader without it could build the wrong thing, undo a choice or break a promise. Keep a value or an observed behavior only when it is the promise or known limit itself; never invent a need or reason to keep a line.
+- Target at most 15,000 characters excluding Links (3,000 per leaf section or intro). Past either line, prune detail belonging in code, tests, a Decision or a Task, or run the split test ([Product Spec](references/documentation-model.md#product-spec)).
+- Write one rule per bullet, about 300 characters at most: active voice, present tense, third person, plain words, one term per concept, no em-dash, no filler or unmeasured adjectives. Write Need as "I want".
+- Write `Promises` and `Non-goals` as observable, falsifiable behaviors; `Choices` as consequential trade-offs with their reason; `Known limits` as verified design constraints with source and date.
+- Never claim a system is built or released beyond a dated `Known limits` line; put shipped claims in user docs or a Product Fact with evidence.
+- Keep code blocks and source-code paths out of spec prose (code entry points go in `Links`), and dates out of `Choices`, `Promises`, `Non-goals` and `Direction`. Date only `Known limits` and `[idea YYYY-MM-DD]`.
+- Use Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word, each once. Always write Need and Outcome (`[open]` while unknown); omit empty sections.
+- Keep Need, Outcome, Direction, Ideas and Links flat (no `###`). Write each Direction line as one sentence plus its Task or stream link, and each Ideas line in the `[idea <date>]` format ([Spec sections](references/documentation-model.md#spec-sections)).
+- Treat legacy `Open questions` as `Ideas`: add no second section, and turn no `[open]` line into a task or Key Information Question unless the user asks.
+- Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put each open question, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
+- When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why. Update its `idea` task in the same turn ([Parking](references/lifecycle-playbooks.md#parking)).
+- Templates, element subsections and specs of AI-read texts: [Product Spec](references/documentation-model.md#product-spec).
 
-## Pull requests
+### When content leaves a spec or an Architecture Map
 
-When you draft a pull request body, outlines and groundwork included, fix its `Octopad-Task:` line, or sync documentation with a pull request: the body records the change's documentation impact and ends with exactly one `Octopad-Task:` line holding the task's bare id from Octopad. Write it as [The PR body](references/pull-requests.md#the-pr-body) says, then follow [Pull request and delivery sync](references/pull-requests.md#pull-request-and-delivery-sync), which also sets the task's status once it is open.
+The preservation rule:
+- Remove delivery history, or text whose home (code, tests, Task, Decision) you read and found holding it, without a list.
+- Before anything else leaves (including need, choice, promise, constraint, scenario, rationale or unresolved finding), list each on the Task, PR or reply, never on the page, as kept, moved (where), replaced or unresolved. Section moves and link changes need no list.
+- Write moved text to its destination and read it back first.
+- Give a substantive rewrite a reviewer who did not write it, who checks both directions: nothing needed lost, nothing kept that the "Keep a line only if" rule rejects.
 
 ## Work with the other documentation skills
 
@@ -157,7 +170,7 @@ When you draft a pull request body, outlines and groundwork included, fix its `O
 
 When owned product truth changes:
 1. Update this skill's canonical records.
-2. Apply the [Product Fact rule](#load-the-needed-guidance) before writing `offer_and_availability`; update that Product Overview key in the same turn when the change alters it.
+2. Apply the [Product Fact rule](#release-notes-user-docs-and-product-facts) before writing `offer_and_availability`; update that Product Overview key in the same turn when the change alters it.
 3. Hand each affected downstream output to [its owner](references/product-scope-and-seams.md#pass-changes-between-owners).
 
 ## Administer the documentation system

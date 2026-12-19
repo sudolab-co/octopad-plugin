@@ -16,7 +16,7 @@ Use when there is no product documentation, repository, or established system mo
 
 1. Confirm the product, users, problem, and current evidence state from the conversation. Ask only about a material missing boundary or intent.
 2. Create the [Product Map](documentation-model.md#product-map) index, filed as [Stop before writing](../SKILL.md#stop-before-writing) says, one line per known feature. Do not invent milestones, architecture, integrations, or implementation choices.
-3. Reuse the user's stream and Tasks or create only the finite execution work the normal workflow needs. Link that work to the spec.
+3. Reuse the user's stream and Tasks or create only the finite execution work the normal workflow needs. Link that work to the owning Product Spec created or adopted under [Capture exploration without waiting for a build decision](../SKILL.md#capture-exploration-without-waiting-for-a-build-decision).
 4. Do not create an Architecture Map as if architecture exists: before code exists, retain only confirmed technical constraints or Decisions, and create the map once code gives evidence of stable architecture, under [its rule](documentation-model.md#architecture-map).
 
 ## Existing-product setup
@@ -37,7 +37,7 @@ Use before creating structure for a product that already has code, docs, or Octo
 
 Classify impact continuously without making the conversation feel like a form, and make the smallest useful update for the class:
 
-- `no impact`: a rejected or abandoned idea, or work outside product documentation. Create no documentation artifact, not even a parked idea line.
+- `No documentation impact`: a rejected or abandoned idea, or work outside product documentation. Create no documentation artifact, not even a parked idea line.
 - `existing-system change`: idea, explored, accepted, or later behavior inside a known system boundary. Update the evolving Product Spec, an unaccepted idea in Ideas and accepted intent in its section, and link the existing execution work.
 - `new system`: substantive design establishing a new coherent capability or responsibility, beginning at `idea`.
 - `technical-only`: implementation or operational work with no product behavior change. Update the Architecture Map only under [its rule](documentation-model.md#architecture-map), and a targeted Engineering Reference only when the change creates durable, non-derivable knowledge.
@@ -46,7 +46,7 @@ If the product or system boundary remains materially ambiguous after reading cur
 
 ### Parking
 
-- Write one `[idea <date parked>]` line per idea, carrying the idea and the problem it addresses, and linking its `idea` task when one exists:
+- Write one `[idea <date>]` line per idea, as [Spec sections](documentation-model.md#spec-sections) formats it:
   - in the Ideas of the Product Spec it concerns;
   - or, when it concerns no existing system yet, on the product documentation set's single [Ideas page](documentation-model.md#ideas-page); move the line to that system's spec once one exists.
 - Creating that page on first use and linking it from the Product Map is part of parking, not a separate authority.
@@ -82,7 +82,7 @@ Do not load every Product Spec or the whole repository merely because the Produc
 3. Consume each change's documentation-impact mark when the delivery workflow records one:
    - a mark that names a task for an edit waiting on this release: make the edit, then close that task;
    - a mark naming a maintained doc: put that doc on the update list, with the change as evidence;
-   - an explicit `none`: recheck it against the diff and its receipt;
+   - an explicit `No documentation impact`: recheck it against the diff and its receipt;
    - a missing or wrong owner: adopt or create the smallest authorized owner when the evidence is sufficient; otherwise file documentation debt;
    - a mark naming another family's doc: a handoff, not an edit order.
 4. Re-read each affected draft against released code and observed product behavior when available.

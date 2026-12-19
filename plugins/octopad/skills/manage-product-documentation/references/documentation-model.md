@@ -24,7 +24,7 @@
 
 - A head page (`head_type: product_overview`) for purpose, experience, design pillars, non-goals and relationships above system specs, with a Marketing section that `manage-product-marketing` writes.
 - Keep one Product Overview per offer: give products sold together to one audience at one price one shared Overview; give a product its own only when its audience or its price differs.
-- Its At a glance keys `audience_and_need`, `promise` and `conditions` belong to `manage-product-marketing`. This skill owns the key `offer_and_availability`: hold it to the Product Fact rule ([Load the needed guidance](../SKILL.md#load-the-needed-guidance)).
+- Its At a glance keys `audience_and_need`, `promise` and `conditions` belong to `manage-product-marketing`. This skill owns the key `offer_and_availability`: hold it to the Product Fact rule ([Release notes, user docs and Product Facts](../SKILL.md#release-notes-user-docs-and-product-facts)).
 - Keep it distinct from the Product Map, which only indexes.
 
 ## Product Map
@@ -235,7 +235,7 @@ Verification sections:
 
 ## Product Facts
 
-Evidence competent for a Fact, which the Product Fact rule ([Load the needed guidance](../SKILL.md#load-the-needed-guidance)) requires, retrieved or supplied:
+Evidence competent for a Fact, which the Product Fact rule ([Release notes, user docs and Product Facts](../SKILL.md#release-notes-user-docs-and-product-facts)) requires, retrieved or supplied:
 - A claim of shipped or released behavior, or of software's current capabilities or availability, needs verified release evidence, whether or not its wording mentions a release.
 - A fact about a non-software offer, service or physical specification needs the relevant authoritative decision, service record or technical evidence for its exact state; approval or validation alone proves neither availability nor launch.
 - A named artifact, or an assurance that evidence is available, is a pointer, not proof.
