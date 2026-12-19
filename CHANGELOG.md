@@ -1,6 +1,6 @@
 # Changelog
 
-## 48.9.0 - Unreleased
+## 48.9.0 - 2026-12-19
 
 Rules on how to fill a call move from skills to the text of the tool parameter they fill, so every AI reads them at the call, those that read no plugin skill included. Needs the companion server change that serves these parameter texts. All four distributions move to 48.9.0.
 
