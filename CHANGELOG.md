@@ -1,5 +1,14 @@
 # Changelog
 
+## 48.9.0 - Unreleased
+
+Rules on how to fill a call move from skills to the text of the tool parameter they fill, so every AI reads them at the call, those that read no plugin skill included. Needs the companion server change that serves these parameter texts. All four distributions move to 48.9.0.
+
+- `manage-activity-context` 9.1.0, `manage-market-intelligence` 5.1.0, `manage-product-documentation` 9.2.0: what an At a glance block holds, and editing a page read in parts only by exact replacements, now live in the `pages` tool's `at_a_glance` and `content_updates` texts.
+- `octopad-knowledge-evidence` 5.3.0: naming the decision of another workspace that replaces one now lives in the `knowledge` tool's `superseded_by` text.
+- `octopad-crm` 3.1.0: naming the person a hand-off goes to now lives in the `crm_record` tool's `handoff_to` text.
+- `octopad-pad` 15.3.0: what the `needs_you` and `unblocked` marks mean, refs that never take a notification or reminder id as a task id, a chart's question, data chart rows, what `selection` holds, the text block, `worked_by_agent`, `finishedWindow` in a tab with a period, a workspace scope's views and resending what stays on a save now live in the `pad` tool's parameter texts.
+
 ## 48.8.0 - 2026-12-19
 
 - `octoplan` 13.4.0: a supervisor that runs the full checks itself, where the repository's rules set no way to take turns, now takes the machine's turn through one shared lock, gives it back when the check ends, fails or is interrupted, and takes it over only once its holder's process no longer exists. It no longer looks for a running check among process command lines, where sessions waiting for their turn held the same words and blocked one another. Needs no server change. All four distributions move to 48.8.0.

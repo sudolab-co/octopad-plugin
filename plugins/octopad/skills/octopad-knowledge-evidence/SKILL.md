@@ -2,7 +2,7 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or how a system works as an analysis establishes it. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.2.0
+Version: 5.3.0
 
 # Where knowledge is written
 
@@ -85,7 +85,7 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
 - Set a decision `reversed`, with the reason in its text, when:
   - its choice was dropped with nothing in its place;
   - its own term has passed;
-  - a decision of another workspace wholly replaces it: name that decision, since `superseded_by` stays within one workspace.
+  - a decision of another workspace wholly replaces it.
 - When you reverse one, shorten the old wording to fit the reason.
 - Once an effort ended with no open work relying on it, also reverse each decision that only steered how it ran, such as its plan, order, method, test setup, dates or definition of success. Leave active a choice about what the effort delivered.
 - When a clause of a decision you would reverse still binds, put it in a new decision that supersedes this one instead.
