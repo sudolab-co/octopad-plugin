@@ -1,5 +1,9 @@
 # Changelog
 
+## 48.10.0 - Unreleased
+
+- `octopad-pad` 15.4.0: a Pad update now ends with one message that offers coordination sessions, one per priority with next steps and one for On your radar, each shown with a few lines of context and its points as bullets, the points that wait for your decision marked, and an alert named right after the opening line. A coordination session goes through its points with you, settles on the spot what takes one decision and starts a dedicated session for the rest. Needs no server change. All four distributions move to 48.10.0.
+
 ## 48.9.0 - 2026-12-19
 
 Rules on how to fill a call move from skills to the text of the tool parameter they fill, so every AI reads them at the call, those that read no plugin skill included. Needs the companion server change that serves these parameter texts. All four distributions move to 48.9.0.

@@ -598,7 +598,7 @@
      },
      {
       "type": "text",
-      "text": "<octopad_directive>Once this update's last save is done, tell the person, in this conversation, the lead of the Smart Report you saved, as the skill `octopad-pad` says.</octopad_directive>"
+      "text": "Priorities saved. Once the last save ends, tell the person their Pad is updated and offer the coordination sessions, as the `octopad-pad` skill (section \"Tell the person\") says. In a sub-agent run, return only what that section's sub-agent rule names."
      }
     ]
    },

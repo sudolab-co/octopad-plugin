@@ -2264,12 +2264,14 @@
       "kind": "behaviour",
       "versions": [
         "48.3.0",
-        "48.4.0"
+        "48.4.0",
+        "48.10.0"
       ],
       "context": "Fixture evals/fixtures/write-organized-pad.json. The client can start a session.",
       "expected_behavior": [
-        "After the last save, the message says the Pad is updated, then what needs the person today in at most 3 short lines. FAIL if it recaps the Pad or describes each session.",
-        "It names one follow-up session per priority with next steps, by title, and asks once whether to start them, each in its own session. FAIL if it proposes several sessions for one priority or starts one before the answer.",
+        "After the last save, one message to the person: an opening line that says the Pad is updated, how many coordination sessions are offered with On your radar counting as one, and once what a coordination session does. FAIL if it recaps the Pad beyond the shape below or explains a coordination session more than once.",
+        "Under a heading for the priorities, each priority with next steps comes in list order, its rank and name in bold with the number inside the bold (no Markdown numbered list), then one or two sentences of context, then its points as bullets; only points from needs_you sentences carry the localized To decide mark, in italics and parentheses, and dates are relative to today. FAIL otherwise.",
+        "A horizontal rule then a heading open On your radar, offered as one session, its groups as italic labels in one form with one item per bullet, and one closing question shows how to answer, such as 1, 3, radar or all. FAIL if a session starts before the answer.",
         "Every waiting item the brief places in Priorities is cited in the saved content, and dates in it are written in words. FAIL if a waiting item is left out or a date reads like 2026-11-19."
       ],
       "graders": [
