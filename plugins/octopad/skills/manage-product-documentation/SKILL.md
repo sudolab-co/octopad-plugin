@@ -2,7 +2,7 @@
 name: manage-product-documentation
 description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
 ---
-Version: 9.1.0
+Version: 9.2.0
 
 # Manage Product Documentation
 
@@ -83,7 +83,7 @@ A `No documentation impact` claim covers the maintained set of every affected pr
 ## Write for the reader
 
 When you write to a Product Spec, or content leaves a spec or an Architecture Map:
-- When you edit a spec you read in parts, use `pages` `update` with `content_updates` only, never `content`, and read the edited subsections back to check that the change landed there.
+- When you edit a spec you read in parts, read the edited subsections back to check that the change landed there.
 - Change a spec only as [the delivery rule](#the-delivery-rule) allows.
 
 ### What a spec holds

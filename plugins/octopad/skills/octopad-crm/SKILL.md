@@ -2,7 +2,7 @@
 name: octopad-crm
 description: "Use where the CRM is on or the user wants it on: when a customer's contact, company or deal comes up; what a customer did or said is to be recorded; drafts, proposals or quarantined identities wait for a decision; an octobot is launched or followed; an approved draft is sent or its reply comes in; the distill is read or changed; or records are imported or synced. Not for competitors or market-wide customer voice (manage-market-intelligence)."
 ---
-Version: 3.0.0
+Version: 3.1.0
 
 # Before anything
 
@@ -37,7 +37,7 @@ Put each kind of fact in its one home:
 - When something happened, such as a reply, a meeting or an event in another system, write it as a signal with `crm_signals`. Without `crm_signals`, append an entry of type `activity` with `crm_record` `append_entry`.
 - Write a note, a finding or a hand-off as an entry with `crm_record` `append_entry`.
 - To correct an entry, append a new one.
-- On a hand-off, set `handoff_to` and name the person in the body.
+- On a hand-off, set `handoff_to`.
 - Write what the team now understands about the customer, its strategy or the next action in the brief, with `crm_record` `upsert_brief`.
 - Change the brief only when that understanding really changed; put routine events in fields and signals.
 - Write a field on the record with `crm_contacts`, `crm_companies` or `crm_deals`: `update` for one record, `batch_update` for many in one call.
