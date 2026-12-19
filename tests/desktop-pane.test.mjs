@@ -478,14 +478,32 @@ test('parallel dual invocations deduplicate loader (with or without tool_use_id)
 
 // The other tests set TMPDIR. A person's shell may not: this one writes in the machine's own /tmp, under a session id
 // of its own, and ends with its note forgotten.
-test('without TMPDIR, the note is kept in /tmp', () => {
+// On Windows, Git Bash's /tmp is the TEMP of the oldest Git Bash still running, and the other test files run Git Bash
+// with TEMPs of their own: when one of them exits between two calls here, /tmp moves and the note seems lost. A person's
+// Git Bash processes share one TEMP, so only the test needs this: a Git Bash kept running for the whole test holds /tmp
+// in place.
+test('without TMPDIR, the note is kept in /tmp', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   const own = { session_id: randomUUID() };
   const runWithout = (event) => runIn(tmp, event, { TMPDIR: undefined });
-  reminds(runWithout(load(own)));
-  recalls(runWithout(prompt(own)), 'UserPromptSubmit');
-  assert.equal(runWithout(showPane('preview', SHOWN, own)), '');
-  assert.equal(runWithout(prompt(own)), '');
+  const holder = WINDOWS ? spawn(PROGRAM, [...ARGS.slice(0, -1), 'echo ready; read -r _'], { ...OPTIONS, env: cleanEnv(tmp, { TMPDIR: undefined }) }) : null;
+  const held = holder && new Promise((resolve) => holder.on('exit', resolve));
+  try {
+    if (holder) await new Promise((resolve, reject) => {
+      holder.stdout.on('data', (chunk) => { if (String(chunk).includes('ready')) resolve(); });
+      holder.on('error', reject);
+      holder.on('exit', () => reject(new Error('the Git Bash that holds /tmp exited early')));
+    });
+    reminds(runWithout(load(own)));
+    recalls(runWithout(prompt(own)), 'UserPromptSubmit');
+    assert.equal(runWithout(showPane('preview', SHOWN, own)), '');
+    assert.equal(runWithout(prompt(own)), '');
+  } finally {
+    if (holder) {
+      holder.stdin.end();
+      await held;
+    }
+  }
 });
 
 test('a stale lock older than 5 seconds, a file or an older plugin\'s folder, is evicted cleanly', () => {
