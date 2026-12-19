@@ -2,7 +2,7 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or how a system works as an analysis establishes it. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.3.0
+Version: 5.4.0
 
 # Where knowledge is written
 
@@ -26,7 +26,6 @@ Choose where each piece of durable workspace context belongs:
 - Put material later sessions need for bounded work on a working page of its real task or active stream.
 - Open each working page with one line on what it is for, then organize it by that purpose: a research by question, sources and findings; a test by protocol, runs and verdict; a design by options, criteria and choice.
 - Write each finding with the conditions it holds under and its exact reference. When a finding changes, edit it in place.
-- Write a next step on a working page only when no field of its task or stream gives it.
 - Move lasting findings to their proper home: Key Information, a reference page, or an open task they inform.
 - When you record a limit of a product system that whoever designs or judges it must take into account, open the `manage-product-documentation` skill, section "Record what work establishes about a system", and put the limit where it says, never on the working page.
 - When lasting knowledge has no home, create one (a page, in the folder that fits if one does, or Key Information) and say where.
