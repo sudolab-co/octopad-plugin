@@ -14,7 +14,7 @@
 - Product Facts
 
 - Use the smallest set of durable artifacts that makes the product understandable and safe to change.
-- Adopt clear existing vocabulary and page conventions instead of renaming established systems merely to fit this model; only a Product Spec's section headings are fixed.
+- Adopt clear existing vocabulary and page conventions instead of renaming established systems merely to fit this model; only a Product Spec's shape is fixed, as [What a spec holds](../SKILL.md#what-a-spec-holds) says.
 - Use the shapes below as adaptable shapes, not forms that must be filled: omit irrelevant sections.
 - Keep durable knowledge in Pages, or in the repository docs that already hold it; keep finite execution, owners and current status in existing streams and Tasks.
 - When an Octoplan-created stream or task graph exists, reuse it; do not require Octoplan, and do not create a parallel planning system.
@@ -52,7 +52,9 @@ Overview: <link> · Architecture: <link> · Ideas: <link>
 
 ## Product Spec
 
-- Keep one evolving Product Spec per significant product system. Split a spec only when a capability passes all three tests: it serves its own user need or actor, its choices and promises can change independently of the rest, and its own tasks or streams refer to it on its own. Link the split specs from each other; never split for length alone, and use element subsections when one coherent system spans several elements.
+- Keep one evolving Product Spec per significant product system: a coherent user capability, durable behavior or boundary that people need to reason about independently, with its own need, data or rules.
+- Split a spec only when a capability passes all three tests: it serves its own user need or actor, its choices and promises can change independently of the rest, and its own tasks or streams refer to it on its own.
+- Link the split specs from each other; never split for length alone, and use element subsections when one coherent system spans several elements.
 - Put vision and offer in the Product Overview and precise shared invariants in a Behavioral Contract.
 - A dropped promise or choice leaves with the Decision that drops it.
 - In a spec of a text users' AIs read, such as a skill, keep its promises with their conditions, exceptions, authority boundaries and failure cases, and link that text at its released revision for the mechanics; never restate it rule by rule.

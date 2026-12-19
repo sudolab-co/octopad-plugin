@@ -90,12 +90,12 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 
 - Keep a line only if a reader without it could build the wrong thing, undo a choice or break a promise. Keep a value or an observed behavior only when it is the promise or known limit itself; never invent a need or reason to keep a line.
 - Target at most 15,000 characters excluding Links (3,000 per leaf section or intro). Past either line, prune detail belonging in code, tests, a Decision or a Task, or run the split test ([Product Spec](references/documentation-model.md#product-spec)).
-- Write one rule per bullet, about 300 characters at most: active voice, present tense, third person (never "you"), plain words, one term per concept, no em-dash, no filler or unmeasured adjectives.
+- Write one rule per bullet, about 300 characters at most: active voice, present tense, third person, plain words, one term per concept, no em-dash, no filler or unmeasured adjectives. Write Need as "I want".
 - Write `Promises` and `Non-goals` as observable, falsifiable behaviors; `Choices` as consequential trade-offs with their reason; `Known limits` as verified design constraints with source and date.
 - Never claim a system is built or released beyond a dated `Known limits` line; put shipped claims in user docs or a Product Fact with evidence.
 - Keep code blocks and source-code paths out of spec prose (code entry points go in `Links`), and dates out of `Choices`, `Promises`, `Non-goals` and `Direction`. Date only `Known limits` and `[idea YYYY-MM-DD]`.
 - Use Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word, each once. Always write Need and Outcome (`[open]` while unknown); omit empty sections.
-- Keep Need, Outcome, Direction, Ideas and Links flat (no `###` subheadings). Write each Direction line as one sentence plus its Task or stream link, and each Ideas line as `[idea <date>] <idea>, <problem>` plus its `idea` task (`idea` tag) when one exists.
+- Keep Need, Outcome, Direction, Ideas and Links flat (no `###`). Write each Direction line as one sentence plus its Task or stream link, and each Ideas line as `[idea <date>] <idea>, <problem>` plus its `idea` task (`idea` tag) when one exists.
 - Treat legacy `Open questions` as `Ideas`: add no second section, and turn no `[open]` line into a task or Key Information Question unless the user asks.
 - Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put each open question, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
 - When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why. Update its `idea` task in the same turn ([Parking](references/lifecycle-playbooks.md#parking)).
@@ -105,7 +105,7 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 
 The preservation rule:
 - Remove delivery history, or text whose home (code, tests, Task, Decision) you read and found holding it, without a list.
-- Before anything else leaves (need, choice, promise, constraint, scenario, rationale or unresolved finding), list each on the Task, PR or reply, never on the page, as kept, moved (where), replaced or unresolved. Section moves and link changes need no list.
+- Before anything else leaves (including need, choice, promise, constraint, scenario, rationale or unresolved finding), list each on the Task, PR or reply, never on the page, as kept, moved (where), replaced or unresolved. Section moves and link changes need no list.
 - Write moved text to its destination and read it back first.
 - Give a substantive rewrite a reviewer who did not write it, who checks both directions: nothing needed lost, nothing kept that the "Keep a line only if" rule rejects.
 
