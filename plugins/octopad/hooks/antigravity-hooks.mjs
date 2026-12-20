@@ -40,7 +40,7 @@ const PR_CREATE_CALL = /(?:^|[\s;&|(`])(?:[\w.~+-]*\/)*gh\s+pr\s+create\b/
 export const PR_REMINDER = [
   'Octopad: if this pull request delivers work tracked in Octopad:',
   '- Once it is open, check that its body holds exactly one `Octopad-Task:` line, on its own line, outside comments, code blocks and quotations, and fix it with `gh pr edit` if not.',
-  '- When it targets the repository\'s default branch, set its task `pending_review` once it is open and ready for review. Get acceptance before the merge.',
+  '- When it targets the repository\'s default branch, set its task `pending_review` once it is open and ready for review: merging it closes the task, so get acceptance before the merge.',
 ].join('\n')
 
 export const SUBAGENT_START_TEXT = [

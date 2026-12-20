@@ -2,7 +2,7 @@
 name: octoplan
 description: "Use when you just laid out a stream, or open a prepared one, that agents could deliver in good part; the user wants agents to finish a stream; before proposing how agents should organize, plan or deliver a stream; or the user names, resumes or supervises an Octoplan. Opening it authorizes no delivery. Not for preparing the stream itself (octopad-planning-and-work-design) or work done with the user turn by turn."
 ---
-Version: 13.4.0
+Version: 13.5.0
 
 # Octoplan
 
@@ -24,6 +24,16 @@ The same supervisor or executor continues in the same session: compaction alone 
 2. Reread the state from its sources: the latest delivery update in the record [Record the mandate](references/planning.md#record-the-mandate) names, the tasks' status and comments, running agents, and the target (branch, diff, uncommitted work, pull request).
 3. Treat the summary as a pointer, never as permission or as proof that work is done.
 4. Continue in the same role, with the same agents, mandate and pending questions. Do not ask the user again, restart the plan, launch a new session or repeat a review because of the compaction.
+
+## Run the tasks
+
+Repeat until every task is done or no safe work remains:
+
+1. **Pick** a ready task: prerequisites done, no placeholder, claimed by no one else; in a stream with phases, from the lowest phase that holds one; and from a stream that comes after another stream of the plan only once that one holds no ready task. Load `build_context(mode: "task")` before claiming or updating it; follow its start and confirmation instructions, then set it `in_progress`.
+2. **Brief** one fresh executor on the task's saved route for this runtime, with the [executor brief](references/supervision.md#executor-brief). Pass the loaded context, source revisions and attached files at readable paths to an executor without Octopad access. An executor granted access loads its own task context.
+3. **Check** its report: confirm the decisive checks on the exact commit or result from a source the executor did not write (hosted results, or one rerun), and that any review the `Review` line names came back with each finding handled.
+   - Before you show the user a proposal from the report, such as a test protocol, its cost, a design or a wording, test it against the working principles, Efficient first, and correct what fails, such as runs a later task repeats.
+4. **Close** each subtask once its commit is in the branch, then push and open the pull request as the mandate allows; close the task once `Done when` holds. Write the spec or record changes the executor returned; a change that waits for a later event, such as a release reaching production, first gets its own task, as the `octopad-planning-and-work-design` skill (section "Shaping the work") says. Write the completion comment with what shipped, why this way, which task holds any follow-up, and any decision, risk or blocker, adding the checks, the pull request or commit, and the review outcome.
 
 ## What the user reads
 
@@ -87,7 +97,7 @@ In every mode:
 
 ## Records
 
-- The tasks hold the plan and, at close, one short comment with the proof.
-- The updates on each stream of the plan hold the mandate and who supervises, or comments on the plan's first task where `work_streams` offers no `set_status` ([Record the mandate](references/planning.md#record-the-mandate)).
+- The tasks hold the plan and, at close, the completion comment plus the checks, the pull request or commit, and the review outcome.
+- The updates on each stream of the plan hold the mandate and who supervises, or the first-task comments as [Record the mandate](references/planning.md#record-the-mandate) says.
 - Create no other page, and no Decision, for the brief, the plan, the mandate or the supervision.
 - A sub-agent calls no Octopad tool unless its task's `Octopad` line grants it, read-only unless that line names a write. The session that launched it records its results.

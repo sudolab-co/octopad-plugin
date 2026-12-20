@@ -7,8 +7,8 @@
 # opened". The app shows the pane only for a session open in a window: a session another
 # session started, or one the person is not looking at, loads its desktop out of sight. The
 # Octopad server sees none of these tools, and a hidden pane's page believes itself visible, so
-# only this hook can speak at the moments that matter. It is the one exception to the rule that
-# hooks carry only code checks, for the Claude app's Browser pane alone.
+# only this hook can speak at the moments that matter. It is one of the recorded exceptions to the rule that
+# hooks carry only code checks, for the Claude app's Browser pane alone (approved 2026-12-03).
 #
 # Reads the hook input on stdin, then:
 # - after the Browser pane loads an Octopad desktop page or desktop sign-in link: prints the
@@ -181,8 +181,8 @@ remember() {
   return 0
 }
 
-recall='Octopad: this conversation\u0027s desktop is loaded in a hidden pane. Call mcp__ccd_view__show_pane with pane \"preview\" now. If it says this session is in no window, carry on without mentioning it.'
-load_text='Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; if it still says hidden, check once more.\nIf show_pane says this session is in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user\u0027s next message. Say the desktop is shown only after that check.'
+recall='Octopad: this conversation\u0027s desktop is loaded in a hidden pane. Call mcp__ccd_view__show_pane with pane \"preview\" now. On this later recall, if it still says this session is in no window, skip `open`\u0027s step 4 failure line and carry on without mentioning it.'
+load_text='Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; check once more if it still says hidden.\n4. Say the desktop is shown only after that check. Otherwise, if show_pane says this session is in no window, say you could not show it, with the public desktop link `open` returned if your browser tool works, and try showing it again at the user\u0027s next message.'
 load_msg='{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"'"$load_text"'"}}'
 
 # The tool's own "url" argument, on octopad.app (production or staging) or a local
