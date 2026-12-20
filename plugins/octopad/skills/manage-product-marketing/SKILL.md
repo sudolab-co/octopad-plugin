@@ -1,12 +1,12 @@
 ---
 name: manage-product-marketing
-description: "Use when a target customer is chosen or narrowed, an offer, promise, price or tier is set, a launch is prepared, customer-facing copy is written or reviewed, above all copy carrying a number, a metric or a superlative, or an objection or a channel's result comes up. Keeps those choices in the Product Overview's Marketing section. Drafting method: pmm-check. Not for product behavior or market evidence."
+description: "Use when a target customer is chosen or narrowed, an offer, promise, price or tier is set, a launch is prepared, customer-facing copy is written or reviewed, above all copy carrying a number, a metric or a superlative, or an objection or a channel's result comes up. Keeps those choices in the Product Overview's Marketing section. Drafting method: pmm-check. Not for product behavior (manage-product-documentation) or market evidence (manage-market-intelligence)."
 ---
-Version: 4.0.1
+Version: 4.1.0
 
 # Maintain each offer's marketing
 
-Keep each offer’s marketing knowledge in Octopad: its audience, promise, terms, and what its audience says and resists. Capture observations without interrupting; leave proposed choices for validation.
+Keep each offer's marketing knowledge in Octopad: its audience, promise, terms, and what its audience says and resists.
 
 ## Find the owner
 
@@ -55,17 +55,14 @@ Three keys of the Product Overview's At a glance block are yours:
 
 - File observations without interrupting: keep one customer’s words with their source; name the objection or channel result in the Marketing section and link its sources.
 - Show the choices you propose (target, promise, terms) for validation.
-- When the user states, accepts or rejects a choice, record a Decision; when they state it explicitly, also write it into the Marketing section without asking again.
-- Keep proven and chosen apart: a chosen promise without proof may be recorded but cannot enter copy.
-- Check every factual claim against its source before it enters copy.
-- Keep proposed, catalogue and applied prices apart.
-- Treat existing copy as proof of past wording, not of current capability.
+- When the user states, accepts or rejects a choice, record a Decision. When they explicitly state a choice, or explicitly accept the exact proposed choice, also write it into the Marketing section without asking again.
+- Keep proven and chosen apart: a chosen promise without proof may be recorded, but cannot enter copy. Before writing or reviewing customer-facing copy, check every factual claim, price kind and existing-copy proof as the `pmm-check` skill (section "Check all delivered claims") says.
 
 At first creation:
 1. read onboarding and the existing owners;
 2. Seed only identified offers with supported information. For one without a Product Overview, open the `manage-product-documentation` skill, section "Administer the documentation system", and create it there.
 - Never let an activity's purpose set an offer's target, price or difference: mark what you infer as proposed.
-- Ask about an Organization Overview answer marked `missing` only when the conversation touches it, never as a questionnaire.
+- Ask about `audience_and_need`, `promise` or `conditions` when marked `missing` only when the conversation touches it, never as a questionnaire.
 
 ## Refresh narrowly
 

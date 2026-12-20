@@ -1,8 +1,8 @@
 ---
 name: manage-market-intelligence
-description: "Use when a competitor, an alternative customers use, a review of an offer, a customer's words about the market, a rival's launch or pricing move, or a public mention comes up; when asked what rivals or the market say; or when the market report is set up, audited or refreshed. Keeps the market report (the Market Overview) and competitor pages, from sourced and cross-checked research. Not for one customer's record (octopad-crm) or for choosing positioning, target or price (manage-product-marketing)."
+description: "Use when a competitor, an alternative customers use, a customer's or critic's review of an offer, a customer's words about the market, a rival's launch or pricing move, or a public mention comes up; when asked what rivals or the market say; or when the market report is set up, audited or refreshed. Keeps the market report (the Market Overview) and competitor pages, from sourced and cross-checked research. Not for one customer's record (octopad-crm) or for choosing positioning, target or price (manage-product-marketing)."
 ---
-Version: 5.1.2
+Version: 5.2.0
 
 # Manage market intelligence
 
@@ -46,7 +46,28 @@ Keep three kinds of pages in the Market folder of each market scope (organizatio
 
 ## The report
 
-Before creating, refreshing, restructuring or auditing a Market Overview, or changing its figures or comparisons, read [The Market Overview](references/market-report.md#the-market-overview).
+The Market Overview holds, in this order:
+
+1. **What to remember**: rank findings by importance, with each one's implication for the activity, certainty and limits. Then give each hypothesis's status and test the offer's stated target, promise and difference from its Product Overview's Marketing section: supported, contradicted or unresolved. Choose no replacements.
+2. **Market analysis**, one heading per block in this order. Fill each, or write "unknown" or "not applicable" and why. Never leave an empty table.
+   - **Size and change**:
+     - Tell the customers' industry from this offer's market, businesses from sites, the whole market from the reachable segment.
+     - Estimate buyers times annual relevant spend, inputs sourced and assumptions explicit; cross-check against a separate estimate when one exists and explain the gap.
+     - Give ranges driven by the uncertain inputs.
+     - Estimate what is realistically winnable only with evidence on channel access, conversion, time and delivery capacity.
+     - Give the trend on comparable definitions and periods.
+   - **Demand and buying**: for each segment, needs, what they use and spend today, triggers, decision criteria, who holds the budget, how they buy; switching costs (integrations, training, contracts) and reasons to stay.
+   - **Competition and access**: alternatives grouped by the need they serve; the main ones compared with their channel and dated traction evidence; who controls access to buyers (distributors, advisers, existing suppliers).
+   - **Prices and economics**:
+     - Give pricing models and units.
+     - Give totals for justified customer cases with the same needs, units, volumes, tax basis and period, including setup, hardware, usage, migration and the tools kept. Keep partial substitutes and quotes not obtained out of the comparable totals.
+     - Keep listed prices, actual spending and willingness to pay apart.
+     - Where it decides the answer, weigh the customer's gain against switching costs, and the offer's revenue against acquisition, channel, onboarding and service costs.
+   - **Customer voice**: praise, friction and switching experiences, who reported them, and the sample's limits.
+   - **Environment**: rules, technology and channels, only when they change a conclusion.
+3. **What remains to verify**: rank material unknowns, with the cheapest useful check for each and the answer that would change a conclusion.
+
+- Link each actor named to its page or its entry in Other actors.
 
 Write the Market Overview's At a glance as two short answers:
 - `main_alternatives`: what people use instead, telling observed use from identified candidates;
@@ -88,7 +109,7 @@ On a main competitor's page, write its target, offer, business model, prices, ch
   3. estimate only from stated inputs, with the calculation shown;
   4. otherwise write "unknown", say what it changes and, outside an audit, file collecting it (interviews, the sales network) as a task.
 - Beside each finding it supports, give an external source its publication date when shown and the day you read it.
-- Empty results never prove absence: say which channels you covered and which failed.
+- Empty results never prove absence.
 
 ## Review before delivering
 
@@ -101,7 +122,7 @@ Scale the review to the stakes.
 - Without sub-agents, do this check yourself and say it was not independent.
 - Check that each comparison meets its stated basis and that every summary, the At a glance and the conversation included, keeps the evidence's scope and uncertainty; a confidence label never repairs an unsupported claim.
 - Fix, qualify or drop what fails, recheck the changed claims and the tables and summaries that depend on them, and say in the report what the review changed.
-- Before the report leaves the organization or is published, give it a second fresh reviewer with its own focus, such as the reader’s.
+- Before the report leaves the organization or is published, give it a second fresh reviewer with its own focus, such as the reader's. This is a separate review of the outgoing version, not a review of the first review.
 - For a conclusion, comparison or figure you give in chat and record nowhere, no reviewer is needed: check it against its sources yourself and say what you checked.
 - For a capture that only records one sourced fact where it belongs, such as a competitor's new list price onto its page, no reviewer is needed: check the fact against its source and read the page back.
 

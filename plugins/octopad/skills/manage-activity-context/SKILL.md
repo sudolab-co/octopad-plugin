@@ -2,7 +2,7 @@
 name: manage-activity-context
 description: "Use when the user explains or revises an activity's or project's purpose, beneficiaries, relationships, strategy or constraints; its Activity Overview, or an untyped Company Overview, no longer matches; people or organizations join the activity; you write an Activity Overview; or you work on the organization's context, such as its Company Overview or an Activity Overview, while its sessions still open on an untyped Company Overview. Keeps the Activity Overview and At a glance block. Not for market evidence (manage-market-intelligence) or an offer's marketing (manage-product-marketing)."
 ---
-Version: 9.1.1
+Version: 9.2.0
 
 # Purpose and boundaries
 
@@ -73,8 +73,13 @@ Each key holds an answer the page supports, its essential point first.
 
 An organization whose sessions still open on an untyped Company Overview switches to the Organization Overview when that page becomes its Activity Overview.
 - When you work on the organization's context, such as its Company Overview or an Activity Overview, offer the cut-over.
-- Only an organization admin's AI can carry it out. As a member's AI, say so and create no parallel organization Activity Overview.
-- Before carrying it out, read [the cut-over steps](references/company-overview-cut-over.md#cut-over-from-a-company-overview).
+- Only an owner or admin of the organization can carry it out. As another member's AI, say so and create no parallel organization Activity Overview.
+
+In this order:
+
+1. Create the Product Overview of each offer the page describes, and the Market Overview when market content exists, with their At a glance blocks: for a Product Overview, open the `manage-product-documentation` skill, section "Administer the documentation system", and the `manage-product-marketing` skill; for the Market Overview, open the `manage-market-intelligence` skill. Take their target, price and difference only from what the page states; mark anything you infer as proposed.
+2. Type the old page itself as the Activity Overview, with its At a glance block in the same call.
+3. With the user's confirmation, move its offer, audience and money sections into the Marketing section of the Product Overview they describe.
 
 # Scope, access and durable change
 
@@ -100,7 +105,7 @@ Preserve project identity and sibling projects through evolution.
 - Keep financial models, budgets, runway, legal text, personnel records, operating procedures, internal policies, supplier details and support answers out of these core context summaries: leave them with their authorized specialist or ordinary workspace owners. A brief may link to them; an At a glance block never does.
 - Generate no legal or financial artifact here.
 - A durable context constraint bounds choices. Keep detailed work rules with their process owner; summarize only their contextual consequence when useful.
-- Persist no secrets, credentials, private filesystem paths, personal or customer identifiers or wholesale source copies; persist the least safe evidence needed.
+- Persist no private filesystem paths, personal or customer identifiers or wholesale source copies; persist the least safe evidence needed.
 - Review imports one page at a time: propose destinations, and move or archive only on the user's confirmation, after a readback confirms an adequate home. Do no bulk migration.
 - Archived material is not current context.
 

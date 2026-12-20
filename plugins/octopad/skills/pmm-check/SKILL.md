@@ -2,7 +2,7 @@
 name: pmm-check
 description: "Use to diagnose, draft or review positioning, an audience choice, a value proposition or marketing copy. Gives methods and recommendations; manage-product-marketing records the accepted choices. Not for technical or user documentation (technical-writing)."
 ---
-Version: 3.0.1
+Version: 3.0.2
 
 # Diagnose and improve marketing
 
@@ -32,7 +32,7 @@ Read [Method provenance and further reading](references/evidence-basis.md#method
 - Keep conflicting or unidentified authority unresolved.
 - When access is missing or refused, report it and block only dependent claims. Continue independent work with omissions or named evidence placeholders.
 - Never let client data, evidence, prices, comparisons or examples cross scopes without explicit shared scope and permission.
-- Keep secrets and personal identifiers out of marketing artifacts.
+- Keep personal identifiers out of marketing artifacts.
 
 ## Protect choices and sensitive uses
 
