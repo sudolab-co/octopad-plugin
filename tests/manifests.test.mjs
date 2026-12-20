@@ -217,14 +217,19 @@ test('the Cursor lane agents match the Claude lane agents, and agents/ stays abs
   for (const rel of manifests.claude.agents) {
     assert.ok(existsSync(join(PLUGIN, rel)), `missing ${rel}`);
   }
-  assert.deepEqual(lanes('cursor-agents'), claudeLanes);
-  for (const file of claudeLanes) {
+  // `octoplan-fable-xhigh.md` stays absent from `cursor-agents/` while every saved route names Fable 5.2 and its
+  // Cursor model slug is unverified, so Cursor cannot silently dispatch an older `claude-fable-5-1` lane (OPW-6).
+  const expectedCursorLanes = claudeLanes.filter((file) => file !== 'octoplan-fable-xhigh.md');
+  assert.deepEqual(lanes('cursor-agents'), expectedCursorLanes);
+  for (const file of expectedCursorLanes) {
     const claude = readFileSync(join(PLUGIN, 'claude-agents', file), 'utf8');
     const cursor = readFileSync(join(PLUGIN, 'cursor-agents', file), 'utf8');
     for (const name of ['name', 'description']) {
       assert.equal(field(cursor, name), field(claude, name), `${file} ${name}`);
     }
     assert.match(field(cursor, 'model') ?? '', /^claude-[a-z0-9-]+\[effort=[a-z]+\]$/, `${file} model`);
+    assert.match(cursor, /say so in your report to the session that launched you\./, `${file} mismatch target`);
+    assert.doesNotMatch(cursor, /report to the supervisor/, `${file} stale supervisor target`);
   }
 });
 

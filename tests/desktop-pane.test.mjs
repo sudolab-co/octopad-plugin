@@ -37,8 +37,7 @@ function reminds(stdout) {
   assert.match(text, /mcp__ccd_view__show_pane with pane "preview"/);
   assert.match(text, /mcp__Claude_Browser__tabs_context/);
   assert.match(text, /tabs_select with the desktop tab's tabId/);
-  assert.match(text, /in no window, the desktop is not shown: say so/);
-  assert.match(text, /in no window, the desktop is not shown: say so, with the public desktop link `open` returned if your browser tool works, and show the desktop at the user's next message/);
+  assert.match(text, /4\. Say the desktop is shown only after that check\. Otherwise, if show_pane says this session is in no window, say you could not show it, with the public desktop link `open` returned if your browser tool works, and try showing it again at the user's next message\./);
   assert.doesNotMatch(text, /will show when they return/);
 }
 
@@ -76,7 +75,7 @@ test('says nothing for any other address or input', () => {
 // The note and its recall: a desktop loaded out of sight is recalled at each of the person's
 // messages, and after Octopad calls once a gap of 2 to 10 minutes has passed, until show_pane
 // opens the preview pane or a tab list shows it on screen.
-const RECALL = /^Octopad: this conversation's desktop is loaded in a hidden pane\. Call mcp__ccd_view__show_pane with pane "preview" now\. If it says this session is in no window, carry on without mentioning it\.$/;
+const RECALL = /^Octopad: this conversation's desktop is loaded in a hidden pane\. Call mcp__ccd_view__show_pane with pane "preview" now\. On this later recall, if it still says this session is in no window, skip `open`'s step 4 failure line and carry on without mentioning it\.$/;
 
 function runIn(tmp, event, extra = {}) {
   const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: JSON.stringify(event), env: cleanEnv(tmp, extra), encoding: 'utf8' });
