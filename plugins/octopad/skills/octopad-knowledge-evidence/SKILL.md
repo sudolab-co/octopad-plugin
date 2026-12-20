@@ -1,8 +1,8 @@
 ---
 name: octopad-knowledge-evidence
-description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or how a system works as an analysis establishes it. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
+description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or a reference page on how a system is built. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.4.0
+Version: 5.5.0
 
 # Where knowledge is written
 
@@ -10,23 +10,22 @@ Choose where each piece of durable workspace context belongs:
 
 - `knowledge`: what someone outside the current task or conversation will need, each as one atomic item: a fact others will rely on, a choice that binds work beyond its task, a question no open task will settle, or an uncertain harm.
 - `pages`: reference that outlives the effort, such as how a system is built or what a meeting settled.
-- `files`: authoritative documents, such as statutes, contracts, price grids and signed quotes.
+- `files`: documents kept as they are because their exact form matters, such as statutes, contracts, price grids, signed quotes or design assets.
 
 - When a conversation surfaces something someone outside this task or conversation will need, record it in the same turn without asking, in one update to the item that owns it, with scope, source and source date ("unknown" when you do not know).
-- When the user asked only for an analysis or to change nothing, record such a thing all the same, without asking: it changes nothing they asked you to leave alone. While the work runs, keep its findings on a working page of the task or stream it serves; when it ends, move the lasting ones to their home, such as a decision, a fact or a risk.
+- On an analysis-only or change-nothing request, still record what the work needs in Octopad unless the user says not to write there. Keep findings on the task's or stream's working page while the work runs, then move lasting ones as "Reviewing working pages when work ends" says.
 - Keep on the task what only this task needs, and checks, receipts, approvals, blockers and notes about your own tools; with no task, keep those in chat.
 - File a fixable gap as a task.
 - Keep a customer's own words with their source: their CRM record where the CRM is on, otherwise the task or working page of the work that heard them.
 - Record beyond that customer only what their words establish beyond them, citing the customer and the date:
   - as Key Information;
   - or as market voice, what customers say about the market or one competitor, on the market report or that competitor's page or entry: open the `manage-market-intelligence` skill, section "The pages", for how.
-- In a date field, put the bare day the user means.
 
 - Never keep or offer research or analysis for one decision as an ordinary page: cite the decisive sources in that Decision's rationale.
 - Put material later sessions need for bounded work on a working page of its real task or active stream.
 - Open each working page with one line on what it is for, then organize it by that purpose: a research by question, sources and findings; a test by protocol, runs and verdict; a design by options, criteria and choice.
 - Write each finding with the conditions it holds under and its exact reference. When a finding changes, edit it in place.
-- Move lasting findings to their proper home: Key Information, a reference page, or an open task they inform.
+- Move lasting findings to their proper home (Key Information, a reference page or an open task they inform), as "Reviewing working pages when work ends" says.
 - When you record a limit of a product system that whoever designs or judges it must take into account, open the `manage-product-documentation` skill, section "Record what work establishes about a system", and put the limit where it says, never on the working page.
 - When lasting knowledge has no home, create one (a page, in the folder that fits if one does, or Key Information) and say where.
 
@@ -36,7 +35,7 @@ Octopad keeps only processed information. Raw material is a source not yet worke
 - Advise keeping the original outside Octopad, linked from the work it serves. When a drive of the user's is connected to you, offer to put it there.
 - When the user asks to keep the original in Octopad, keep it and say where. In the same reply, tell them that Octopad is made for processed information and that raw material would fill its memory with noise, and advise keeping it outside, linked from the work.
 
-When the user hands over an authoritative document, keep it in the turn it arrives:
+When the user hands over a document to keep as it is because its exact form matters, keep it in the turn it arrives:
 1. When its home is not obvious, work it out first.
 2. Put it into `files`.
 3. Attach it to the task it belongs to.
@@ -58,7 +57,6 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
   5. Record the review with `working_pages: "reviewed"` in the task's or stream's update.
 - When open tasks still need a working page as a whole, such as the design they build, leave it a working page: link it to each of them with `page_ids` and skip steps 1 to 3 for it. It counts as a page you kept: never move it to the trash or to Archive. Octopad keeps a reviewed page out of the trash while another task links it.
 - When a delivery ends inside a stream that goes on, review only that delivery's own pages, skip step 5, and move each page you did not keep to the trash with `pages` `delete`. Leave the stream and its other work active.
-- Where `working_pages` offers no `"reviewed"`, archive each working page you did not keep, instead of step 5 or the trash: `pages` `update` with `folder_id` set to the Archive folder.
 - When the work reopens, take the pages it needs out of Archive, or out of the trash with `pages` `restore`.
 
 # Keeping knowledge true
@@ -90,15 +88,31 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
 - When a clause of a decision you would reverse still binds, put it in a new decision that supersedes this one instead.
 - Treat age, similarity and finished work as reasons to check an item, never alone as reasons to change or remove it.
 - When a stream is completed, archived or cancelled, unless it was archived to resume as its tracker says:
-  1. Find its open questions and risks and the decisions that only steered how it ran: `knowledge` `list` with `stream_filter`, per kind, then a `search` for unscoped ones about it.
-  2. Settle the questions and risks, and reverse those decisions.
+  1. Find its open questions, risks and steering decisions: `knowledge` `list` with `stream_filter`, per kind, then a `search` for unscoped ones about it.
+  2. Settle the questions and risks, and reverse those steering decisions as above.
 - Delete only an item that never belonged: an approval, a tooling note, or a copy of a page or of another item in the same workspace. Update, answer, mitigate, supersede or reverse an item that was once true.
 - When an item is only partly an approval, keep its lasting part by an edit.
 - When an item has the wrong kind, such as an accepted risk filed as a decision, create it again as the right kind, with its tags and links, then delete the old one.
 
 # Cleaning up the corpus
 
-When the user asks to audit or clean Key Information, read [Cleaning up the corpus](references/corpus-cleanup.md#cleaning-up-the-corpus) before you list the first item, and follow it from the count to the batch the user confirms: apply no change before they confirm that batch.
+When the user asks to audit or clean Key Information, follow these steps from the count to the batch the user confirms, and apply no change before they confirm that batch:
+
+1. List every item of each kind in scope with `knowledge` `list`, through every page it returns, and count them.
+2. Work in batches by subject or stream, so a decision is read beside the ones that may replace it.
+3. Check each item against its evidence: later decisions, task and stream state, the code that runs, the page that owns the subject. Note per item:
+   - the action: keep, verify, ask the user, update, answer, defer, mitigate, mark occurred, supersede by a named successor, reverse, delete, or move to a task, a page or its right kind;
+   - its evidence;
+   - why it went stale.
+4. Before showing a batch, have a fresh reviewer check every proposed change against its evidence, and a sample of the kept items whose subject the code or a later decision touched. The usual errors:
+   - a new text with a wrong or stale detail or a dropped clause;
+   - a new decision that repeats one on record;
+   - a related decision taken for a replacement, or a real successor missed;
+   - a reverse of a choice still applied or not built yet;
+   - a new decision, a supersede or a reverse resting on the code rather than on a source of the choice.
+5. Show the user the exact batch, each item's current and new text. Keep that batch on the cleanup's working page, so any change can be undone.
+6. Apply item by item with `expected_updated_at`; a conflict voids that item's change until it is read and shown again. Then list again, check the counts and statuses, and name any item left unapplied.
+7. Report how many items went stale for each cause.
 
 # Tagging what you create
 
@@ -136,3 +150,4 @@ Fit the method to what the claim has to hold up: reading all of a corpus, its su
 When two sources conflict:
 1. Check first that they are the same workspace, the same page, the same version and the same origin.
 2. Then suspend only the point in dispute, and leave everything else that is established standing.
+3. Ask the user when their answer changes what you write in Octopad, and update Octopad once they answer.
