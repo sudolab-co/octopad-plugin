@@ -32,19 +32,15 @@ When the component changes:
 
 | Truth or output | Owner | On change |
 |---|---|---|
+| Delivery sync, release truth, Product Facts and each Product Overview's `offer_and_availability` key | `manage-product-delivery` | Update release truth, Product Facts and `offer_and_availability`; pass downstream changes on. |
 | Each Product Overview's Marketing section: ICP, positioning, pricing, campaigns, approved claims and messages | `manage-product-marketing` | Consume Product Facts; revise owned outputs when a dependency changes. |
 | Durable activity context and the Activity Overview | `manage-activity-context` | Preserve directly owned context. |
 | Market evidence: the market report, competitor pages, and what people experience, say, resist and compare | `manage-market-intelligence` | Revise the comparisons that rest on a changed capability; leave target, positioning, promise and price choices to `manage-product-marketing`. |
 | Technical documentation and user documentation craft | `technical-writing` | Improve expression without changing facts, ownership, evidence state, or publication gates. |
 
 - For a pure marketing request, draft nothing in this skill: open the `manage-product-marketing` skill when it is available; otherwise name that owner and hand the request over without inventing copy.
-- When owned product truth changes, follow [Work with the other documentation skills](../SKILL.md#work-with-the-other-documentation-skills): identify every affected downstream output and hand each one to its owner. When that owner's skill is available, the same request authorizes the downstream edit and its own gates are satisfied, open that skill and continue rather than leaving known stale text behind.
+- When owned product truth changes, update canonical records first, then identify every affected downstream output and hand each one to its owner. When that owner's skill is available, the same request authorizes the downstream edit and its own gates are satisfied, open that skill and continue rather than leaving known stale text behind.
 - On a correction or rollback, leave the Fact-to-output dependency visible, so affected messages can be reviewed without rewriting unrelated products or outputs.
 - Each owner updates its own At a glance keys in the same turn as the change; the server composes the Organization Overview from them.
 - A handoff does not grant access or mutation authority.
 - When the downstream skill is unavailable or its gate is closed, leave a precise handoff naming the changed source and the affected output.
-
-## Rollbacks and history
-
-- When a rollback changes current truth for the affected product, revise or retire its current Product Facts, released behavior, user docs and release notes using the rollback evidence, while preserving the version history.
-- Archive a whole page only when its owning question or product is obsolete; do not archive a still-current spec merely because one claim stopped being true.

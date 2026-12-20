@@ -1,8 +1,8 @@
 ---
 name: technical-writing
-description: "Use when writing, editing or reviewing technical documentation or user documentation. Removes AI-flavored prose in the Google developer style. Not for Product Specs (manage-product-documentation), chat, emails, social posts, blogs or marketing copy (pmm-check)."
+description: "Use when writing, editing or reviewing technical documentation or user documentation. Removes AI-flavored prose in the Google developer style. Not for Product Specs (manage-product-documentation), chat, emails, social posts, blogs or marketing copy (manage-product-marketing)."
 ---
-Version: 4.2.1
+Version: 4.2.2
 
 # Technical writing
 

@@ -5,6 +5,18 @@
 - **One person moves home:** one goal. The lease, the movers and the paperwork are streams or tasks, since all that work can be named now.
 - **One person wants 50 active accounts:** one goal with its figure. The sign-up page and the emails are streams.
 
+## When a part gets its own goal
+
+- Give a part its own goal, linked to the one it serves, rather than a stream under the shared goal, when both hold: it is judged met on its own; and it needs several streams, or no one can name yet all the work it takes.
+- A part whose work can be named now and fits in one stream is a stream.
+- Check that the parts together are enough to reach the goal they serve.
+
+## Goal fields
+
+- Where the route is known, make the primary signal an outcome target: `nature: "number"`, the measure's current value in `baseline_value`, the threshold it must reach in `target_value` and its unit in `target_unit`.
+- Where the work is new and the route unknown, use a learning signal instead, such as "document 3 methods that work".
+- Write `goal_scope`, `guardrails` and `stop_condition` as concrete, checkable lines, each only when real (examples below).
+
 Examples of concrete goal fields (`goal_scope`, `guardrails`, `stop_condition`):
 - `goal_scope`: `Self-serve accounts; enterprise deals left out.`
 - `guardrails`: `Support load stays under 20 tickets a week.`

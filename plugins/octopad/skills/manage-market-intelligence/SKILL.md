@@ -2,7 +2,7 @@
 name: manage-market-intelligence
 description: "Use when a competitor, an alternative customers use, a customer's or critic's review of an offer, a customer's words about the market, a rival's launch or pricing move, or a public mention comes up; when asked what rivals or the market say; or when the market report is set up, audited or refreshed. Keeps the market report (the Market Overview) and competitor pages, from sourced and cross-checked research. Not for one customer's record (octopad-crm) or for choosing positioning, target or price (manage-product-marketing)."
 ---
-Version: 5.2.0
+Version: 5.2.1
 
 # Manage market intelligence
 
@@ -133,7 +133,7 @@ Scale the review to the stakes.
 - Keep each fact in one place: a competitor's detail on its page or entry, which the report summarizes and links.
 - Never rewrite what other owners hold:
   - the offer's chosen target, positioning, promise and terms: `manage-product-marketing`, in its Product Overview's Marketing section;
-  - the product's behavior and availability: `manage-product-documentation`;
+  - the product's behavior: `manage-product-documentation`; its availability, release truth and Product Facts: `manage-product-delivery`;
   - the activity's identity: `manage-activity-context`;
   - individual customers: the CRM (`octopad-crm`).
 - When your evidence makes their text stale, open that owner's skill and fix it when the request covers it and its gates allow; otherwise file a task naming the stale passage and the evidence, and say so.
