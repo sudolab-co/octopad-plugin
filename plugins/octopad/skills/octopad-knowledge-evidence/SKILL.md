@@ -2,7 +2,7 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or a reference page on how a system is built. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.5.0
+Version: 5.5.1
 
 # Where knowledge is written
 
@@ -25,7 +25,6 @@ Choose where each piece of durable workspace context belongs:
 - Put material later sessions need for bounded work on a working page of its real task or active stream.
 - Open each working page with one line on what it is for, then organize it by that purpose: a research by question, sources and findings; a test by protocol, runs and verdict; a design by options, criteria and choice.
 - Write each finding with the conditions it holds under and its exact reference. When a finding changes, edit it in place.
-- Move lasting findings to their proper home (Key Information, a reference page or an open task they inform), as "Reviewing working pages when work ends" says.
 - When you record a limit of a product system that whoever designs or judges it must take into account, open the `manage-product-documentation` skill, section "Record what work establishes about a system", and put the limit where it says, never on the working page.
 - When lasting knowledge has no home, create one (a page, in the folder that fits if one does, or Key Information) and say where.
 
@@ -50,7 +49,7 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
 # Reviewing working pages when work ends
 
 - When you set a task `pending_review`, `done` or `cancelled`, or a stream `completed` or `cancelled`, review each of its working pages:
-  1. Move each finding later work needs to its home, and read that home back.
+  1. Move each finding later work needs to its home (Key Information, a reference page or an open task it informs), and read that home back.
   2. Point each record that cites the page to that home.
   3. Keep as an ordinary page each working page that is, as a whole, reference that outlives the effort: `pages` `update` with `working_page: false`.
   4. Tell the user what moved where.
@@ -68,7 +67,6 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
 - The code, its commit or pull request and their author show what was built, not who chose it. On that ground alone, neither supersede nor reverse a decision: it keeps its choice until a source records the new choice and its chooser.
 - Without such a source, ask the user which holds, for each decision on its own, never through a cleanup batch's confirmation.
 - When the user confirms a choice still holds, create or reuse the task that brings the code in line with that choice.
-- Update a fact in place.
 - Close a question only on a complete answer:
   - on a partial answer, keep it open with what is settled in its text;
   - close a question waiting on a person's answer or approval only with that answer or approval;

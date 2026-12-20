@@ -2,7 +2,7 @@
 name: manage-activity-context
 description: "Use when the user explains or revises an activity's or project's purpose, beneficiaries, relationships, strategy or constraints; its Activity Overview, or an untyped Company Overview, no longer matches; people or organizations join the activity; you write an Activity Overview; or you work on the organization's context, such as its Company Overview or an Activity Overview, while its sessions still open on an untyped Company Overview. Keeps the Activity Overview and At a glance block. Not for market evidence (manage-market-intelligence) or an offer's marketing (manage-product-marketing)."
 ---
-Version: 9.2.0
+Version: 9.2.1
 
 # Purpose and boundaries
 
@@ -53,7 +53,7 @@ Before mutation, distinguish changed facts, the At a glance keys they alter, and
 The Activity Overview is the Activity family's head page (`head_type: activity_overview`): one for the organization, and one in each workspace that is an activity of its own, such as a client mission or a personal project.
 - Find it by its type, whatever its title.
 - Onboarding seeds the organization's with every At a glance key `missing`: fill that page.
-- File Activity pages in the Activity folder of their scope; if that folder is missing, handle it as the `manage-product-documentation` skill, section "Stop before writing", says.
+- File Activity pages in the Activity folder of their scope.
 
 The Activity Overview's keys:
 
@@ -77,7 +77,9 @@ An organization whose sessions still open on an untyped Company Overview switche
 
 In this order:
 
-1. Create the Product Overview of each offer the page describes, and the Market Overview when market content exists, with their At a glance blocks: for a Product Overview, open the `manage-product-documentation` skill, section "Administer the documentation system", and the `manage-product-marketing` skill; for the Market Overview, open the `manage-market-intelligence` skill. Take their target, price and difference only from what the page states; mark anything you infer as proposed.
+1. Create the Product Overview of each offer the page describes, and the Market Overview when market content exists, with their At a glance blocks.
+   - For a Product Overview, open the `manage-product-documentation` skill, section "Administer the documentation system", and the `manage-product-marketing` skill; for the Market Overview, open the `manage-market-intelligence` skill.
+   - Take their target, price and difference only from what the page states; mark anything you infer as proposed.
 2. Type the old page itself as the Activity Overview, with its At a glance block in the same call.
 3. With the user's confirmation, move its offer, audience and money sections into the Marketing section of the Product Overview they describe.
 

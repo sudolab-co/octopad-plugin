@@ -2,10 +2,10 @@
 
 ## Routes
 
-Cursor runs the saved Claude routes, reviewer and supervisor included, chosen under [claude-runtime.md](claude-runtime.md#routes); a plan names no Cursor route.
+Cursor runs the saved Claude routes, reviewer and supervisor included, chosen under [Claude routes](routes.md#claude-routes); a plan names no Cursor route.
 
 - Map a route to its model ID and bracketed effort: `Opus 5.5 · high` is `claude-opus-5-5[effort=high]`, `Sonnet 5.5` is `claude-sonnet-5-5`, `Fable 5.1` is `claude-fable-5-1`. The Fable 5.2 mapping is unverified: hold that agent until its mapping is known; use no older version instead.
-- Cursor documents `low`, `medium`, `high` and `max`; `xhigh` on a Claude model and any effort on Fable were not observed. An effort the account rejects pauses that agent.
+- Cursor documents `low`, `medium`, `high` and `max`; `xhigh` on a Claude model (`claude-opus-5-5[effort=xhigh]`, pinned by `octoplan-opus-xhigh`) and any effort on Fable remain unverified in a live run. An effort the account rejects pauses that agent.
 - Never run a route on a fast variant or a Cursor-only model (Composer, Grok, GPT, Gemini); a user's choice of one is a route change.
 - Fable also needs its data-retention policy approved in the Cursor dashboard when Privacy Mode is on.
 - Cursor may run another model without failing: when an admin blocks the model, when the plan lacks it, or on a legacy plan without Max Mode, where sub-agents run Composer. The task card shows which model ran; a mismatch pauses that agent. When you cannot read it, continue and say so once in the task's closing comment.
@@ -13,7 +13,7 @@ Cursor runs the saved Claude routes, reviewer and supervisor included, chosen un
 
 ## Runtime facts
 
-Read on 2026-11-04 from Cursor's documentation and plugins, not measured in a run; correct them from what a run shows.
+From Cursor's documentation and plugins, not measured in a run; correct them from what a run shows.
 
 - The Task tool launches sub-agents in the foreground or the background (`run_in_background`); `resume` with an agent ID and no `model` continues one.
 - The main agent and its direct sub-agents can launch sub-agents; a sub-agent's sub-agent cannot.

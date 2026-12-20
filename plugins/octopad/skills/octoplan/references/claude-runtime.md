@@ -2,23 +2,7 @@
 
 ## Routes
 
-Check the exact models, efforts and lane agents available before you save or launch routes. A different model set needs a mapping recorded in the plan, never a silent substitution.
-
-| Judgment left after preparation | Route | Review |
-|---|---|---|
-| Every choice settled, little local judgment; checks prove the result | `Sonnet 5.5 · high, Opus 5.5 · medium on failed checks` | none |
-| Choices settled, real local judgment; checks prove the result | `Opus 5.5 · medium, high on failed checks` | none |
-| Code or configuration with unresolved judgment or weak checks | `Opus 5.5 · high` | one |
-| Hard document or knowledge work | `Opus 5.5 · xhigh` | one |
-| Open design, uncertain approach | `Fable 5.2 · xhigh` when its conditions hold, else `Opus 5.5 · xhigh` | one |
-| Broad read-only audit | `Opus 5.5 · xhigh` | one |
-
-- Start from the first row that fits. A higher route names the judgment that rules out each cheaper row, such as a choice left open or a result its checks cannot prove; size alone raises none.
-- An executor's code work stops at `high`. `xhigh` outside the last three rows, and any `max`, need a recorded reason, such as `high` having failed on that task. `/effort ultracode` only on the user's explicit opt-in, never saved as an effort.
-- Fable needs availability and the user's explicit acceptance of its data-retention terms (30 days at the last check); otherwise save Opus.
-- Planner, and a plan repair that changes outcome, effects or checks: the open-design row. Other repairs and the supervisor: `Opus 5.5 · high`. Reviewer: `Opus 5.5 · xhigh` for the plan and for a change that cannot be undone, else `Opus 5.5 · high`.
-- Dispatch the plugin's lane agent matching the route, such as `octopad:octoplan-opus-high`, which pins model and effort; never create or change one while planning. With no match, pass model and effort on the launch call; where it takes only the model, write in the brief: `effort requested, not enforced: say so if you cannot run at it`.
-- A Claude lane pins a family, not a version. A newer version is the saved route: note it once in the task's closing comment and check Fable's conditions against it. An older version, another family or another effort pauses that agent. Codex instead keeps exact IDs under [Routes](codex-runtime.md#routes).
+Claude route selection, lane dispatch and family policy live in [Claude routes](routes.md#claude-routes).
 
 ## Runtime facts
 
@@ -26,9 +10,9 @@ Measured in Claude Code; measure again when the harness changes.
 
 - The harness wakes only the main session: a background agent's completion and its `SendMessage` land there. So the supervisor is a main session with executors as background sub-agents, and an executor runs its reviewer in the foreground and never uses `SendMessage`.
 - Concurrent sub-agents are capped across the session, reviewers included. Over the cap a launch fails with `Concurrent subagent limit reached`: do not retry; dispatch below the cap, or ask the user to raise `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`.
-- An isolated agent's worktree is removed when the agent ends without changing it (measured 2026-11-13): results it does not commit go to a path outside the worktree that its brief names, and a code executor commits before it returns.
+- An isolated agent's worktree is removed when the agent ends without changing it: results it does not commit go to a path outside the worktree that its brief names, and a code executor commits before it returns.
 - A top-level session starts only through a native session-launch tool, and reports each turn end to its starter until detached. A start may not apply the requested effort. The app refuses a start on a turn begun by another session's message or an automated event: there the agent can only propose the session.
-- Where the `ccd_pr` tools exist, the desktop app binds each pull request a session opens to it. With the user's auto-archive setting on, merging or closing a bound pull request archives the session and stops it, and nothing wakes it (measured 2026-11-16). `set_monitor` with `auto_archive_on_close: false`, set before any binding, holds for every later one (measured 2026-11-18).
+- Where the `ccd_pr` tools exist, the desktop app binds each pull request a session opens to it. With the user's auto-archive setting on, merging or closing a bound pull request archives the session and stops it, and nothing wakes it. `set_monitor` with `auto_archive_on_close: false`, set before any binding, holds for every later one.
 
 ## Launch the supervisor
 

@@ -1,5 +1,14 @@
 # Tab shapes
 
+## Contents
+
+- A tab with text and a task view
+- Priorities' content
+- A chart in a section
+- A tab that reads outside Octopad
+- A report on figures read outside Octopad
+- A reference
+
 Illustrative shapes, not defaults: take ids and choices from the person's request and the work you read.
 
 ## A tab with text and a task view
@@ -35,7 +44,6 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
 
 - Other blocks: `{ "kind": "progress_report", "streams": [...] }`, `{ "kind": "needs_you", "kinds": [] }`, `{ "kind": "goals", "states": [] }`, `{ "kind": "reminders", "scope": "all" }` (or `"unclassified"`, or `{ "refs": [{ "kind": "task", "id": "…" }] }`). An empty list means all.
 - Tag filters take tag ids.
-- Keep the person's earlier preferences in `guidance` unless they replace them.
 
 ## Priorities' content
 
@@ -67,7 +75,7 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
       "sentences": [
         { "group": "To close or move", "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
           "detail": "They were due on 2 October and 20 October.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." },
-        { "group": "Ready to publish", "mark": "unblocked", "text": "Publish the updated pricing page copy.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555555" } ],
+        { "group": "To publish", "mark": "unblocked", "text": "Publish the updated pricing page copy.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555555" } ],
           "detail": "Review finished on 19 October.", "prompt": "Open \"Publish updated pricing page copy\" and prepare the release." },
         { "text": "The newsletter draft can wait.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555556" } ] }
       ]

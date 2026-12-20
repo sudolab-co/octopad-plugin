@@ -2,7 +2,7 @@
 name: manage-product-marketing
 description: "Use when a target customer is chosen or narrowed, an offer, promise, price or tier is set, a launch is prepared, positioning, an audience choice, a value proposition or customer-facing copy is diagnosed, drafted or reviewed, above all copy carrying a number, a metric or a superlative, or an objection or a channel's result comes up. Keeps those choices in the Product Overview's Marketing section and holds the drafting and review method. Not for product behavior (manage-product-documentation), release truth or Product Facts (manage-product-delivery), market evidence (manage-market-intelligence) or technical and user docs (technical-writing)."
 ---
-Version: 5.0.0
+Version: 5.0.1
 
 # Maintain each offer's marketing
 
@@ -16,7 +16,7 @@ Keep each offer's marketing knowledge in Octopad: its audience, promise, terms, 
 - Every member reads organization-level marketing: keep a client's offers, prices and messages in that client's workspace.
 - Use Audience, Positioning and Pricing pages for optional explanation, research pointers and working notes, never a competing current answer.
 - Keep brand and tone shared by several offers once, on such a page, and reference it from the offers.
-- File these pages in the Product folder of their scope; if that folder is missing, handle it as the `manage-product-documentation` skill, section "Stop before writing", says.
+- File these pages in the Product folder of their scope.
 
 Outside this skill:
 - why the activity exists, for whom and under which constraints: `manage-activity-context`;

@@ -2,7 +2,7 @@
 name: octopad-smart-reports
 description: "Use when start_session names a Pad tab due or not checked; the user asks to update their Pad or a Smart Report, for a Smart Report on their work (even without naming the Pad), for a Smart Report to show something else, or to remove one; or you are about to write to a Pad tab or add an external source to a Smart Report. Not for priorities, notes or reminders (octopad-pad), a shared page, or a one-off desktop view. Only where pad is offered."
 ---
-Version: 1.0.0
+Version: 1.1.0
 
 # Smart Reports
 
@@ -81,7 +81,7 @@ When the person asks to remove a tab, see less of something in it, or says somet
 
 - "Remove this tab": `remove` the custom tab. Priorities (`smart_report`) cannot be removed.
 - "Show me less of X here" changes that tab:
-  - `get` it, then `save` the change with `expected_revision` set to its `text_revision`: narrow or drop what the tab follows, shows or its instruction reads when X is one of them, otherwise add the preference to its `guidance` (Priorities: `intent` {guidance} only). Set `reads_outside` false once the instruction reads nothing outside Octopad.
+  - `get` it, then `save` the change with `expected_revision` set to its `text_revision`: narrow or drop what the tab follows, shows or its instruction reads when X is one of them, otherwise add the preference to its `guidance` (Priorities: `intent` {guidance} only), keeping the person's earlier preferences in `guidance` unless they replace them. Set `reads_outside` false once the instruction reads nothing outside Octopad.
   - Fewer charts always goes to `guidance`: you write charts anew with each content.
   - Then `context` with that `tab` and rewrite it.
 - "X matters more now" changes the order of their priorities: restate and save it as the `octopad-pad` skill, section "Priorities", says. Once it is saved, call `pad` `context` with `tab: "smart_report"` and rewrite Priorities.
@@ -99,4 +99,4 @@ When the person asks to remove a tab, see less of something in it, or says somet
 
 # Write a Smart Report
 
-Before writing any tab, read [Write a Smart Report](references/write-smart-report.md#write-a-smart-report) for its weighing, citations, marks, charts, Priorities sections and custom-tab rules, and [Tab shapes](references/tab-shapes.md#tab-shapes) for the calls. Read what its instruction asks (External sources), and never archive a stream yourself from the Pad.
+Before writing any tab, and again after a compaction, read [Write a Smart Report](references/write-smart-report.md#write-a-smart-report) for its weighing, citations, marks, charts, Priorities sections and custom-tab rules, and [Tab shapes](references/tab-shapes.md#tab-shapes) for the calls. Read what its instruction asks (External sources), and never archive a stream yourself from the Pad.

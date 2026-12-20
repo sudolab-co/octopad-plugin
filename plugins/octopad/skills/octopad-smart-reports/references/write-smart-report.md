@@ -59,7 +59,7 @@ In this order:
 - `outside` section (shown as On your radar): work outside every priority that calls the person.
   - Write its `sentences` group by group, in the order the person should take them: the page shows each `group` as a titled section of bullets in that order, with one Start session for them all.
   - `group`: the section's title, on each marked sentence. Use 1 to 4 groups, each titled in 2 to 4 words of the user's language.
-  - Title a group after what there is to handle, such as "Waiting for your answer" or "To close or move", never after a workspace or an urgency level.
+  - Title each group after what the person does, every label in the same form, such as "To answer", "To close or move", "To check" or "To start", never after a workspace or an urgency level.
   - Cover overdue items (`risk`), what they decide (`needs_you`) and ready work (`unblocked`), each with `detail` and `prompt`.
   - Write a due reminder, or an off-priority note that matters now, as a sentence too, marked `needs_you` when they must act.
   - Put unmarked sentences last, without `group`: what can wait or asks nothing shows under Good to know.

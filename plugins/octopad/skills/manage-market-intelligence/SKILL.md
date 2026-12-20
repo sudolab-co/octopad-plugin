@@ -2,7 +2,7 @@
 name: manage-market-intelligence
 description: "Use when a competitor, an alternative customers use, a customer's or critic's review of an offer, a customer's words about the market, a rival's launch or pricing move, or a public mention comes up; when asked what rivals or the market say; or when the market report is set up, audited or refreshed. Keeps the market report (the Market Overview) and competitor pages, from sourced and cross-checked research. Not for one customer's record (octopad-crm) or for choosing positioning, target or price (manage-product-marketing)."
 ---
-Version: 5.2.1
+Version: 5.3.0
 
 # Manage market intelligence
 
@@ -33,7 +33,7 @@ Use that context to set the question, country, segment, offer and who counts as 
 
 ## The pages
 
-Keep three kinds of pages in the Market folder of each market scope (organization or workspace); if that folder is missing, handle it as the `manage-product-documentation` skill, section "Stop before writing", says:
+Keep three kinds of pages in the Market folder of each market scope (organization or workspace):
 - Market Overview (head page, `head_type: market_overview`): the report. Within it, separate findings by offer and market when buyers, alternatives or geography differ.
 - One page per main competitor: an actor a customer could realistically choose instead of the activity's offer today.
 - Other actors: one page grouping the secondary actors, two or three lines each (who they are, what they offer, their price when known) and why they are not main. Move one that becomes main to its own page.
@@ -46,26 +46,7 @@ Keep three kinds of pages in the Market folder of each market scope (organizatio
 
 ## The report
 
-The Market Overview holds, in this order:
-
-1. **What to remember**: rank findings by importance, with each one's implication for the activity, certainty and limits. Then give each hypothesis's status and test the offer's stated target, promise and difference from its Product Overview's Marketing section: supported, contradicted or unresolved. Choose no replacements.
-2. **Market analysis**, one heading per block in this order. Fill each, or write "unknown" or "not applicable" and why. Never leave an empty table.
-   - **Size and change**:
-     - Tell the customers' industry from this offer's market, businesses from sites, the whole market from the reachable segment.
-     - Estimate buyers times annual relevant spend, inputs sourced and assumptions explicit; cross-check against a separate estimate when one exists and explain the gap.
-     - Give ranges driven by the uncertain inputs.
-     - Estimate what is realistically winnable only with evidence on channel access, conversion, time and delivery capacity.
-     - Give the trend on comparable definitions and periods.
-   - **Demand and buying**: for each segment, needs, what they use and spend today, triggers, decision criteria, who holds the budget, how they buy; switching costs (integrations, training, contracts) and reasons to stay.
-   - **Competition and access**: alternatives grouped by the need they serve; the main ones compared with their channel and dated traction evidence; who controls access to buyers (distributors, advisers, existing suppliers).
-   - **Prices and economics**:
-     - Give pricing models and units.
-     - Give totals for justified customer cases with the same needs, units, volumes, tax basis and period, including setup, hardware, usage, migration and the tools kept. Keep partial substitutes and quotes not obtained out of the comparable totals.
-     - Keep listed prices, actual spending and willingness to pay apart.
-     - Where it decides the answer, weigh the customer's gain against switching costs, and the offer's revenue against acquisition, channel, onboarding and service costs.
-   - **Customer voice**: praise, friction and switching experiences, who reported them, and the sample's limits.
-   - **Environment**: rules, technology and channels, only when they change a conclusion.
-3. **What remains to verify**: rank material unknowns, with the cheapest useful check for each and the answer that would change a conclusion.
+Before creating, updating or auditing the Market Overview, or comparing market size, buying, competition or prices, follow the three-part order and six analysis blocks of [Full market study](references/full-market-study.md#full-market-study).
 
 - Link each actor named to its page or its entry in Other actors.
 
