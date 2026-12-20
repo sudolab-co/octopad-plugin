@@ -27,6 +27,6 @@ case "$input" in
 esac
 
 cat <<'EOF'
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"Octopad: if this pull request delivers work tracked in Octopad:\n- Once it is open, check that its body holds exactly one `Octopad-Task:` line, on its own line, outside comments, code blocks and quotations, and fix it with `gh pr edit` if not.\n- When it targets the repository's default branch, set its task `pending_review` once it is open and ready for review: merging it closes the task, so get acceptance before the merge."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"Octopad: if this pull request delivers work tracked in Octopad:\n- Once it is open, check that its body holds exactly one `Octopad-Task:` line, on its own line, outside comments, code blocks and quotations, and fix it with `gh pr edit` if not.\n- When it targets the repository's default branch, set its task `pending_review` once it is open and ready for review: where the repository is linked through Octopad's GitHub App, merging it closes the task, so get acceptance before the merge."}}
 EOF
 exit 0
