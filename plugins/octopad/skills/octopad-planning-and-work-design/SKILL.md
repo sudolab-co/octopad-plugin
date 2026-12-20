@@ -11,7 +11,7 @@ Version: 11.4.0
 ## Brief only what the request needs
 
 - Read the existing stream, tasks, decisions and relevant sources first.
-- When agreeing a stream or its Octoplan (as the Octopad methodology's "1. Find or create the task" says), cover what the request and workspace leave open for the stream: its proof, the unknowns that matter, and who decides the consequences. The user's yes to that agreement covers the stream: lay it out without a second confirmation.
+- When agreeing a stream or its Octoplan (as the Octopad methodology's "1. Find or create the task" says), also cover its proof, the unknowns that matter and who decides the consequences. The user's yes covers the stream: lay it out without a second confirmation.
 
 ## Choosing how to deliver
 
@@ -26,7 +26,7 @@ Version: 11.4.0
 - Repair an existing umbrella only when it is top-level, its **Done when** repeats its stream's **Definition of Success**, and it delivers nothing of its own: follow [Repairing an umbrella](references/umbrella-repair.md#repairing-an-umbrella).
   - Apply the kernel's parent and assignee confirmation gates before detaching or deleting. When a confirmation is missing, prepare the repair and wait; detaching never bypasses that gate.
 - Where a task's scope is ambiguous at its edge, write down what it does not cover.
-- Checking a deliverable, getting it accepted and delivering it (sending, publishing, deploying) stay in its Done when; for a code task, Done when ends at its merged PR. Three steps are their own tasks:
+- Checking a deliverable, getting it accepted and delivering it (sending, publishing, deploying) stay in its Done when. For a code task, Done when ends at its merged PR. Three steps are their own tasks:
   - a chosen test;
   - a step another member carries out as their own work, such as a deploy or migration;
   - work that waits for an event after its task closes, such as a spec edit due once a release reaches production when a merge closes the task. When you leave such work for later, create or reuse its task then, depending on the task that brings the event, or, when no member's task brings it, `blocked` with the event as its reason.
@@ -136,7 +136,7 @@ Octopad imposes no test: you decide whether one is needed, under the person's ow
      - after the runs, every attempt, aborted ones included, reconciled with its traces, and what it changed, restored and checked.
 2. Once they confirm, or when the person's own instructions ask for this test, create it as its own task with these fields in it, as Shaping the work says.
 3. Before its first run, confirm that the revision it needs is deployed.
-4. On fail, set the test task `todo` depending on the task at fault (adding that dependency if missing) and send the task at fault back to `in_progress`; reserve `blocked` for an outside wait. A leaf whose What covers the fix carries it, and the fix's pull request names that leaf.
+4. On fail, set the test task `todo` depending on the task at fault, adding that dependency if missing, and send the task at fault back to `in_progress`. Reserve `blocked` for an outside wait. A leaf whose What covers the fix carries it, and the fix's pull request names that leaf.
 
 # Advising on goals and how work is arranged
 
