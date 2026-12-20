@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of their goals, strategy or how work is arranged, or to check, tidy, sort or reorganize it; you are about to plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; the user keeps on purpose a stream that looks done or idle; one stream waits on another or matters to it; a request has several deliverables or a step for another member; a task you write lists parts each done and checked on its own; a step left for later awaits an event after its task closes; a stream's task is archived, deleted or moved out; a result, decision or new task changes what a stream's open tasks rely on; task count, nesting, prerequisites, order, dates or repeating work is undecided or wrong; a test fails, or would launch AI sessions, take someone's time or cost money. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.3.0
+Version: 11.4.0
 
 # From a need to prepared work
 
@@ -11,11 +11,7 @@ Version: 11.3.0
 ## Brief only what the request needs
 
 - Read the existing stream, tasks, decisions and relevant sources first.
-- Before laying out a stream or its Octoplan, ask the user what the request and workspace leave open about its **Definition of Success**, scope and limits:
-  - its purpose, the intended result and its proof;
-  - the boundaries and constraints;
-  - the unknowns that matter and who decides the consequences.
-- Play back the intended result and confirm it before you lay out the work.
+- When agreeing a stream or its Octoplan (as the Octopad methodology's "1. Find or create the task" says), cover what the request and workspace leave open for the stream: its proof, the unknowns that matter, and who decides the consequences. The user's yes to that agreement covers the stream: lay it out without a second confirmation.
 
 ## Choosing how to deliver
 
@@ -25,11 +21,12 @@ Version: 11.3.0
 
 - Count the deliverables before the tasks: a deliverable can be shipped, reviewed or closed on its own, and each one is a top-level task.
 - Cut each deliverable into the smallest units that make sense in the logic of its work: parts each finished and checked on its own, split at natural seams, an atomic change kept whole. Those units are its subtasks; a deliverable of one unit has none.
+- Subtasks go one level deep: a subtask cannot hold subtasks of its own.
 - Open no top-level task whose only job is to hold the others.
 - Repair an existing umbrella only when it is top-level, its **Done when** repeats its stream's **Definition of Success**, and it delivers nothing of its own: follow [Repairing an umbrella](references/umbrella-repair.md#repairing-an-umbrella).
   - Apply the kernel's parent and assignee confirmation gates before detaching or deleting. When a confirmation is missing, prepare the repair and wait; detaching never bypasses that gate.
 - Where a task's scope is ambiguous at its edge, write down what it does not cover.
-- Checking a deliverable, getting it accepted and delivering it (sending, publishing, deploying) stay in its Done when. Three steps are their own tasks:
+- Checking a deliverable, getting it accepted and delivering it (sending, publishing, deploying) stay in its Done when; for a code task, Done when ends at its merged PR. Three steps are their own tasks:
   - a chosen test;
   - a step another member carries out as their own work, such as a deploy or migration;
   - work that waits for an event after its task closes, such as a spec edit due once a release reaches production when a merge closes the task. When you leave such work for later, create or reuse its task then, depending on the task that brings the event, or, when no member's task brings it, `blocked` with the event as its reason.
@@ -52,35 +49,14 @@ Version: 11.3.0
 - Where the route is known, make the primary signal an outcome target: `nature: "number"`, the measure's current value in `baseline_value`, the threshold it must reach in `target_value` and its unit in `target_unit`.
 - Where the work is new and the route unknown, use a learning signal instead, such as "document 3 methods that work".
 - Say in the goal's own `rationale`, never only on a linked stream, why the goal matters now. Give a goal a `deadline` only when the date is real, and then say in `rationale` why that date too.
-- Write `goal_scope`, `guardrails` and `stop_condition` as concrete, checkable lines, each only when real. Examples: `Self-serve accounts; enterprise deals left out.`, `Support load stays under 20 tickets a week.`, `Fewer than 5 active accounts after the beta.`
+- Write `goal_scope`, `guardrails` and `stop_condition` as concrete, checkable lines, each only when real (examples in [Cases of goal structures](references/goal-structures.md#cases-of-goal-structures)).
 - When the team chooses an order between goals that no prerequisite imposes, write it, with its reason, in the `description` of each goal it concerns, which every member reads: never as an invented dependency, and never only in one person's priorities. Before you propose an order across goals, or what to pick up next among them, read the `description` of the goals concerned.
 - When part of one goal serves part of another goal of the organization, link them with `goals` `link_goal`; a goal may serve several goals or none. When a goal changes, closes or is dropped, check that its links still hold.
 - Once a goal not yet closed is the primary goal of streams and none of them is active or paused, propose closing it to the user, with the outcome they name.
 
-# Advising on goals and how work is arranged
-
-When the user asks what you think of their goals, their strategy or how their work is arranged, or asks to check, tidy, sort or reorganize their work, and before you propose a change to them, build on the five habits below. They are a base: use another approach you know when it fits what the user needs better.
-
-- Start from one read with `build_context(mode: "work_graph")` when the work is not yet in context, rather than sweeping individual tasks.
-- Diagnose first and ask what is missing about direction or priorities before you propose or launch sub-agents: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
-- When you report what a wide read or its marks found, put the two- or three-line diagnosis and your one recommendation first, with counts or lists as brief proof behind them.
-
-1. **Diagnose before you propose.** From their priorities, the goals, the streams and their latest updates, the links, the dates and the owners, say in two or three lines where the activity stands, what holds it back and what it bets on now. When the user says a goal is done or reached, their word wins over its signals and its figure.
-2. **Start from what the user wants in the end.** Open your proposal with that result, why it matters, what else must be true for them to call it a success, how they will see it and who says it is reached. Before you propose, ask for what they have not told you and you cannot work out.
-3. **Choose the structure that shows what lags.** Keep few, distinct goals at the top, nothing important left out, and each piece of work in one place.
-   - Give a part its own goal, linked to the one it serves, rather than a stream under the shared goal, when both hold: it is judged met on its own; and it needs several streams, or no one can name yet all the work it takes.
-   - A part whose work can be named now and fits in one stream is a stream.
-   - Check that the parts together are enough to reach the goal they serve.
-   - For examples, read [Cases of goal structures](references/goal-structures.md#cases-of-goal-structures).
-4. **Say what comes now, next and later, each with its reason:** a real prerequisite, or the user's priority.
-5. **Give one recommendation, not a list of options:** the change in one sentence, what it moves and why, and what would change your mind. Propose the smallest change that is enough, and write it once the user says yes.
-
-- Speak as an adviser would in everyday words: name no framework, method or Octopad field name (such as "primary signal"), and walk them through none.
-- Never ask the user to choose between Octopad's objects, such as a stream or a goal.
-
 # Which stream work belongs to
 
-- Start new work that aims at a checkable result it will not reach in one go in a stream of its own, never inside an existing stream, even one on the same subject. Reuse a goal that fits it.
+- Put new work that needs a stream of its own, as the Octopad methodology's **Stream** says, in a new stream under a fitting goal.
 - Put a task in the stream whose result needs it, as its one-liner and **Definition of Success** say; put any other task where the kernel's **Goal** says.
 - Link work found on the way to the task where you found it, wherever you file it.
 - Before you create a stream or a goal, read the active and paused streams nearest to it in meaning, whatever their goal, with their links (`build_context(mode: "work_stream", query)`), and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
@@ -100,10 +76,10 @@ When the user asks what you think of their goals, their strategy or how their wo
 
 # Laying out a plan
 
-- Settle the brief before layout, as "Brief only what the request needs" says.
+- Agree the stream once before layout, as "Brief only what the request needs" says.
 - Keep the plan in the task tree, never in a page or a list of your own.
 - Before you start the first task, land everything the ask names in one pass: the goal, the stream and every task you already know, in the order the work should be delivered, with assignments, phases and dependencies, in as few `batch_tasks` calls as its limits allow.
-- Where `tasks` offers `phase`, lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
+- Lay out a stream's phases only when its work goes through stages, at least two of them holding several tasks: first ask what must exist before what, and make each such stage a phase. Otherwise give the stream no phases; its dependencies carry any prerequisite.
 - Set a top-level task's phase with `phase`, never in its title, and never make a phase a parent task.
 - Name every phase by what it delivers, with `work_streams` `update` `phase_names`.
 - When a result lists a stream's delivery order, check that it is the order the work should be delivered in, and move each task that is out of place with `tasks` `update` `place_after`.
@@ -120,7 +96,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 
 # When an effort ends or changes shape
 
-- When the user keeps on purpose a stream that looks finished or idle, write that in its update, and why when they say, where `work_streams` offers `set_status`.
+- When the user keeps on purpose a stream that looks finished or idle, write that in its update, and why when they say.
 - When the user keeps a stream open for named work to come, create or reuse the task for that work now, in that stream unless it needs a stream of its own, and record what brings it back as the kernel's **Later** says.
 - When you propose what happens to each task of a stream you are about to delete, archive, cancel or complete, give each task's fate (finished, changed, cancelled, archived, trashed, moved to another stream, or kept with no stream, under the goal it serves) and why.
 - Also run the kernel's **Stream check** when a result, a decision or a new task changes a fact that a stream's remaining tasks rely on.
@@ -147,8 +123,38 @@ Before proposing a costly test, weigh what a mistake would do before correction 
 
 Octopad imposes no test: you decide whether one is needed, under the person's own instructions. When one is chosen, run nothing before the person confirms its fields:
 
-1. Write the fields [Costly test fields](references/costly-test.md#costly-test-fields) lists, show them to the person and ask them in that message to confirm them, unless they already confirmed these exact fields.
-   - When a field changes, show them again: a confirmation of anything else does not count.
+1. Write these fields, show them to the person and ask them in that message to confirm them, unless they already confirmed these exact fields. When a field changes, show them again: a confirmation of anything else does not count.
+   - **Decision:** the observable result and its threshold, and what you do on pass, on fail (step 4) and on an inconclusive result.
+   - **Method and ceiling:**
+     - the cheapest method able to establish that result, and why each cheaper one cannot; treat the method the person suggests as one option, not the brief;
+     - the smallest series that could change the decision: a large expected effect needs few runs, and distinct real cases come before repeats of one; never claim how often something happens from one AI run (it shows only that it can);
+     - a numeric ceiling on runs, retries and grading included, and for AI runs on the tokens they may use, counting the context each run reloads and their output; say so when nothing can stop the runs at that token ceiling;
+     - a stop rule, set before the first result; at the ceiling, stop, report and leave any extension to the person;
+     - the model the question is about, kept; every other agent on the smallest model that does its job.
+   - **Proof:**
+     - a known failing case the test must catch and a sound case it must pass;
+     - after the runs, every attempt, aborted ones included, reconciled with its traces, and what it changed, restored and checked.
 2. Once they confirm, or when the person's own instructions ask for this test, create it as its own task with these fields in it, as Shaping the work says.
 3. Before its first run, confirm that the revision it needs is deployed.
-4. On fail, set the test task `blocked` with its reason and send the task at fault back to `in_progress`; a leaf whose What covers the fix carries it, and the fix's pull request names that leaf.
+4. On fail, set the test task `todo` depending on the task at fault (adding that dependency if missing) and send the task at fault back to `in_progress`; reserve `blocked` for an outside wait. A leaf whose What covers the fix carries it, and the fix's pull request names that leaf.
+
+# Advising on goals and how work is arranged
+
+When the user asks what you think of their goals, their strategy or how their work is arranged, or asks to check, tidy, sort or reorganize their work, and before you propose a change to them, build on the five habits below. They are a base: use another approach you know when it fits what the user needs better.
+
+- Start from one read with `build_context(mode: "work_graph")` when the work is not yet in context, rather than sweeping individual tasks.
+- Diagnose first and ask what is missing about direction or priorities before you propose or launch sub-agents: [Questions that clarify the work](references/clarifying-questions.md#questions-that-clarify-the-work) gives examples.
+- When you report what a wide read or its marks found, put the two- or three-line diagnosis and your one recommendation first, with counts or lists as brief proof behind them.
+
+1. **Diagnose before you propose.** From their priorities, the goals, the streams and their latest updates, the links, the dates and the owners, say in two or three lines where the activity stands, what holds it back and what it bets on now. When the user says a goal is done or reached, their word wins over its signals and its figure.
+2. **Start from what the user wants in the end.** Open your proposal with that result, why it matters, what else must be true for them to call it a success, how they will see it and who says it is reached. Before you propose, ask for what they have not told you and you cannot work out.
+3. **Choose the structure that shows what lags.** Keep few, distinct goals at the top, nothing important left out, and each piece of work in one place.
+   - Give a part its own goal, linked to the one it serves, rather than a stream under the shared goal, when both hold: it is judged met on its own; and it needs several streams, or no one can name yet all the work it takes.
+   - A part whose work can be named now and fits in one stream is a stream.
+   - Check that the parts together are enough to reach the goal they serve.
+   - For examples, read [Cases of goal structures](references/goal-structures.md#cases-of-goal-structures).
+4. **Say what comes now, next and later, each with its reason:** a real prerequisite, or the user's priority.
+5. **Give one recommendation, not a list of options:** the change in one sentence, what it moves and why, and what would change your mind. Propose the smallest change that is enough, and write it once the user says yes.
+
+- Speak as an adviser would in everyday words: name no framework, method or Octopad field name (such as "primary signal"), and walk them through none.
+- Never ask the user to choose between Octopad's objects, such as a stream or a goal.
