@@ -1,5 +1,9 @@
 # Changelog
 
+## 49.9.0 - Unreleased
+
+- `antigravity-hooks.mjs`: qualify `SUBAGENT_START_TEXT` with "Skip that last part when your brief's report already covers these items." so sub-agents whose brief already asks for a report covering those items (such as Octoplan executors) do not append a duplicate second report, while keeping the safety net for every other sub-agent. Paired with the companion server release (`turn-reminder.ts`). All four distributions move to 49.9.0.
+
 ## 49.8.0 - Unreleased
 
 - `octoplan` 13.5.0, Cursor lane agents, and plugin hooks (`desktop-pane.sh`, `codex-pr-create.sh`, `antigravity-hooks.mjs`): remove `cursor-agents/octoplan-fable-xhigh.md` while every saved route names Fable 5.2 and its Cursor model slug stays unverified (keeping `cursor-runtime.md`'s hold rule) and fix the remaining Cursor lane bodies to report depth mismatches to "the session that launched you"; align `desktop-pane.sh`'s load steps with `desktop` `open`'s `DESKTOP_SHOW_STEPS` and state in its recall (including when another tab is in front) that later no-window turns skip step 4's failure line; add "where the repository is linked through Octopad's GitHub App, merging it closes the task, so get acceptance before the merge" to `codex-pr-create.sh` and `antigravity-hooks.mjs` (locked to `turn-reminder.ts` by parity tests); move Octoplan's four-step Pick/Brief/Check/Close delivery loop into `octoplan/SKILL.md` (within 18,000 characters) so it survives compaction; align Octoplan's close comment with the kernel's completion comment items plus Octoplan's proof items; replace restated first-task-comment fallbacks and `claude-runtime.md`'s repeated desktop condition with short pointers; and scope `claude-runtime.md`'s `high` effort cap to "An executor's code work" so reviewer `xhigh` stands cleanly on its own. Paired with the companion server release (`desktop.ts`, `turn-reminder.ts`). All four distributions move to 49.8.0.
