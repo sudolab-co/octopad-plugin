@@ -11,7 +11,6 @@
 - Engineering References
 - Documentation-debt Task
 - Relationships and provenance
-- Product Facts
 
 - Use the smallest set of durable artifacts that makes the product understandable and safe to change.
 - Adopt clear existing vocabulary and page conventions instead of renaming established systems merely to fit this model; only a Product Spec's shape is fixed, as [What a spec holds](../SKILL.md#what-a-spec-holds) says.
@@ -24,7 +23,7 @@
 
 - A head page (`head_type: product_overview`) for purpose, experience, design pillars, non-goals and relationships above system specs, with a Marketing section that `manage-product-marketing` writes.
 - Keep one Product Overview per offer: give products sold together to one audience at one price one shared Overview; give a product its own only when its audience or its price differs.
-- Its At a glance keys `audience_and_need`, `promise` and `conditions` belong to `manage-product-marketing`. This skill owns the key `offer_and_availability`: hold it to the Product Fact rule ([Release notes, user docs and Product Facts](../SKILL.md#release-notes-user-docs-and-product-facts)).
+- Its At a glance keys `audience_and_need`, `promise` and `conditions` belong to `manage-product-marketing`. The `manage-product-delivery` skill owns the key `offer_and_availability`: hold it to the Product Fact rule (the `manage-product-delivery` skill, section "Release notes, user docs and Product Facts").
 - Keep it distinct from the Product Map, which only indexes.
 
 ## Product Map
@@ -229,24 +228,6 @@ For each material claim, make it possible to answer what source supports it, and
 
 Verification sections:
 - Give a Product Spec (intent and its known limits) and the Product Map (an index) no verification section.
-- Give every other page this skill owns one, in the page or, for published user documentation, in its release record.
+- Give every other page this skill owns one, in the page (for published user documentation, `manage-product-delivery` keeps it in the release record).
 - Write one line per group of claims checked together, naming scope, source and exact revision, date, method and limits.
 - Let a new check replace the lines it covers and no other.
-
-## Product Facts
-
-Evidence competent for a Fact, which the Product Fact rule ([Release notes, user docs and Product Facts](../SKILL.md#release-notes-user-docs-and-product-facts)) requires, retrieved or supplied:
-- A claim of shipped or released behavior, or of software's current capabilities or availability, needs verified release evidence, whether or not its wording mentions a release.
-- A fact about a non-software offer, service or physical specification needs the relevant authoritative decision, service record or technical evidence for its exact state; approval or validation alone proves neither availability nor launch.
-- A named artifact, or an assurance that evidence is available, is a pointer, not proof.
-
-- Give each Fact:
-  - exact claimable wording;
-  - dated evidence, verified state and product scope;
-  - tier, region, platform, or other limits;
-  - wording constraints;
-  - owner;
-  - re-review trigger;
-  - status: `active`, `retired`, or `superseded`.
-- Never put roadmap intent or `coming soon` in Product Facts.
-- On correction or rollback, revise or retire current truth and preserve the version history, as [Rollbacks and history](product-scope-and-seams.md#rollbacks-and-history) says.

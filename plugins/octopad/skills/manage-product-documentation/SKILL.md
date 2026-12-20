@@ -1,12 +1,12 @@
 ---
 name: manage-product-documentation
-description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when writing, editing or reviewing a Product Spec; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
+description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when writing, editing or reviewing a Product Spec; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for pull requests, release sync, release notes, user docs or Product Facts (manage-product-delivery), internal notes (octopad-knowledge-evidence) or marketing copy (manage-product-marketing)."
 ---
-Version: 9.4.1
+Version: 10.0.0
 
 # Manage Product Documentation
 
-Read the first three sections at every opening. When you open this skill only to draft a pull request body, read "Preserve lifecycle and product scope", then "Pull requests", instead.
+Read "Work from product intent" and "Stop before writing" at every opening.
 
 ## Work from product intent
 
@@ -37,111 +37,11 @@ How much of a spec to read:
 
 When the user asks what a system does today, or whether a page still matches the code: take its intent from the spec and its current behavior from code, tests, its Known limits and release evidence. Name each gap as a defect or an unbuilt promise; never present intent as current behavior.
 
-## Preserve lifecycle and product scope
-
-- Mark unknown facts `Unknown`, `Unverified` or with a documentation-debt marker and keep working. Never fabricate architecture, behavior, ownership, dates, metrics, source revisions, release state or customer evidence, nor a value to make a template look complete.
-- Derive technical facts from current code and repository configuration when available. Never present an old observation as current.
-- Keep `idea`, `explored`, `accepted`, `implemented`, `merged`, `released` and `retired` distinct; never infer one from another. A record that uses `proposed` or `approved` keeps its words, mapped explicitly to the same evidence boundary.
-- Code or tests can prove implementation, not approval or release; a pull request, a proposed source revision; a merge, only that a revision reached its base branch. Mark behavior released or shipped only after you verify the repository's actual release policy and release evidence: a merge is not a production release unless that policy proves it.
-- Attribute every lifecycle claim and Product Fact to its product; for a component several products share, follow [Store shared truth once](references/product-scope-and-seams.md#store-shared-truth-once).
-- Never copy private local paths, personal or customer identifiers, or unnecessary source bodies into Octopad; prefer a safe repository link, public revision or redacted summary that proves the claim without exposing unrelated data.
-
-This skill acts only while an AI runs: it cannot observe GitHub or update Octopad after the AI stops. Never claim it enables background synchronization: that needs a separately authorized event or automation trigger.
-
-When a system ships, rolls back or retires (the delivery rule below decides whether its spec changes):
-- At each release that reaches users, run the [Release sync](references/lifecycle-playbooks.md#release-sync) pass.
-- On a rollback or correction, revise or retire current truth as [Rollbacks and history](references/product-scope-and-seams.md#rollbacks-and-history) says.
-- Pass what changed to [its other owners](#work-with-the-other-documentation-skills).
-
-### The delivery rule
-
-For every delivery, a pull request, a merge or a release:
-- Record progress, pull requests, heads, tests, reviews, releases and implementation, merge and release states on Tasks, pull requests, release records and Product Facts; none changes a spec.
-- Change a spec only when a need, the outcome, a direction, a choice, a promise or a non-goal changes, or a known limit is established or lifted, including when building reveals one. A version bump alone changes no spec.
-- When a change needs no spec edit, still name the spec in the repository's documentation-impact mark.
-- When a needed spec edit is blocked or must wait for a later event, such as a release reaching production, name there the spec, what it waits for and the task that makes the edit: create or reuse that task first, as the `octopad-planning-and-work-design` skill (section "Shaping the work") says. When the edit is blocked, that task is documentation-debt work.
-
-## Stop before writing
-
-- Before filing documentation debt, read [Documentation-debt Task](references/documentation-model.md#documentation-debt-task).
-- For technical or user documentation, open the `technical-writing` skill; this skill governs Product Spec prose in [Write for the reader](#write-for-the-reader).
-
-- Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder.
-- When a scope lacks a folder a skill names (Product, Market or Activity), create it with `page_folders(action: "create")` in that scope and say so.
-  - In organization scope, only an owner or admin can create folders or set `folder_id`; another member creates an allowed Product or Market Overview without `folder_id` (it lands uncategorized) and tells the user where it is.
-- Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.
-- Reuse and link existing pages, streams, tasks, Decisions, repository docs and pull requests. Supersede or redirect a duplicate non-destructively, after preserving its unique facts and links; never delete content or overwrite history automatically.
-- Administer templates, folders, links, classifications, drafts, parked ideas, routine sync, and safe metadata or link repair without asking, except in an audit alone. Record a direction already given without asking for it again.
-- Beyond the method's confirmations, ask the user only for:
-  - material ambiguity in product intent or a significant system boundary that would change the result;
-  - an unresolved conflict over which source is authoritative. When it is explicit and affects this change, preserve both sources and ask, instead of choosing or rewriting either;
-  - a consequential decision the normal product or repository review does not already handle;
-  - deletion, irreversible overwrite, or another destructive consolidation.
-
-A `No documentation impact` claim covers the maintained set of every affected product. Search alone, or an inventory of the wrong product, proves nothing. Prove it and write the receipt beside the claim:
-1. Harvest terms from the changed lines and each touched file's header comments.
-2. List that maintained set without a title filter and read its descriptions or summaries.
-3. Open likely candidates, and supplement the inventory with search over the harvested names and product terms.
-4. Record the receipt on one line: affected product or products, terms searched, pages inventoried, candidates read or `no candidate`, and either the document the change cites or `the change cites no document`.
-- When behavior changed while no page owns it, that is a gap: record one documentation-debt item instead of closing the question.
-
-## Pull requests
-
-When you draft a pull request body, outlines and groundwork included, fix its `Octopad-Task:` line, or sync documentation with a pull request: the body records the change's documentation impact and ends with exactly one `Octopad-Task:` line holding the task's bare id taken from Octopad, never from a guess.
-- Record the change's documentation impact in the PR body: the spec it names or changes, as [the delivery rule](#the-delivery-rule) says, or `No documentation impact` with the receipt in [Stop before writing](#stop-before-writing).
-- Put the `Octopad-Task:` line on its own line, outside comments, code blocks and quotations.
-- Name a task with no open subtask: where the repository is linked to the workspace through Octopad's GitHub App, a merge into the default branch closes that task, and a task with an open subtask may wait in `pending_review`.
-  - A deliverable that needs several pull requests is a parent with one subtask per pull request.
-- A merge into any other branch, a test or pre-production one included, leaves the task open: name the task there too, never `none`, and again on the PR that carries that work into the default branch.
-- Write `Octopad-Task: none: <reason>` only when no task applies.
-- When the body leaves needed work for later, a spec edit that waits for production included, create or reuse its task first and name it beside that work, never in the `Octopad-Task:` line, as [the delivery rule](#the-delivery-rule) says.
-- Before you hand the PR body over, check that it holds exactly one `Octopad-Task:` line.
-- Once a pull request to the default branch is open and ready for review, set its task `pending_review`: where the repository is linked through Octopad's GitHub App, merging it closes the task, so get acceptance before the merge.
-  - Where the repository is not linked through Octopad's GitHub App, close the task yourself with a completion comment once the pull request is merged.
-  - In the same turn, read the task's **Linked tasks** and correct each one this change makes wrong: when a merge closes the task, no AI is there to check them.
-- Follow the remaining sync steps (linking, revisions, Architecture Map, coverage, pre-release drafts, debt) in [Pull request and delivery sync](references/pull-requests.md#pull-request-and-delivery-sync).
-
-## Release notes, user docs and Product Facts
-
-When release notes, user documentation, a Product Fact or a marketing claim resting on one is drafted or revised:
-- The Product Fact rule: before you draft, create or activate a Product Fact or a marketing claim, read evidence competent to prove its exact claim, product scope and state, as [Product Facts](references/documentation-model.md#product-facts) defines it; without it, create no Fact or dependent approved copy, and name the gap.
-- Draft and reconcile user documentation and release notes, pre-release drafts included, as [Downstream documents](references/lifecycle-playbooks.md#downstream-documents) says, and keep every review the product or repository requires.
-
-## Record what work establishes about a system
-
-When work (a test, a measurement, an incident, a diagnosis, an analysis or an audit of that system) shows how a system really behaves or fails, in a way whoever later designs, changes or judges it must take into account:
-- First search the spec and the records it links: when the limit is already written there, even as the reason of another line, move it under Known limits or update it there with the new evidence, and never present it as a discovery.
-- In the same turn and without asking, write it as a line under Known limits in the owning spec, even while that work stays open: a task comment, a report or a note alone does not record it.
-- Put a limit several systems share in the spec of the system it belongs to, linked from the others' specs.
-- When no spec owns the system, record the limit as Key Information on the work's stream or task, say no spec owns it, and file one documentation-debt item.
-- When later evidence shows a limit no longer holds, replace or remove its line and name that evidence on the Task.
-- Not limits: a result that confirms the intended behavior, a defect to fix, a measurement that constrains no design.
-- Recording a limit does not repair the documentation: an audit of the documentation set still only reports.
-
-## Capture exploration without waiting for a build decision
-
-When the user explores how the product behaves, or an idea about it comes up for later or in passing:
-- Silently classify its likely documentation impact and make the smallest useful update for that class ([Brainstorm and design maturity](references/lifecycle-playbooks.md#brainstorm-and-design-maturity)).
-- Once a discussion, not a passing thought, develops a real user problem, system boundary, behavior, contract or meaningful alternative, in the same turn:
-  1. Create or adopt the owning Product Spec.
-  2. Add an `[idea]` line to its Ideas, or update the line the subject already has, as [What a spec holds](#what-a-spec-holds) says.
-  3. Put a choice between alternatives in a Decision.
-  4. Put lasting exploration or detailed design on a working page of the idea's own task:
-     - use the task the line links; when it links none, create one tagged `idea` with no date, set it `on_hold`, and link it from the line;
-     - write there what the exploration established, never its raw material (a transcript or the full output of research or analysis); for the original, open the `octopad-knowledge-evidence` skill, section "Where knowledge is written".
-  5. Add its Product Map line.
-  6. Remove any duplicate parked entry, preserving its unique content in the spec.
-- Record the thinking without claiming approval or delivery, and create no task to build it. Before you assess, accept or build an idea, read the `idea` task its line links and that task's working page.
-- At the end of a brainstorm, and whenever an idea comes up in passing during other work, park each remaining passing idea the user engaged with and left open, without asking, as [Parking](references/lifecycle-playbooks.md#parking) says.
-
-When the user settles how the product behaves, read the owning spec before you answer:
-- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there and updating its `idea` task as [Parking](references/lifecycle-playbooks.md#parking) says; work tracking owns its execution.
-- Log it as a Decision with the `knowledge` tool too.
 
 ## Write for the reader
 
 When you write to a Product Spec, or content leaves a spec or an Architecture Map:
-- Change a spec only as [the delivery rule](#the-delivery-rule) allows. Never append: edit in place with `pages(action: "update")` and `content_updates`, and reread edited subsections after a partial read.
+- Change a spec only when a need, the outcome, a direction, a choice, a promise or a non-goal changes, or a known limit is established or lifted, including when building reveals one; progress, pull requests, merges, releases and version bumps never change a spec (the `manage-product-delivery` skill, section "The delivery rule"). Never append: edit in place with `pages(action: "update")` and `content_updates`, and reread edited subsections after a partial read.
 - Update or remove in the same edit every line your change makes false, redundant or outdated (preservation rule below).
 
 ### What a spec holds
@@ -167,15 +67,62 @@ The preservation rule:
 - Write moved text to its destination and read it back first.
 - Give a substantive rewrite a reviewer who did not write it, who checks both directions: nothing needed lost, nothing kept that the "Keep a line only if" rule rejects.
 
-## Work with the other documentation skills
 
-- This skill owns product behavior, release truth, Product Facts and each Product Overview except its Marketing section (`manage-product-marketing`: ICP, positioning, pricing, approved claims).
-- For a Product Fact move or another skill's request or output, read [Pass changes between owners](references/product-scope-and-seams.md#pass-changes-between-owners).
+## Capture exploration without waiting for a build decision
 
-When owned product truth changes:
-1. Update this skill's canonical records.
-2. Apply the [Product Fact rule](#release-notes-user-docs-and-product-facts) before writing `offer_and_availability`; update that Product Overview key in the same turn when the change alters it.
-3. Hand each affected downstream output to [its owner](references/product-scope-and-seams.md#pass-changes-between-owners).
+When the user explores how the product behaves, or an idea about it comes up for later or in passing:
+- Silently classify its likely documentation impact and make the smallest useful update for that class ([Brainstorm and design maturity](references/lifecycle-playbooks.md#brainstorm-and-design-maturity)).
+- Once a discussion, not a passing thought, develops a real user problem, system boundary, behavior, contract or meaningful alternative, in the same turn:
+  1. Create or adopt the owning Product Spec.
+  2. Add an `[idea]` line to its Ideas, or update the line the subject already has, as [What a spec holds](#what-a-spec-holds) says.
+  3. Put a choice between alternatives in a Decision.
+  4. Put lasting exploration or detailed design on a working page of the idea's own task:
+     - use the task the line links; when it links none, create one tagged `idea` with no date, set it `on_hold`, and link it from the line;
+     - write there what the exploration established, never its raw material (a transcript or the full output of research or analysis); for the original, open the `octopad-knowledge-evidence` skill, section "Where knowledge is written".
+  5. Add its Product Map line.
+  6. Remove any duplicate parked entry, preserving its unique content in the spec.
+- Record the thinking without claiming approval or delivery, and create no task to build it. Before you assess, accept or build an idea, read the `idea` task its line links and that task's working page.
+- At the end of a brainstorm, and whenever an idea comes up in passing during other work, park each remaining passing idea the user engaged with and left open, without asking, as [Parking](references/lifecycle-playbooks.md#parking) says.
+
+When the user settles how the product behaves, read the owning spec before you answer:
+- Write it as accepted in Direction, Choices or Promises of that spec in the same turn, before it is built, moving its `[idea]` line there and updating its `idea` task as [Parking](references/lifecycle-playbooks.md#parking) says; work tracking owns its execution.
+- Log it as a Decision with the `knowledge` tool too.
+
+
+## Record what work establishes about a system
+
+When work (a test, a measurement, an incident, a diagnosis, an analysis or an audit of that system) shows how a system really behaves or fails, in a way whoever later designs, changes or judges it must take into account:
+- First search the spec and the records it links: when the limit is already written there, even as the reason of another line, move it under Known limits or update it there with the new evidence, and never present it as a discovery.
+- In the same turn and without asking, write it as a line under Known limits in the owning spec, even while that work stays open: a task comment, a report or a note alone does not record it.
+- Put a limit several systems share in the spec of the system it belongs to, linked from the others' specs.
+- When no spec owns the system, record the limit as Key Information on the work's stream or task, say no spec owns it, and file one documentation-debt item.
+- When later evidence shows a limit no longer holds, replace or remove its line and name that evidence on the Task.
+- Not limits: a result that confirms the intended behavior, a defect to fix, a measurement that constrains no design.
+- Recording a limit does not repair the documentation: an audit of the documentation set still only reports.
+
+
+## Stop before writing
+
+- Mark unknown facts `Unknown`, `Unverified` or with a documentation-debt marker and keep working. Never fabricate architecture, behavior, ownership, dates, metrics, source revisions, release state or customer evidence, nor a value to make a template look complete.
+- Derive technical facts from current code and repository configuration when available. Never present an old observation as current.
+- Keep `idea`, `explored`, `accepted`, `implemented`, `merged`, `released` and `retired` distinct; never infer one from another. Code or tests can prove implementation, not approval or release; a merge is not a production release unless the repository's release policy proves it.
+- Never copy private local paths, personal or customer identifiers, or unnecessary source bodies into Octopad; prefer a safe repository link, public revision or redacted summary that proves the claim without exposing unrelated data.
+- For a component several products share, follow [Store shared truth once](references/product-scope-and-seams.md#store-shared-truth-once).
+- Before filing documentation debt, read [Documentation-debt Task](references/documentation-model.md#documentation-debt-task).
+- For technical or user documentation, open the `technical-writing` skill; this skill governs Product Spec prose in [Write for the reader](#write-for-the-reader).
+- For pull requests, `No documentation impact` receipts, release sync, rollbacks or Product Facts, open the `manage-product-delivery` skill.
+
+- Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder.
+- When a scope lacks a folder a skill names (Product, Market or Activity), create it with `page_folders(action: "create")` in that scope and say so.
+  - In organization scope, only an owner or admin can create folders or set `folder_id`; another member creates an allowed Product or Market Overview without `folder_id` (it lands uncategorized) and tells the user where it is.
+- Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.
+- Reuse and link existing pages, streams, tasks, Decisions, repository docs and pull requests. Supersede or redirect a duplicate non-destructively, after preserving its unique facts and links; never delete content or overwrite history automatically.
+- Administer templates, folders, links, classifications, drafts, parked ideas, routine sync, and safe metadata or link repair without asking, except in an audit alone. Record a direction already given without asking for it again.
+- Beyond the method's confirmations, ask the user only for:
+  - material ambiguity in product intent or a significant system boundary that would change the result;
+  - an unresolved conflict over which source is authoritative. When it is explicit and affects this change, preserve both sources and ask, instead of choosing or rewriting either;
+  - a consequential decision the normal product or repository review does not already handle;
+  - deletion, irreversible overwrite, or another destructive consolidation.
 
 ## Administer the documentation system
 
@@ -183,3 +130,4 @@ For setup, audits, or creating, adopting, splitting, merging or substantially re
 - Shape each page per its type in [documentation model](references/documentation-model.md#contents).
 - Set up via [Greenfield setup](references/lifecycle-playbooks.md#greenfield-setup) or [Existing-product setup](references/lifecycle-playbooks.md#existing-product-setup).
 - For audits, read [Maintenance and audit](references/lifecycle-playbooks.md#maintenance-and-audit) before the first read of maintained content; inspect a bounded maintained set and report gaps without repairing anything (safe metadata and links included) unless asked.
+- When owned product truth changes, update canonical records first, then pass affected downstream outputs to their owners ([Pass changes between owners](references/product-scope-and-seams.md#pass-changes-between-owners)).

@@ -1,14 +1,15 @@
 ---
 name: octopad-pad
-description: "Use when the user says what they want, prefer, judge or decide that no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, where a note is or how to see their notes; names a priority, changes their order or says what to focus on. Also when you create, close, pause or delete a stream or goal, or make one stream wait on another; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a conversation opens with no precise ask; orientation shows only part of their priorities, notes and reminders, no priorities, entries to review or blocks in the older form; you read a reminder waiting on a date or an event; work was imported from another tool; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), a shared page or a one-off desktop view. Only where pad is offered."
+description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; another person's work can affect theirs; a reminder's subject comes up; work changes a referenced item; a session opens with no precise ask; orientation shows partial Pad data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), shared pages or one-off desktop views. Only where pad is offered."
 ---
-Version: 16.0.1
+Version: 16.1.0
 
 # The Pad
 
-The Pad holds the person's priorities, notes and reminders (in one private document per person and organization) and Smart Reports (`octopad-smart-reports`), shown as Desktop tabs. Priorities is the reserved first Smart Report; it reads their priorities, notes and reminders from their document each time.
+The Pad holds the person's priorities, notes and reminders (in one private document per person and organization, across workspaces and AI sessions) and Smart Reports (`octopad-smart-reports`), shown as Desktop tabs. Priorities is the reserved first Smart Report; it reads their priorities, notes and reminders from their document each time.
 
-Structure everything you write in the Pad (priorities, notes, reminders) as a good project manager would, in plain words and whatever language or voice you write in: the point first, grouped by subject, each fact with what it means for the person and what they do next, nothing they do not need.
+- Use their Octopad-identified document, never a page picked by title, marker or pin.
+- Never migrate, remove or rewrite a legacy shared page unasked.
 
 # What to write
 
@@ -24,14 +25,13 @@ What fails goes straight to where it lives, never through the document:
 
 - Something to do is a task, never a reminder. For a wait on another task, add a dependency; for an outside-event wait, handle it as **Outside wait with a date** or **Outside wait with no date** says. Never set that task `on_hold`: Octopad notifies the assignee and creator when a dependency finishes or a linked pull request merges, unless the task is `on_hold`.
 - A choice or fact the team needs is Key Information.
-- Write no work state here: the task tree and its reports hold it.
 
 In doubt, write nothing. Capture examples: [what to write](references/capture-examples.md#capture-examples).
 
 - When the user commits to a note whose `exit:` is "they commit to it", create its task and retire the note in the same turn.
 - Before writing, read the whole document and update the subject's entry instead of adding one.
 - Retire what their new word settles or contradicts.
-- **Entry format:** keep literal XML blocks (`<compass>` for Priorities, `<premises>` for Notes, `<reminders>`, `<last_briefing>` for `followup:` and `priorities_asked:`), never Markdown headings for them, and never write to the older `open_loops` or `context_gaps`. Each entry has a `###` heading, `entry_id:` (kept stable across edits), one or two sentences, `by:` (kept; record later edits on `updated_by:`), plus `exit:` on notes, `when:` and `remind:` on reminders, and `priority:` or `refs:` when applicable. `### Priorities` holds at most 8 numbered lines: `1. <short name> | why: <reason> | refs: <1-4 comma-separated full goal:/stream:/task: ids>` (omit `| why:` when unknown; add `| deadline: <their words>` only when they dated it; no other `|`). Keep headings and labels in English. Full template and key details: [Entry format](references/entry-format.md#entry-format-of-the-persons-priorities-notes-and-reminders).
+- **Entry format:** keep literal XML blocks (`<compass>`, `<premises>`, `<reminders>`, `<last_briefing>`), never Markdown headings, and never write to `open_loops` or `context_gaps`. Keep headings and labels in English; follow [Entry format](references/entry-format.md#entry-format-of-the-persons-priorities-notes-and-reminders).
 
 # When to read
 
@@ -40,6 +40,8 @@ In doubt, write nothing. Capture examples: [what to write](references/capture-ex
 - Reread for a new subject or after a break, not each message on the same subject.
 - A session opening or a what-next question alone needs no entry, apart from the missing-priorities rule below.
 - If the read fails, say reminders could not be checked, never that there are none. Continue independent work.
+
+- If `notes_*` or storage is unavailable, say so and keep pending context in the conversation.
 
 # In conversation
 
@@ -50,6 +52,7 @@ In doubt, write nothing. Capture examples: [what to write](references/capture-ex
 - With no priorities, your proposal (Priorities) is that answer.
 - Check an entry's references before building on it, and say when a request touches it. Repeat no merged pull request or finished task as a next step; keep unsettled intent.
 - Asked where things stood, answer from the tasks and their records, keeping active entries apart from what history recovers, which is not current intent.
+
 
 # Reminders
 
@@ -67,16 +70,21 @@ In doubt, write nothing. Capture examples: [what to write](references/capture-ex
 - Follow the answer. Done or dropped: retire it. Later: replace its `when:` and clear `last_delivered:`. No answer: it stays, said no more.
 - Delivered never means X is done: complete no task and do not do X on that ground.
 
+
 # Review
 
 Review each note and reminder orientation names: its `review_on:` date has come, or it is unchanged for 30 days. Age calls for a question, never removal:
 
 1. Check its `exit:` and references. When the record shows it settled (they committed to it and a task holds it, Knowledge records it, or they dropped it), retire it and say so in one line.
-2. About what you cannot settle, ask at most one entry a day (claim `followup:`, Claims), in one line at the end of your answer, never in its place: keep, change or drop?
+2. About what you cannot settle, ask at most one entry a day across sessions, in one line at the end of your answer, never in its place: keep, change or drop?
+   - Claim the review by saving `followup:` in `last_briefing`, and act only once that save succeeds.
+   - On a revision conflict, re-read and redo every check.
+   - Another session's claim dated today blocks you. An explicit request from the user is always answered.
    - Keep: add `updated_by:` today and remove `review_on:`.
    - Later: set `review_on:` to their date.
    - Drop: retire it.
    - No answer: set `review_on:` to 30 days later.
+
 
 # Priorities
 
@@ -90,7 +98,7 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
   - Save on their yes; a yes with changes confirms the list as changed, without a second restatement.
   - If they go on without answering, save their change and say so in one line. For a dropped priority, add that unfinished work stays as it is. Never ask again.
   - One restatement covers every change in one message, with no inventory of their work.
-  - A rename, a reworded reason or a deadline alone changes no order: save it at once, without asking.
+  - A rename, a reworded reason or a deadline alone changes no order: save it at once, without asking. When you rename a priority, rewrite in the same save the `priority:` line of each note and reminder that named it.
 - Never give a reason as theirs that they did not give: with none, restate the order alone.
 - When the new order breaks a link a `why:` states, say so and ask what replaces it; if they confirm or go on without one, save the new order without that link, leaving out a `why:` it empties.
 - A proposal of yours carries this restatement, so one yes confirms both; silence never saves a proposal.
@@ -102,8 +110,8 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
   - In `start_session`'s Pad brief: Priorities shows "No priority on the person's list yet." or "No priority, note or reminder yet." followed by "Their work, read now, to propose priorities from" or "Their work could not be read now".
   - In a tool result: "The user has no priorities yet."
   - In their whole document read with `pad` `notes_get` in a known format: no `### Priorities` or `### Focus themes` entry, or only an empty one.
-- **Propose from their work:** propose once their open work sits in at least one stream or under a goal, or holds at least 3 tasks on one subject; propose at most 5 priorities (ranked: goal marked priority, then work someone else waits on or a date passed/near, then work finished lately; put a priority after one whose stream its own waits on). Present three parts: (1) one line saying you propose these from their work and nothing is saved yet; (2) the numbered list (short name in their terms, one lasting reason, goals/streams/key task by name, no id/field/status); (3) one question ("save them as they are, or change them?"), omitted when `pad`'s text says `proposal: true` asks the user, in which case save with `proposal: true` right after saying parts 1 and 2. Save only what they accept, with `why:` marked as your proposal. Full ranking and read rules: [Propose from their work](references/proposing-priorities.md#propose-from-their-work).
-- **Ask once:** with less work than that, or after a declined proposal, save `priorities_asked: <YYYY-MM-DD> | session <session id>` in `last_briefing` first, then ask once what matters to them now at a natural moment (never as a setup question on joining). While that line stands, ask no more; remove it when saving their first priorities. Details: [Ask once](references/proposing-priorities.md#ask-once).
+- **Propose from their work:** once open work sits in a stream or under a goal, or holds at least 3 tasks on one subject, propose up to 5 priorities and save only what they accept (or save with `proposal: true` where `pad` says it asks the user), following [Propose from their work](references/proposing-priorities.md#propose-from-their-work).
+- **Ask once:** with less work, or after a declined proposal, save `priorities_asked:` in `last_briefing` first, then ask once at a natural moment; remove it when saving their first priorities ([Ask once](references/proposing-priorities.md#ask-once)).
 - Where you cannot save their priorities, propose none.
 - After their work is imported from another tool, make one pass over what came in, even while `priorities_asked:` stands, as [Imported work](references/proposing-priorities.md#imported-work) says. A goal clarification is only ever proposed.
 - An unreadable or unknown-format document, or an existing malformed entry, is not an empty one: never propose or overwrite priorities on that basis.
@@ -117,7 +125,33 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
   - Another person's work can affect theirs: propose adding it at its place in the list.
 - Say each proposal in the conversation, with its basis and their list as it would become, and save it only on their yes. After a no, propose it again only on a new fact.
 - Say in one line which priority a stream or goal you create serves, and propose nothing, when a priority names it or a goal it serves.
-- Progress and what they work on now are no reason to touch the entry.
+
+
+# Maintain
+
+- In a main session, when your work changes a task, stream or goal an entry names, repair its stale references in the same turn, without asking, keeping unique context and the reminder's commitment.
+- Before each write, repair verified stale pointers and duplicates on the subject, whoever wrote them. Other entries wait for Review.
+- You may condense any entry if every intention, limit and exit survives.
+- Keep each duplicate's unique context and origin before merging.
+- An entry whose meaning is uncertain stays.
+- Save only intended changes; keep unrelated entries.
+
+
+# Retire and recover
+
+- When an entry leaves, engaged work goes to a task, and confirmed durable information or a working rule the user confirms to Knowledge.
+- Copy private note text to a shared task or page only when the request authorizes its audience and content. Otherwise ask: a private note authorizes no disclosure.
+- Remove an entry only with verified evidence or the user's explicit decision.
+- Read a destination back before retiring an entry to it. Check it holds the entry's substance; an incomplete destination is not enough.
+- The save's reason names the entry, the outcome and any destination.
+- If history is unavailable, keep the entry rather than remove it.
+- Recover only useful, still-true context after reading its version. Never restore a whole old document over newer work to recover one entry.
+- Delete nothing to make room. Repetition proves no promotion. Cleanup waits for no absent author.
+
+# Briefing
+
+Priorities is the daily briefing: when the Pad is due, the `octopad-smart-reports` skill, section "Update the due tabs", writes it, and no other automatic briefing follows. When the user asks to organize their work, follow the `octopad-planning-and-work-design` skill, section "Advising on goals and how work is arranged", and weigh their priorities, in order.
+
 
 # Older entries
 
@@ -131,41 +165,3 @@ Convert older blocks orientation names, or a reminder waiting on a date or event
 - A `### Focus themes` entry is the Priorities list under its former name, and may carry `currently on:` parts, `moved <date>:` notes or a separate entry for the user's call on work order. Rewrite them into one `### Priorities` entry: keep each name, the order, the `entry_id:`, the refs, any deadline, the user's intent, reason and logic, and any mark that a `why:` is your proposal. Fold a work-order call into the order and the `why:` it concerns, its end condition included. Drop progress and dated AI notes.
 - When both a Priorities and a Focus themes entry hold lines, the user's word wins over an AI proposal, then the newer `by:` or `updated_by:` date. Never convert a malformed or unknown-format entry.
 
-# Maintain
-
-- In a main session, when your work changes a task, stream or goal an entry names, repair its stale references in the same turn, without asking, keeping unique context and the reminder's commitment.
-- Before each write, repair verified stale pointers and duplicates on the subject, whoever wrote them. Other entries wait for Review.
-- You may condense any entry if every intention, limit and exit survives.
-- Keep each duplicate's unique context and origin before merging.
-- An entry whose meaning is uncertain stays.
-- Save only intended changes; keep unrelated entries.
-
-# Briefing
-
-Priorities is the daily briefing: when the Pad is due, the `octopad-smart-reports` skill, section "Update the due tabs", writes it, and no other automatic briefing follows. When the user asks to organize their work, follow the `octopad-planning-and-work-design` skill, section "Advising on goals and how work is arranged", and weigh their priorities, in order.
-
-# What you keep for them
-
-- One private document per person and organization, across workspaces and AI sessions.
-- Use their Octopad-identified document, never a page picked by title, marker or pin.
-- Never migrate, remove or rewrite a legacy shared page unasked.
-- Any authorized session may maintain the person's entries, whoever wrote them, after checking evidence.
-- If `notes_*` or storage is unavailable, say so and keep pending context in the conversation.
-
-# Claims
-
-- The review question reaches the user at most once a day across sessions.
-- Claim the review by saving `followup:` in `last_briefing`, and act only once that save succeeds.
-- On a revision conflict, re-read and redo every check.
-- Another session's claim dated today blocks you. An explicit request from the user is always answered.
-
-# Retire and recover
-
-- When an entry leaves, engaged work goes to a task, and confirmed durable information or a working rule the user confirms to Knowledge.
-- Copy private note text to a shared task or page only when the request authorizes its audience and content. Otherwise ask: a private note authorizes no disclosure.
-- Remove an entry only with verified evidence or the user's explicit decision.
-- Read a destination back before retiring an entry to it. Check it holds the entry's substance; an incomplete destination is not enough.
-- The save's reason names the entry, the outcome and any destination.
-- If history is unavailable, keep the entry rather than remove it.
-- Recover only useful, still-true context after reading its version. Never restore a whole old document over newer work to recover one entry.
-- Delete nothing to make room. Repetition proves no promotion. Cleanup waits for no absent author.
