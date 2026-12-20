@@ -12,7 +12,7 @@
 - When the next meaningful steps depend on repeated user choices, continue direct collaboration, and reconsider once those choices settle.
 - Offer it once per stream: when it is laid out, or once the choices it waited for are made. After a no, write it in the stream's update, and offer it again only if the user asks.
 
-- Before you offer it, check that this client can launch agents. When it cannot, say so and name one that can: Claude Code, Codex or Cursor. Draft the plan and have it reviewed only once the user accepts.
+- Before you offer it, check that this client can launch agents. When it cannot, say so and name one that can: Claude Code, Codex, Cursor or Antigravity. Draft the plan and have it reviewed only once the user accepts.
 - Before the user chooses how much autonomy agents get, show the Plan's summary: what agents can finish without the user, and every known intervention, access, proof and continuation limit.
 - A stream's task count and duration never set how much autonomy agents get.
 - Offer it by its name, Octoplan, and say in plain words which tasks agents would deliver, where the user is still needed, and that nothing starts before they have seen the plan. Ask only whether to prepare it.

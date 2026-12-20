@@ -39,7 +39,8 @@ Each executable task carries:
 **Exec**
 Claude: <route from the Claude profile, with its reason>
 Codex: <route from the Codex profile, with its reason>
-**Review** <none, with why; or one reviewer, its focus and both routes; plus any human reviewer the target's rules require>
+Antigravity: <route from the Antigravity profile, with its reason>
+**Review** <none, with why; or one reviewer, its focus and all three routes; plus any human reviewer the target's rules require>
 **Octopad** <no; or yes, with why and what the executor may read and write, read-only unless it names a write>
 ```
 
@@ -59,7 +60,7 @@ Checks:
 Routes:
 - Choose each task's `Exec` once per runtime, from each profile's rubric and the judgment left after preparation. Keep a saved route, or one the user chose, unless [Changes](#changes) applies; never substitute one silently.
 - A route with an `on failed checks` part is one route.
-- A step only one runtime supports names its equivalent in the other, or the gap as a blocker.
+- A step only some runtimes support names its equivalent in the others, or the gap as a blocker.
 - Set `Review` from the [review rule](../SKILL.md#review) and each profile's review column.
 
 ## Review the draft

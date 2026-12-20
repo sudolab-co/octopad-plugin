@@ -1,5 +1,9 @@
 # Changelog
 
+## 49.10.0 - Unreleased
+
+- `octoplan` 13.6.0: add the Antigravity runtime profile (`references/antigravity-runtime.md`) with its Gemini route table, runtime facts, detached supervisor launch through `ConversationService/CreateConversation` (with pointer fallback), reactive background sub-agent dispatch and worktree cleanup; add a third explicit `Antigravity` saved route per task across `SKILL.md`, `planning.md`, `supervision.md` and `choosing-delivery.md` (with `Review: none` requiring all three routes on the two simplest rows); and add the background-only sub-agent wait exception to `supervision.md`'s executor brief so an executor launching a reviewer ends its turn without messaging the supervisor until the reviewer replies. Needs no server change. All four distributions move to 49.10.0.
+
 ## 49.9.0 - Unreleased
 
 - `antigravity-hooks.mjs`: qualify `SUBAGENT_START_TEXT` with "Skip that last part when your brief's report already covers these items." so sub-agents whose brief already asks for a report covering those items (such as Octoplan executors) do not append a duplicate second report, while keeping the safety net for every other sub-agent. Paired with the companion server release (`turn-reminder.ts`). All four distributions move to 49.9.0.

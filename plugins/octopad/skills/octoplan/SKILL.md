@@ -2,7 +2,7 @@
 name: octoplan
 description: "Use when you just laid out a stream, or open a prepared one, that agents could deliver in good part; the user wants agents to finish a stream; before proposing how agents should organize, plan or deliver a stream; or the user names, resumes or supervises an Octoplan. Opening it authorizes no delivery. Not for preparing the stream itself (octopad-planning-and-work-design) or work done with the user turn by turn."
 ---
-Version: 13.5.0
+Version: 13.6.0
 
 # Octoplan
 
@@ -14,7 +14,7 @@ The three stages use five actions: Brief (1), Plan (2 to 4), Delivery (5):
 4. **Agree.** The planner shows the plan in plain words. The user chooses the autonomy and what agents may do without asking; the planner records it in Octopad.
 5. **Deliver.** The planner launches one supervisor, a separate session that runs the tasks in order, or in parallel where their writes are proved independent. It hands each task to one executor agent and does no task work itself, except fixing a few lines it already has in view.
 
-Before you offer agent delivery or change how work is delivered, read [Choosing how to deliver](references/choosing-delivery.md#choosing-how-to-deliver). Before actions 1 to 4, read [Brief and plan](references/planning.md#brief-and-plan); before action 5, read [Delivery](references/supervision.md#delivery). Read your host's profile: [Claude runtime](references/claude-runtime.md#claude-runtime), [Codex runtime](references/codex-runtime.md#codex-runtime) or [Cursor runtime](references/cursor-runtime.md#cursor-runtime). Before choosing routes, read [Claude Routes](references/claude-runtime.md#routes) and [Codex Routes](references/codex-runtime.md#routes). On another host, check launch and wake-up before promising delivery.
+Before you offer agent delivery or change how work is delivered, read [Choosing how to deliver](references/choosing-delivery.md#choosing-how-to-deliver). Before actions 1 to 4, read [Brief and plan](references/planning.md#brief-and-plan); before action 5, read [Delivery](references/supervision.md#delivery). Read your host's profile: [Claude runtime](references/claude-runtime.md#claude-runtime), [Codex runtime](references/codex-runtime.md#codex-runtime), [Cursor runtime](references/cursor-runtime.md#cursor-runtime) or [Antigravity runtime](references/antigravity-runtime.md#antigravity-runtime). Before choosing routes, read [Claude Routes](references/claude-runtime.md#routes), [Codex Routes](references/codex-runtime.md#routes) and [Antigravity Routes](references/antigravity-runtime.md#routes). On another host, check launch and wake-up before promising delivery.
 
 ## After a compaction
 
@@ -84,7 +84,7 @@ In every mode:
 
 - **The plan:** one fresh adversarial review of the draft before anything is written into Octopad; two independent reviewers when the plan touches schema, permissions, money, privacy, destructive operations, publishing or deployment.
 - **A delivered task:** the planner sets its `Review` line and delivery never decides it again; only a plan repair sets it, by this rule, for the tasks it changes:
-  - none when both of the task's routes sit on the two simplest rows of their runtime profiles (every choice settled, runnable checks prove the result): its checks, then the supervisor's verification;
+  - none when all three of the task's routes sit on the two simplest rows of their runtime profiles (every choice settled, runnable checks prove the result): its checks, then the supervisor's verification;
   - one fresh independent reviewer for any other task;
   - one reviewer, on any row, for a change that cannot be undone, such as a migration, a data deletion, a permission change or a payment.
 - **Findings:** fix each real defect. A test that fails before the fix and passes after it proves the fix; where no test can, the executor says how it checked. No second review pass. A defect outside the task goes to the supervisor, which gives it an owning task through a plan repair.
