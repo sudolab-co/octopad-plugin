@@ -2,7 +2,7 @@
 name: octopad-session
 description: "Use first when the user asks for Octopad or onboarding, and as soon as the conversation concerns something the user organizes or follows over time, at work or in their own life (a company, a project, a product, code, customers, a team, plans, or their own affairs: paperwork, a move, a household), even if they never name Octopad. Loads their workspace's context and method. Also use when you are about to hand work to another session. A sub-agent opens it only when its brief grants Octopad access."
 ---
-Version: 49.4.0
+Version: 49.5.0
 
 # Start an Octopad plugin session
 
@@ -10,9 +10,9 @@ Version: 49.4.0
 2. Call `start_session` with this skill's `Version:` as `plugin_version` when no workspace orientation is in your context. A summary of this conversation holds none.
    Also pass `output_budget_tokens: 25000` in Codex, so Octopad sizes the orientation to what Codex takes.
    In Codex Code Mode (`functions.exec`), call `start_session` and `build_context` each alone in its cell, opened with `// @exec: {"max_output_tokens": 25000}`, and print every text block of the result: `for (const c of r.content) if (c.type === "text") text(c.text);`. A cell that prints other results beside it, or only part of the result, can cut what you read.
-3. When the served methodology routes a request to a skill, open `../<skill>/SKILL.md`, beside this skill, and check its path: never use a personal or standalone skill of the same name in its place. If you cannot open that file, work from the methodology alone.
+3. When the served methodology routes a request to a skill, load that plugin skill with your skill-loading tool by its plugin name, so it comes back after a compaction; check that it comes from this plugin beside this skill, never a personal or standalone skill of the same name. In a runtime without a skill-loading tool, read `../<skill>/SKILL.md` beside this skill instead. If you cannot load it, work from the methodology alone.
 
-In kernel 4.1.0, the skill router is "Situations: which skill section to read".
+The skill router is "Situations: which skill section to read".
 
 # Handing work to another session
 
@@ -24,5 +24,5 @@ When you hand work to another session that a person can answer, such as with a h
 - Then name the task by its title, id and workspace, or the stream by its name and workspace, and where that session works, such as the folder or branch. Say in one sentence why the work is needed, since the brief opens with it. Restate nothing else the task holds: anything that session needs and the task lacks goes on the task first.
 - When the tool that starts the session asks for a goal, files or what done looks like, fill it with this handoff, never with the task's content.
 - A prompt the user asks you for, to start that session themselves, takes the form they ask for, by default a few plain sentences. It still names the task and says why the work is needed, but does not ask for the start brief.
-- An Octoplan executor gets the brief the `octoplan` skill gives instead, and its task stays `in_progress`.
+- An Octoplan supervisor gets the launch pointer and an Octoplan executor gets the brief the `octoplan` skill gives instead; an executor's task stays `in_progress`.
 - A sub-agent, which no person can answer, follows the kernel's "Delegating to a sub-agent" instead.

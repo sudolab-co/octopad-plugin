@@ -2,9 +2,7 @@
 name: octopad-pad
 description: "Use when the user says what they want, prefer, judge or decide that no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, where a note is or how to see their notes; names a priority, changes their order or says what to focus on. Also when you create, close, pause or delete a stream or goal, or make one stream wait on another; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a conversation opens with no precise ask; orientation shows only part of their priorities, notes and reminders, no priorities, entries to review or blocks in the older form; you read a reminder waiting on a date or an event; work was imported from another tool; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), a shared page or a one-off desktop view. Only where pad is offered."
 ---
-Open `../octopad-session/SKILL.md` first when no workspace orientation is in your context. A summary of this conversation holds none.
-
-Version: 16.0.0
+Version: 16.0.1
 
 # The Pad
 

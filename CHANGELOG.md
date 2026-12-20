@@ -1,5 +1,9 @@
 # Changelog
 
+## 49.5.0 - Unreleased
+
+- `octopad-session` 49.5.0, `octopad-pad` 16.0.1: load routed plugin skills with the client's skill-loading tool by plugin name (keeping the plugin-path check and the `../<skill>/SKILL.md` file-read fallback for runtimes without a skill tool) so loaded skills survive compaction; drop `octopad-pad`'s redundant file-read open line (connection instructions hold the rule across compactions); drop the stale `In kernel 4.1.0,` prefix on the router heading; and name the Octoplan supervisor launch pointer beside the executor brief in "Handing work to another session". Needs the companion server release (`desktop-start-line`, `desktop`, `notifications`, `webhooks`, `sessions`, `logout`, `announcements`, `context-builder`). All four distributions move to 49.5.0.
+
 ## 49.4.0 - Unreleased
 
 - `octopad-planning-and-work-design` 11.5.0: own the full act of changing a stream's Definition of Success in "When an effort ends or changes shape" (edit the tracker with `pages` `update`, tell the user the old text, the new and why, record all three in a stream-scoped Decision, and confirm first before widening it or lowering what it requires when the user did not ask for it) instead of routing back to the `work_streams` tool description. Needs the companion server release (kernel 4.54.0, `aggregate_tasks`, `build_context`, `start_session`, `work_streams`, `search`, `batch_search`, `tasks`, `task_comments`, `pages`, `manage_tags`, `task_statuses`, `knowledge`). All four distributions move to 49.4.0.
