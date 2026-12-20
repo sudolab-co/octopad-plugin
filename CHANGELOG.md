@@ -1,5 +1,9 @@
 # Changelog
 
+## 49.4.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.5.0: own the full act of changing a stream's Definition of Success in "When an effort ends or changes shape" (edit the tracker with `pages` `update`, tell the user the old text, the new and why, record all three in a stream-scoped Decision, and confirm first before widening it or lowering what it requires when the user did not ask for it) instead of routing back to the `work_streams` tool description. Needs the companion server release (kernel 4.54.0, `aggregate_tasks`, `build_context`, `start_session`, `work_streams`, `search`, `batch_search`, `tasks`, `task_comments`, `pages`, `manage_tags`, `task_statuses`, `knowledge`). All four distributions move to 49.4.0.
+
 ## 49.3.0 - Unreleased
 
 - `octopad-knowledge-evidence` 5.5.0, `manage-product-documentation` 9.4.1, `pmm-check` 3.0.1, `manage-market-intelligence` 5.1.2: inline the seven Key Information cleanup steps from `references/corpus-cleanup.md` (retired) into `octopad-knowledge-evidence` "Cleaning up the corpus"; align analysis-only capture in `octopad-knowledge-evidence` and `pmm-check` with the kernel's "unless they say not to write there" exception; adopt the kernel's File criterion ("kept as it is because its exact form matters"); remove the obsolete `working_pages` fallback (no server omits `"reviewed"`); move the bare-day date-field rule to the date parameter texts; complete "When two sources disagree" with the kernel ask step; narrow `octopad-knowledge-evidence`'s description to reference pages on how a system is built; replace duplicate customer-words, moving-findings and steering-decision copies with short recalls; and clarify `manage-product-documentation`'s "Beyond the method's confirmations" and legacy `Open questions` `[open]` scope. Needs the companion server release (`files`, `knowledge`, `work_streams`, `goals`, `task-field-texts`). All four distributions move to 49.3.0.

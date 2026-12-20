@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of their goals, strategy or how work is arranged, or to check, tidy, sort or reorganize it; you are about to plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; the user keeps on purpose a stream that looks done or idle; one stream waits on another or matters to it; a request has several deliverables or a step for another member; a task you write lists parts each done and checked on its own; a step left for later awaits an event after its task closes; a stream's task is archived, deleted or moved out; a result, decision or new task changes what a stream's open tasks rely on; task count, nesting, prerequisites, order, dates or repeating work is undecided or wrong; a test fails, or would launch AI sessions, take someone's time or cost money. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.4.0
+Version: 11.5.0
 
 # From a need to prepared work
 
@@ -110,9 +110,10 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
      - in a stream that is not ongoing, a task its result does not need, moved as "Which stream work belongs to" says;
      - each link to review, handled as the read's line on links to review says;
      - work already started on the old basis, checked before it goes further;
-     - a Done when or the Definition of Success, changed only as the Octopad methodology and the `work_streams` tool say.
+     - a task's Done when as the Octopad methodology says, or a stream's Definition of Success as below.
   3. Tell the user in one line what moved; when nothing moved, write nothing.
 - Keep the tracker's Scope and Rationale true: correct them in place when the work shows they no longer hold.
+- To change a stream's Definition of Success, edit its tracker with `pages` `update`, tell the user the old text, the new and why, and record all three in a stream-scoped Decision. Confirm first before widening it or lowering what it requires when the user did not ask for it.
 - Record a split, merge or move in the links and Decisions it changes, not as a dated line on a tracker.
 
 # Design a costly test
