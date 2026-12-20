@@ -130,6 +130,6 @@ For each finding:
 - For strategy, provide options, reasons, recommendation and uncertainty rather than declaring acceptance.
 - Return to `manage-product-marketing` the scope, applicable source revisions, proposal or findings, evidence needs and affected choices.
 - Do not update accepted choices or their durable records as a side effect of a PMM review.
-- On a request to change nothing, leave the user's files and accounts as they are, and still record in Octopad what the work needs (findings on the task's or stream's working page) unless they say not to write there.
+- On a request to change nothing, leave the user's code, files and accounts as they are, and still record in Octopad what the work needs (findings on the task's or stream's working page) unless they say not to write there.
 - For a separately authorized draft write, follow the destination’s controls and read its final content after the last write. A write response alone is not verification.
 - Send no message, run no outreach, spend no money, publish nothing and collect no data because you wrote copy or recommended a test: each needs its own authorization.

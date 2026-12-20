@@ -155,7 +155,7 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 - Use Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word, each once. Always write Need and Outcome (`[open]` while unknown); omit empty sections.
 - Keep Need, Outcome, Direction, Ideas and Links flat (no `###`). Write each Direction line as one sentence plus its Task or stream link, and each Ideas line in the `[idea <date>]` format ([Spec sections](references/documentation-model.md#spec-sections)).
 - Treat a legacy `Open questions` section as `Ideas`: add no second section, and turn no `[open]` line already in that legacy section into a task or Key Information Question unless the user asks.
-- Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put each new open question, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
+- Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put each open question outside a legacy `Open questions` section, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
 - When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why. Update its `idea` task in the same turn ([Parking](references/lifecycle-playbooks.md#parking)).
 - Templates, element subsections and specs of AI-read texts: [Product Spec](references/documentation-model.md#product-spec).
 
