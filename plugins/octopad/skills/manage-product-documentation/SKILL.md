@@ -2,7 +2,7 @@
 name: manage-product-documentation
 description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when writing, editing or reviewing a Product Spec; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; when a system ships, rolls back or retires; before saying a change needs no documentation update; when drafting a pull request body or writing up a release or user documentation; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for internal notes or marketing copy (manage-product-marketing)."
 ---
-Version: 9.4.0
+Version: 9.4.1
 
 # Manage Product Documentation
 
@@ -72,7 +72,7 @@ For every delivery, a pull request, a merge or a release:
 - Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.
 - Reuse and link existing pages, streams, tasks, Decisions, repository docs and pull requests. Supersede or redirect a duplicate non-destructively, after preserving its unique facts and links; never delete content or overwrite history automatically.
 - Administer templates, folders, links, classifications, drafts, parked ideas, routine sync, and safe metadata or link repair without asking, except in an audit alone. Record a direction already given without asking for it again.
-- Ask the user only for:
+- Beyond the method's confirmations, ask the user only for:
   - material ambiguity in product intent or a significant system boundary that would change the result;
   - an unresolved conflict over which source is authoritative. When it is explicit and affects this change, preserve both sources and ask, instead of choosing or rewriting either;
   - a consequential decision the normal product or repository review does not already handle;
@@ -154,8 +154,8 @@ When you write to a Product Spec, or content leaves a spec or an Architecture Ma
 - Keep code blocks and source-code paths out of spec prose (code entry points go in `Links`), and dates out of `Choices`, `Promises`, `Non-goals` and `Direction`. Date only `Known limits` and `[idea YYYY-MM-DD]`.
 - Use Need, Outcome, Direction, Choices, Promises, Non-goals, Known limits, Ideas and Links word for word, each once. Always write Need and Outcome (`[open]` while unknown); omit empty sections.
 - Keep Need, Outcome, Direction, Ideas and Links flat (no `###`). Write each Direction line as one sentence plus its Task or stream link, and each Ideas line in the `[idea <date>]` format ([Spec sections](references/documentation-model.md#spec-sections)).
-- Treat legacy `Open questions` as `Ideas`: add no second section, and turn no `[open]` line into a task or Key Information Question unless the user asks.
-- Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put each open question, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
+- Treat a legacy `Open questions` section as `Ideas`: add no second section, and turn no `[open]` line already in that legacy section into a task or Key Information Question unless the user asks.
+- Mark undecided points `[open]`, never guessed; use only `[open]` and `[idea <date>]`, neither meaning delivery. Put each new open question, an idea's included, on the open task that will settle it or, when none will, in a Key Information Question linked to the spec.
 - When an edit concerns what an `[idea]` line proposes, check whether the idea is now accepted or dropped. Move an accepted one to Direction, Choices or Promises, unlabelled; remove a dropped one, with a Decision saying why. Update its `idea` task in the same turn ([Parking](references/lifecycle-playbooks.md#parking)).
 - Templates, element subsections and specs of AI-read texts: [Product Spec](references/documentation-model.md#product-spec).
 
