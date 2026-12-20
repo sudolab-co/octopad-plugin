@@ -37,7 +37,8 @@ function reminds(stdout) {
   assert.match(text, /mcp__ccd_view__show_pane with pane "preview"/);
   assert.match(text, /mcp__Claude_Browser__tabs_context/);
   assert.match(text, /tabs_select with the desktop tab's tabId/);
-  assert.match(text, /4\. Say the desktop is shown only after that check\. Otherwise, if show_pane says this session is in no window, say you could not show it, with the public desktop link `open` returned if your browser tool works, and try showing it again at the user's next message\./);
+  assert.match(text, /4\. Say the desktop is shown only after that check\. Otherwise, say you could not show it, with the public desktop link `open` returned in that sentence if your browser tool works\. If show_pane says this session is in no window, try showing it again at the user's next message\./);
+  assert.doesNotMatch(text, /On a later recall/);
   assert.doesNotMatch(text, /will show when they return/);
 }
 
@@ -75,7 +76,7 @@ test('says nothing for any other address or input', () => {
 // The note and its recall: a desktop loaded out of sight is recalled at each of the person's
 // messages, and after Octopad calls once a gap of 2 to 10 minutes has passed, until show_pane
 // opens the preview pane or a tab list shows it on screen.
-const RECALL = /^Octopad: this conversation's desktop is loaded in a hidden pane\. Call mcp__ccd_view__show_pane with pane "preview" now\. On this later recall, if it still says this session is in no window, skip `open`'s step 4 failure line and carry on without mentioning it\.$/;
+const RECALL = /^Octopad: this conversation's desktop is loaded in a hidden pane\. Call mcp__ccd_view__show_pane with pane "preview" now\. On a later recall, if show_pane says this session is in no window, skip `open`'s step 4 failure line and carry on without mentioning it\.$/;
 
 function runIn(tmp, event, extra = {}) {
   const out = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: JSON.stringify(event), env: cleanEnv(tmp, extra), encoding: 'utf8' });
@@ -293,11 +294,13 @@ const browser = (tool, input, text = 'ok') => ({ session_id: SESSION, hook_event
 const SHOWN = 'Showing the preview pane.\n{"views":[{"placement":"primary"}],"open_panes":["preview"],"transcript_view":"normal"}';
 const frontOf = (note) => readFileSync(note, 'utf8').split('\n')[5];
 
-// While another page is in front, the reminder repeats the load's steps, which select the desktop tab first.
+// While another page is in front, the reminder repeats the load's steps (selecting the desktop tab first)
+// and appends the later-recall no-window silence exception.
 function selects(stdout, eventName) {
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.hookSpecificOutput.hookEventName, eventName);
   assert.match(parsed.hookSpecificOutput.additionalContext, /^Octopad: you loaded the Octopad desktop[\s\S]*1\. Call mcp__Claude_Browser__tabs_select/);
+  assert.match(parsed.hookSpecificOutput.additionalContext, /\nOn a later recall, if show_pane says this session is in no window, skip `open`'s step 4 failure line and carry on without mentioning it\.$/);
 }
 
 test('show_pane while another page is in the front tab keeps the note; a call that may front the desktop again lets show_pane clear it', () => {

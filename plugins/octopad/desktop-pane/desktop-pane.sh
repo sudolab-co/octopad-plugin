@@ -181,8 +181,9 @@ remember() {
   return 0
 }
 
-recall='Octopad: this conversation\u0027s desktop is loaded in a hidden pane. Call mcp__ccd_view__show_pane with pane \"preview\" now. On this later recall, if it still says this session is in no window, skip `open`\u0027s step 4 failure line and carry on without mentioning it.'
-load_text='Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; check once more if it still says hidden.\n4. Say the desktop is shown only after that check. Otherwise, if show_pane says this session is in no window, say you could not show it, with the public desktop link `open` returned if your browser tool works, and try showing it again at the user\u0027s next message.'
+no_window_skip='On a later recall, if show_pane says this session is in no window, skip `open`\u0027s step 4 failure line and carry on without mentioning it.'
+recall='Octopad: this conversation\u0027s desktop is loaded in a hidden pane. Call mcp__ccd_view__show_pane with pane \"preview\" now. '"$no_window_skip"
+load_text='Octopad: you loaded the Octopad desktop, but loading does not put it on screen. Now:\n1. Call mcp__Claude_Browser__tabs_select with the desktop tab\u0027s tabId.\n2. Call mcp__ccd_view__show_pane with pane \"preview\" (load these tools with your tool search if they are deferred).\n3. Call mcp__Claude_Browser__tabs_context: only \"currently displayed\" with the desktop tab active proves the user sees it; check once more if it still says hidden.\n4. Say the desktop is shown only after that check. Otherwise, say you could not show it, with the public desktop link `open` returned in that sentence if your browser tool works. If show_pane says this session is in no window, try showing it again at the user\u0027s next message.'
 load_msg='{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"'"$load_text"'"}}'
 
 # The tool's own "url" argument, on octopad.app (production or staging) or a local
@@ -327,8 +328,8 @@ now=$(date +%s 2>/dev/null)
 case "$now" in ''|*[!0-9]*) exit 0 ;; esac
 read_note
 # Another page in the front tab: show_pane alone would show that page, so repeat the steps
-# that select the desktop tab first.
-[ "$front" = other ] && recall=$load_text
+# that select the desktop tab first, keeping the later-recall no-window silence exception.
+[ "$front" = other ] && recall="${load_text}\\n${no_window_skip}"
 
 if [ "$event" = UserPromptSubmit ]; then
   case "$last_key" in

@@ -33,7 +33,7 @@ Repeat until every task is done or no safe work remains:
 2. **Brief** one fresh executor on the task's saved route for this runtime, with the [executor brief](references/supervision.md#executor-brief). Pass the loaded context, source revisions and attached files at readable paths to an executor without Octopad access. An executor granted access loads its own task context.
 3. **Check** its report: confirm the decisive checks on the exact commit or result from a source the executor did not write (hosted results, or one rerun), and that any review the `Review` line names came back with each finding handled.
    - Before you show the user a proposal from the report, such as a test protocol, its cost, a design or a wording, test it against the working principles, Efficient first, and correct what fails, such as runs a later task repeats.
-4. **Close** each subtask once its commit is in the branch, then push and open the pull request as the mandate allows; close the task once `Done when` holds. Write the spec or record changes the executor returned; a change that waits for a later event, such as a release reaching production, first gets its own task, as the `octopad-planning-and-work-design` skill (section "Shaping the work") says. Write the completion comment with what shipped, why this way, which task holds any follow-up, and any decision, risk or blocker, adding the checks, the pull request or commit, and the review outcome.
+4. **Close** each subtask once its commit is in the branch, then push and open the pull request as the mandate allows; close the task once `Done when` holds. Write the spec or record changes the executor returned; a change that waits for a later event, such as a release reaching production, first gets its own task, as the `octopad-planning-and-work-design` skill (section "Shaping the work") says. Write one short completion comment with what shipped, why this way, which task holds any follow-up, and any decision, risk or blocker, adding the checks, the pull request or commit, and the review outcome.
 
 ## What the user reads
 
@@ -97,7 +97,7 @@ In every mode:
 
 ## Records
 
-- The tasks hold the plan and, at close, the completion comment plus the checks, the pull request or commit, and the review outcome.
+- The tasks hold the plan and, at close, the completion comment with the checks, the pull request or commit, and the review outcome.
 - The updates on each stream of the plan hold the mandate and who supervises, or the first-task comments as [Record the mandate](references/planning.md#record-the-mandate) says.
 - Create no other page, and no Decision, for the brief, the plan, the mandate or the supervision.
 - A sub-agent calls no Octopad tool unless its task's `Octopad` line grants it, read-only unless that line names a write. The session that launched it records its results.
