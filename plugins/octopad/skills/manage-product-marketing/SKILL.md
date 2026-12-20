@@ -56,7 +56,7 @@ Three keys of the Product Overview's At a glance block are yours:
 - File observations without interrupting: keep one customer’s words with their source; name the objection or channel result in the Marketing section and link its sources.
 - Show the choices you propose (target, promise, terms) for validation.
 - When the user states, accepts or rejects a choice, record a Decision. When they explicitly state a choice, or explicitly accept the exact proposed choice, also write it into the Marketing section without asking again.
-- Keep proven and chosen apart: a chosen promise without proof may be recorded, but cannot enter copy. Before writing or reviewing customer-facing copy, check every factual claim, price kind and existing-copy proof as the `pmm-check` skill (section "Check all delivered claims") says.
+- Keep proven and chosen apart: a chosen promise without proof may be recorded, but cannot enter copy. Before writing or reviewing customer-facing copy, check factual claims and proposed, catalogue and applied prices as the `pmm-check` skill (section "Check all delivered claims") says, and never take existing copy or a website alone as proof, as the `pmm-check` skill (section "Establish scope, truth and authority") says.
 
 At first creation:
 1. read onboarding and the existing owners;
