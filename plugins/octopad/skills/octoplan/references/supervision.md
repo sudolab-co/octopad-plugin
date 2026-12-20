@@ -4,7 +4,7 @@
 
 1. Read [Record the mandate](planning.md#record-the-mandate), then the latest update in its record, the tasks' status and comments, and the target.
 2. If the latest update says another supervisor runs this delivery, or tasks this session did not start are in progress, ask the user before you take over.
-3. One supervisor runs the whole plan, even across several streams. Before dispatch, post one update on each stream with `work_streams` `set_status`, or in the first-task fallback [Record the mandate](planning.md#record-the-mandate) names: first that you now supervise the plan, then the date, your session and runtime, then the mandate.
+3. One supervisor runs the whole plan, even across several streams. Before dispatch, post one update on each stream with `work_streams` `set_status`, or in the first-task fallback [Record the mandate](planning.md#record-the-mandate) names: first that you now supervise the plan, then your session and runtime, then the mandate.
 4. Do what your runtime profile asks of a starting supervisor.
 
 Under the Step 3 banner, give one progress line in everyday words, counted from the tasks' status in Octopad: `Progress: 2 of 9 tasks done, 1 in progress, 6 waiting · waiting for your review of the pricing page`.
@@ -33,7 +33,7 @@ Follow the four-step loop in [Run the tasks](../SKILL.md#run-the-tasks), plus th
 
 When a task's meaning, dependencies or checks are wrong, context is missing or a shared choice is unsettled:
 - Note the defect on its task and hold only the tasks it affects.
-- Launch one planner sub-agent at your profile's plan repair route with the affected tasks, their `Done when`, the failure, evidence and mandate. Tell it to read [Draft the plan](planning.md#draft-the-plan), [Changes](planning.md#changes), [Review](../SKILL.md#review), [Claude Routes](claude-runtime.md#routes) and [Codex Routes](codex-runtime.md#routes) before repairing tasks. It calls no Octopad tool, dispatches no one and widens no mandate. It returns a diagnosis and full changed or new tasks with both routes and `Review`, or the exact obstacle.
+- Launch one planner sub-agent at your profile's plan repair route with the affected tasks, their `Done when`, the failure, evidence and mandate. Tell it to read [Draft the plan](planning.md#draft-the-plan), [Changes](planning.md#changes), [Review](../SKILL.md#review) and [Routes](routes.md#routes) before repairing tasks. It calls no Octopad tool, dispatches no one and widens no mandate. It returns a diagnosis and full changed or new tasks with both routes and `Review`, or the exact obstacle.
 - When the returned text changes a task's meaning, dependencies, checks, effects or review, launch one fresh reviewer on it at your profile's plan review route, read-only and told to call no Octopad tool, with the affected tasks as saved, the failure and the mandate ([Changes](planning.md#changes)). Fix each real defect in the text before you write it.
 - Reread the current mandate from [Record the mandate](planning.md#record-the-mandate)'s supported record before writing the repair. Write the repair, reread it as saved, then resume.
 

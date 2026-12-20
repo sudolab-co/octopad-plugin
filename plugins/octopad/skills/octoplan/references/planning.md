@@ -1,5 +1,15 @@
 # Brief and plan
 
+## Contents
+
+- Brief
+- Check the path before you promise
+- Draft the plan
+- Review the draft
+- Write the plan into Octopad
+- Propose delivery
+- Changes
+
 ## Brief
 
 - Read the `octopad-planning-and-work-design` skill, section "Laying out a plan", and [Prepare enough to choose how to deliver](choosing-delivery.md#prepare-enough-to-choose-how-to-deliver) before briefing. Keep the brief there; reuse its confirmation while the outcome is unchanged.

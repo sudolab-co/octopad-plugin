@@ -2,7 +2,7 @@
 name: manage-product-documentation
 description: "Use before you judge what the product does or why, even from a single run of it, or whether and how to change it; when writing, editing or reviewing a Product Spec; when the user explores or settles how the product behaves or voices an idea about it; when asked what it does today or whether a page still matches the code; when work shows how a product system really behaves or fails; and when setting up, auditing or reshaping product documentation. A shipped skill is product behavior. Not for pull requests, release sync, release notes, user docs or Product Facts (manage-product-delivery), internal notes (octopad-knowledge-evidence) or marketing copy (manage-product-marketing)."
 ---
-Version: 10.0.0
+Version: 10.0.1
 
 # Manage Product Documentation
 
@@ -113,8 +113,6 @@ When work (a test, a measurement, an incident, a diagnosis, an analysis or an au
 - For pull requests, `No documentation impact` receipts, release sync, rollbacks or Product Facts, open the `manage-product-delivery` skill.
 
 - Before writing, confirm the connected organization, workspace and each repository and branch from current evidence. File a new page in its scope's Product folder.
-- When a scope lacks a folder a skill names (Product, Market or Activity), create it with `page_folders(action: "create")` in that scope and say so.
-  - In organization scope, only an owner or admin can create folders or set `folder_id`; another member creates an allowed Product or Market Overview without `folder_id` (it lands uncategorized) and tells the user where it is.
 - Before you create, and before you declare something absent, search and read likely matches, not only titles. Before you write a negative, prove it.
 - Reuse and link existing pages, streams, tasks, Decisions, repository docs and pull requests. Supersede or redirect a duplicate non-destructively, after preserving its unique facts and links; never delete content or overwrite history automatically.
 - Administer templates, folders, links, classifications, drafts, parked ideas, routine sync, and safe metadata or link repair without asking, except in an audit alone. Record a direction already given without asking for it again.

@@ -2,7 +2,7 @@
 name: octopad-pad
 description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; another person's work can affect theirs; a reminder's subject comes up; work changes a referenced item; a session opens with no precise ask; orientation shows partial Pad data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), shared pages or one-off desktop views. Only where pad is offered."
 ---
-Version: 16.1.0
+Version: 16.1.1
 
 # The Pad
 
@@ -112,7 +112,7 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
   - In their whole document read with `pad` `notes_get` in a known format: no `### Priorities` or `### Focus themes` entry, or only an empty one.
 - **Propose from their work:** once open work sits in a stream or under a goal, or holds at least 3 tasks on one subject, propose up to 5 priorities and save only what they accept (or save with `proposal: true` where `pad` says it asks the user), following [Propose from their work](references/proposing-priorities.md#propose-from-their-work).
 - **Ask once:** with less work, or after a declined proposal, save `priorities_asked:` in `last_briefing` first, then ask once at a natural moment; remove it when saving their first priorities ([Ask once](references/proposing-priorities.md#ask-once)).
-- Where you cannot save their priorities, propose none.
+- Where you cannot save their priorities, propose none (except a Pad update sub-agent, which returns proposals to the main session as `octopad-smart-reports` says).
 - After their work is imported from another tool, make one pass over what came in, even while `priorities_asked:` stands, as [Imported work](references/proposing-priorities.md#imported-work) says. A goal clarification is only ever proposed.
 - An unreadable or unknown-format document, or an existing malformed entry, is not an empty one: never propose or overwrite priorities on that basis.
 - Only the user dates a priority: keep their precise or vague words. Infer no date and borrow none from a task, stream or goal. Change or remove it only on their word.
