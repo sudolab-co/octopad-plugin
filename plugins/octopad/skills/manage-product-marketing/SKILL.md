@@ -2,7 +2,7 @@
 name: manage-product-marketing
 description: "Use when a target customer is chosen or narrowed, an offer, promise, price or tier is set, a launch is prepared, positioning, an audience choice, a value proposition or customer-facing copy is diagnosed, drafted or reviewed, above all copy carrying a number, a metric or a superlative, or an objection or a channel's result comes up. Keeps those choices in the Product Overview's Marketing section and holds the drafting and review method. Not for product behavior (manage-product-documentation), release truth or Product Facts (manage-product-delivery), market evidence (manage-market-intelligence) or technical and user docs (technical-writing)."
 ---
-Version: 5.0.1
+Version: 5.1.0
 
 # Maintain each offer's marketing
 
@@ -81,7 +81,9 @@ For an ordinary capture: read the destination once, write once, then verify.
 - Never treat a client engagement as the agency's own offer.
 - Reuse relevant verified sources while their revisions remain applicable; refresh where a change or uncertainty matters.
 - For a price, date, status or decision you put in copy, never rely on that reuse: read it at its source in this turn.
-- Read the scope’s maintained marketing choices, factual sources, audience evidence and, when needed, authorized prices. In Octopad: the offer’s Product Overview (Marketing and At a glance), Product Facts, Market Overview and competitor pages.
+- Read the scope’s maintained marketing choices, factual sources, audience evidence and, when needed, authorized prices. In Octopad: the offer’s Product Overview, whose Marketing section and At a glance hold the choices, Product Facts, the Market Overview and competitor pages.
+  - Before you diagnose positioning, propose a message or draft a new asset, read the Product Overview and Product Facts whole: `pages` `get` with no `outline` or `sections`.
+  - To edit or review existing copy, the sections that hold its claims are enough.
 - Check each source's actual owner, content, revision, dates, evidence limits and permissions.
 - Do not go by source titles or assume every company has the same document structure.
 - Take factual evidence from the source that fits the activity:

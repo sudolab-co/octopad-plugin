@@ -1,5 +1,11 @@
 # Changelog
 
+## 50.3.0 - Unreleased
+
+- `manage-product-marketing` 5.1.0: before a positioning diagnosis, a message proposal or a new asset, the AI reads the offer's Product Overview and Product Facts whole; to edit or review existing copy, the sections that hold its claims are enough. The skill used to name only the Marketing section and At a glance of the Product Overview, so an AI could propose a message from the page's outline.
+- `manage-market-intelligence` 5.4.0: before searching outside, the AI reads the Market Overview, the page or Other actors entry of each actor the question concerns, and any other Market page on the question's subject, in place of "the relevant Market pages". A question on competitors or on the market as a whole concerns every actor.
+- Paired with the companion server release: a `pages` read by sections now lists the sections it did not return, and a read by outline or by sections says, in a signed line, to read the unreturned text before any conclusion, proposal or record that depends on it. Minor bump: two skills gain a rule. All four distributions move to 50.3.0.
+
 ## 50.2.0 - Unreleased
 
 - `octopad-pad` 16.2.0, `octopad-session` 50.2.0: keep a person's priorities in step with their work. Every priority is named by the result the person wants, whether the AI proposes it or the person dictates it: an area name is restated as a result, taken from their words or from a stream's Definition of Success. The cases that call for a proposal move to `references/proposing-priorities.md`, where the AI reads them in each case, and gain three: work finished or in progress outside the list, a priority whose result is delivered while only checks stay open, and a name that states no result. When new work agreed with the person serves none of their priorities, the AI says so in one line and asks whether its result becomes a priority and where. A proposed change the person does not accept is kept as a `declined:` line in `last_briefing` and comes back only on a new fact. The rule against proposing to retire a priority whose tasks closed is removed. Five eval cases added and two reworded, prepared and not run. Paired with the companion server release (kernel 4.59.0, the Pad update's steps, `plugin-version.ts`). Minor bump: the skill gains triggers and rules. All four distributions move to 50.2.0.

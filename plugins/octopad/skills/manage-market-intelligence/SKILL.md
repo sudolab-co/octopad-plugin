@@ -2,7 +2,7 @@
 name: manage-market-intelligence
 description: "Use when a competitor, an alternative customers use, a customer's or critic's review of an offer, a customer's words about the market, a rival's launch or pricing move, or a public mention comes up; when asked what rivals or the market say; or when the market report is set up, audited or refreshed. Keeps the market report (the Market Overview) and competitor pages, from sourced and cross-checked research. Not for one customer's record (octopad-crm) or for choosing positioning, target or price (manage-product-marketing)."
 ---
-Version: 5.3.0
+Version: 5.4.0
 
 # Manage market intelligence
 
@@ -15,7 +15,8 @@ Give the user usable market findings and their limits.
 Before searching outside, read:
 - the Activity Overview;
 - each relevant Product Overview: the offer, its audience, its market, its Marketing section;
-- the relevant Market pages;
+- the Market Overview, the page or Other actors entry of each actor the question concerns, and any other Market page on the question's subject;
+  - A question on competitors or on the market as a whole concerns every actor.
 - where the CRM is on, what customers have said.
 
 Use that context to set the question, country, segment, offer and who counts as a competitor.
