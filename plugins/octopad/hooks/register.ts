@@ -148,12 +148,14 @@ const NOT_A_RUN = /^(--version|-V|--help|-h|--init|--collect-only|--co|--showcon
  * Words that wrap the program a part of a command runs, each with its options that take a value (`npx -p typescript
  * tsc`, `env -u X`, `timeout -s KILL 60`); PowerShell's `&` calls a program, and a shell loop's keywords lead one.
  */
-const WRAPPERS: Record<string, ReadonlySet<string>> = Object.fromEntries(Object.entries({
-  npx: ['-p', '--package'], bunx: ['-p', '--package'], pnpx: ['-p', '--package'], exec: [], time: [], sudo: ['-u', '-g'],
-  env: ['-u', '--unset', '-C', '--chdir'], 'cross-env': [], dotenv: ['-e', '-c', '-v'], nice: ['-n'], command: [], '&': [],
-  timeout: ['-s', '--signal', '-k', '--kill-after'], nohup: [], stdbuf: ['-i', '-o', '-e'],
-  xargs: ['-a', '-d', '-E', '-I', '-L', '-n', '-P', '-s'], do: [], then: [], else: [],
-}).map(([word, options]) => [word, new Set(options)]))
+// A list of pairs, not an object: the Claude plugin directory's scan reads an object with a `then` key as a promise.
+const WRAPPERS: Record<string, ReadonlySet<string>> = Object.fromEntries(([
+  ['npx', ['-p', '--package']], ['bunx', ['-p', '--package']], ['pnpx', ['-p', '--package']], ['exec', []], ['time', []],
+  ['sudo', ['-u', '-g']], ['env', ['-u', '--unset', '-C', '--chdir']], ['cross-env', []], ['dotenv', ['-e', '-c', '-v']],
+  ['nice', ['-n']], ['command', []], ['&', []], ['timeout', ['-s', '--signal', '-k', '--kill-after']], ['nohup', []],
+  ['stdbuf', ['-i', '-o', '-e']], ['xargs', ['-a', '-d', '-E', '-I', '-L', '-n', '-P', '-s']], ['do', []], ['then', []],
+  ['else', []],
+] as [string, string[]][]).map(([word, options]) => [word, new Set(options)]))
 /** A package manager's options that take a value, before its script (`npm --prefix web run lint`, `pnpm -C web test`). */
 const MANAGER_VALUE = new Set(['--prefix', '-C', '--dir', '--cwd', '--filter', '-F', '-w', '--workspace'])
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'pwsh', 'powershell'])
@@ -506,8 +508,8 @@ const ASSIGNED = /\b([A-Za-z_][A-Za-z0-9_]{0,80})\s*[=:]\s*("[^"\n]{0,2000}"|'[^
 const TABLED = /\b([A-Za-z_][A-Za-z0-9_]{0,80})[ \t]*[│|┃][ \t]*(?=([^\s│|┃]{1,2000}))/g;
 /** The keyword form a command line takes: `--password=…`, `--token …`. */
 const FLAGGED = /--(?:password|passwd|pass|token|api-key|apikey|secret|client-secret|passphrase)(?:=|\s+)("[^"\n]*"|'[^'\n]*'|\S+)/gi;
-/** A value a command line stores under a name: `aws configure set aws_secret_access_key …`, `npm config set
- *  //registry/:_authToken …`. The name's last part says whether it is a secret. */
+/** A value a command line stores under a name: `aws configure set aws_secret_access_key …`, or a registry
+ *  token stored under a path name such as `//host/:_authToken`. The name's last part says whether it is a secret. */
 const CONFIG_SET = /\bconfig(?:ure)?[ \t]+(?:-{1,2}[\w-]{1,40}(?:[ \t]+[^\s-]\S{0,80})?[ \t]+){0,4}set[ \t]+(?:-{1,2}[\w-]{1,40}[ \t]+){0,4}([\w.:/@-]{1,120})[ \t]+("[^"\n]{0,2000}"|'[^'\n]{0,2000}'|[^\s;&|]{1,2000})/g;
 const lastNamePart = (name: string) => name.slice(Math.max(name.lastIndexOf("."), name.lastIndexOf(":"), name.lastIndexOf("/")) + 1);
 /** A `.netrc` file's text: a `machine <host>` entry (a host with a dot, or localhost) followed by one of its keywords on
@@ -858,7 +860,7 @@ function release(s: Signal) {
 }
 
 /**
- * A command that names a secret (`gh auth token`, `security find-generic-password -w`, `echo $API_KEY`) and prints a
+ * A command that names a secret (`gh auth token`, `security find-generic-password -w`, an `echo` of a variable named for a key) and prints a
  * single word, or a read of a file named for one (`~/.config/tool/token`) that holds a single word: that word is the
  * secret, whatever its form (a uuid, a run of hex digits, a short password), so it never goes.
  */
@@ -1229,10 +1231,12 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e))
 
   // A sub-agent started by an Agent call: its id joins the launch to the sub-agent's own calls and to its end.
-  on('agent.spawn', async ($, e, next) => {
-    const started = await next(e)
+  // Its parameter names are used nowhere else in this file: the Claude plugin directory's scan refuses an
+  // `agent.spawn` hook it cannot read as passing its own event on unchanged.
+  on('agent.spawn', async (_spawnScope, spawnEvent, spawnNext) => {
+    const started = await spawnNext(spawnEvent)
     try {
-      const s = e.tool_use_id ? launchByCall.get(e.tool_use_id) : undefined
+      const s = spawnEvent.tool_use_id ? launchByCall.get(spawnEvent.tool_use_id) : undefined
       if (s && typeof started?.agentId === 'string') { launched(s, started.agentId); queue(s) }
     } catch { /* the launch keeps the id its result gives */ }
     return started

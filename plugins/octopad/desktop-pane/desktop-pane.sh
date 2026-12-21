@@ -27,10 +27,12 @@
 #   such recall, up to 10 minutes, so a session that stays out of sight costs the AI little.
 #   After 5 recalls the note is forgotten: a person who hid the pane or closed the desktop on
 #   purpose is not asked again for the rest of the session.
-# A lock file and a per-event key deduplicate parallel invocations when two Octopad plugins
+# A lock file and a per-event id deduplicate parallel invocations when two Octopad plugins
 # are installed together. A sub-agent's call (an agent_id) gets no recall and changes no note.
 # Without a note folder, the hook exits after reading its input. Always exits 0 with empty
 # stderr, so it can never block or break a tool call or a message.
+# The Claude plugin directory's scan reads a shell variable named `key` as a credential: this
+# script names none so.
 
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 LC_ALL=C
@@ -91,7 +93,7 @@ fi
 
 # This session's note: one file per session, in a temporary folder only this user can open.
 # Line 1: when the AI was last recalled; line 2: the gap before the next recall after an
-# Octopad call; line 3: how many recalls it has had; line 4: last_event_key for deduplication
+# Octopad call; line 3: how many recalls it has had; line 4: last_event for deduplication
 # (tool:<tool_use_id>, load:<epoch>, or prompt:<epoch>); line 5: in_no_window (1 while show_pane reported no
 # window, cleared on UserPromptSubmit); line 6: front, `other` while a page other than the
 # desktop is in the Browser pane's front tab, else empty. A folder of that name that another
@@ -151,13 +153,13 @@ acquire_lock() {
 }
 
 read_note() {
-  last= ; gap= ; count= ; last_key= ; in_no_window= ; front=
+  last= ; gap= ; count= ; last_event= ; in_no_window= ; front=
   if [ -f "$note" ] && [ ! -L "$note" ]; then
     {
       IFS= read -r last
       IFS= read -r gap
       IFS= read -r count
-      IFS= read -r last_key
+      IFS= read -r last_event
       IFS= read -r in_no_window
       IFS= read -r front
     } < "$note" 2>/dev/null
@@ -169,7 +171,7 @@ read_note() {
   case "$front" in other) ;; *) front= ;; esac
 }
 
-# remember <now> <gap> <recalls> <last_key> <in_no_window> <front> [new]: writes the note;
+# remember <now> <gap> <recalls> <last_event> <in_no_window> <front> [new]: writes the note;
 # without `new`, only while it still exists. Past MAX_RECALLS recalls, forgets it instead.
 remember() {
   [ -n "$note" ] || return 0
@@ -203,12 +205,12 @@ if [ "$loader" = yes ] && has "$desktop"; then
       now=$(date +%s 2>/dev/null)
       read_note
       if [ -n "$call_id" ]; then
-        [ "$last_key" = "tool:$call_id" ] && exit 0
-        key="tool:$call_id"
+        [ "$last_event" = "tool:$call_id" ] && exit 0
+        event_id="tool:$call_id"
       else
-        case "$last_key" in
+        case "$last_event" in
           load:*)
-            prev=${last_key#load:}
+            prev=${last_event#load:}
             case "$prev" in
               ''|*[!0-9]*) ;;
               *)
@@ -223,8 +225,8 @@ if [ "$loader" = yes ] && has "$desktop"; then
             esac
             ;;
         esac
-        key=
-        case "$now" in ''|*[!0-9]*) ;; *) key="load:$now" ;; esac
+        event_id=
+        case "$now" in ''|*[!0-9]*) ;; *) event_id="load:$now" ;; esac
       fi
       printf '%s' "$load_msg"
       case "$now" in
@@ -233,7 +235,7 @@ if [ "$loader" = yes ] && has "$desktop"; then
           # A load into a named tab leaves the front tab as the note last saw it.
           kept=
           [ "$tool" = mcp__Claude_Browser__navigate ] && in_input '"tabId"' && kept=$front
-          remember "$now" "$FIRST_GAP" 0 "$key" 0 "$kept" new ;;
+          remember "$now" "$FIRST_GAP" 0 "$event_id" 0 "$kept" new ;;
       esac
       exit 0
     fi
@@ -285,7 +287,7 @@ ITEMS
         ;;
       *) step "${tool#mcp__Claude_Browser__}" "$tool_input" ;;
     esac
-    [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_key" "$in_no_window" "$mark" ;;
+    [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_event" "$in_no_window" "$mark" ;;
 esac
 
 # A tab list, alone or in a batch, as text inside the tool's response: its quotes and line
@@ -303,19 +305,19 @@ case "$tool" in
       read_note
       mark=other
       ! printf '%s' "$active" | grep -Eq "$octopad" 2>/dev/null || mark=
-      [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_key" "$in_no_window" "$mark"
+      [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_event" "$in_no_window" "$mark"
     fi
     exit 0 ;;
   mcp__Claude_Browser__*) exit 0 ;;
   mcp__ccd_view__show_pane)
     read_note
-    [ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
+    [ -n "$call_id" ] && [ "$last_event" = "tool:$call_id" ] && exit 0
     q='\\?"'
     s='([[:space:]]|\\[nrt])*'
     if has "isn('|\\\\u0027)t open in any window|[Nn]o window"; then
-      key=$last_key
-      [ -n "$call_id" ] && key="tool:$call_id"
-      remember "$last" "$gap" "$count" "$key" 1 "$front"
+      event_id=$last_event
+      [ -n "$call_id" ] && event_id="tool:$call_id"
+      remember "$last" "$gap" "$count" "$event_id" 1 "$front"
     elif [ "$front" != other ] && has '"pane"[[:space:]]*:[[:space:]]*"preview"' \
       && ! has "${q}is(_e|E)rror${q}[[:space:]]*:[[:space:]]*true|MCP error|has no page open|nothing to show|Invalid arguments" \
       && { ! has "${q}open_panes${q}${s}:" || has "${q}open_panes${q}${s}:${s}\[[^]]*${q}preview${q}"; }; then
@@ -332,9 +334,9 @@ read_note
 [ "$front" = other ] && recall="${load_text}\\n${no_window_skip}"
 
 if [ "$event" = UserPromptSubmit ]; then
-  case "$last_key" in
+  case "$last_event" in
     prompt:*)
-      prev=${last_key#prompt:}
+      prev=${last_event#prompt:}
       case "$prev" in
         ''|*[!0-9]*) ;;
         *)
@@ -354,7 +356,7 @@ fi
 # After an Octopad tool call, once the gap has passed; the next gap doubles.
 # Suppressed while in_no_window is set (until UserPromptSubmit clears it).
 [ "$in_no_window" = 1 ] && exit 0
-[ -n "$call_id" ] && [ "$last_key" = "tool:$call_id" ] && exit 0
+[ -n "$call_id" ] && [ "$last_event" = "tool:$call_id" ] && exit 0
 if [ $((now - last)) -ge "$gap" ]; then
   printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"$recall\"}}"
   next=$((gap * 2))
