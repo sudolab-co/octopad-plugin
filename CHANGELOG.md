@@ -6,6 +6,7 @@ Prepares the plugin for the Claude plugin directory. No skill changes behavior. 
 
 - The plugin's own README now says what Octopad's tools can create, change, delete and send, and what each script, hook and the mod runs and sends on your machine; it used to send the reader to the repository README for that.
 - The plugin gains an icon (`.claude-plugin/icon.png`), and the Claude manifest a link to the privacy policy.
+- `octoplan` 13.7.1: its Antigravity runtime reference no longer spells the call that starts a conversation; it names Antigravity's built-in `conversations` skill, which documents that call. The launch itself is unchanged.
 - The mod and the desktop pane script spell a few names and comments differently, where the directory's scan read them as a credential, a promise or a changed sub-agent launch. Nothing they do changes. The mod's tests leave the plugin folder for `tests/`, for the same reason.
 - `claude-session.cmd` is now stored with its CRLF line endings as they are, and `claude-session.ps1` is LF on every checkout: the directory refuses a repository whose `.gitattributes` sets another line ending.
 
