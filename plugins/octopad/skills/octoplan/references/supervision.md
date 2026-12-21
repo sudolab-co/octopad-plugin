@@ -25,7 +25,7 @@ Follow the four-step loop in [Run the tasks](../SKILL.md#run-the-tasks), plus th
 
 - **The work fails its checks:** launch a fresh executor with the current result and the failure, on the route's `on failed checks` part when it has one.
 - **A service fails** (timeouts, saturation, quota): stop the affected calls, note it on the task, continue independent work, and resume once the service is healthy.
-- **A usage limit hits one model:** run that work on its saved route in the other runtime, or hold it until the limit resets. Spend money only when the mandate covers it.
+- **A usage limit hits one model:** run that work on its saved route in another runtime, or hold it until the limit resets. Spend money only when the mandate covers it.
 - **An effect's outcome is uncertain** (a timeout after a push or a send): check the target, and retry only when it shows the effect absent.
 - You perform the protected effects executors return, which is not task work. Before each, reread the task, the mandate and the target: they must allow exactly this effect now.
 
@@ -33,7 +33,7 @@ Follow the four-step loop in [Run the tasks](../SKILL.md#run-the-tasks), plus th
 
 When a task's meaning, dependencies or checks are wrong, context is missing or a shared choice is unsettled:
 - Note the defect on its task and hold only the tasks it affects.
-- Launch one planner sub-agent at your profile's plan repair route with the affected tasks, their `Done when`, the failure, evidence and mandate. Tell it to read [Draft the plan](planning.md#draft-the-plan), [Changes](planning.md#changes), [Review](../SKILL.md#review) and [Routes](routes.md#routes) before repairing tasks. It calls no Octopad tool, dispatches no one and widens no mandate. It returns a diagnosis and full changed or new tasks with both routes and `Review`, or the exact obstacle.
+- Launch one planner sub-agent at your profile's plan repair route with the affected tasks, their `Done when`, the failure, evidence and mandate. Tell it to read [Draft the plan](planning.md#draft-the-plan), [Changes](planning.md#changes), [Review](../SKILL.md#review), [Routes](routes.md#routes) and [Antigravity Routes](antigravity-runtime.md#routes) before repairing tasks. It calls no Octopad tool, dispatches no one and widens no mandate. It returns a diagnosis and full changed or new tasks with all three routes and `Review`, or the exact obstacle.
 - When the returned text changes a task's meaning, dependencies, checks, effects or review, launch one fresh reviewer on it at your profile's plan review route, read-only and told to call no Octopad tool, with the affected tasks as saved, the failure and the mandate ([Changes](planning.md#changes)). Fix each real defect in the text before you write it.
 - Reread the current mandate from [Record the mandate](planning.md#record-the-mandate)'s supported record before writing the repair. Write the repair, reread it as saved, then resume.
 
@@ -60,7 +60,7 @@ How you work:
 - Installed skills and hooks apply; the target's rules are a floor. Act only within the mandate: approve nothing, close no task, and return any protected effect to the supervisor.
 - Search before reading; read every needed source and continuation in full. Send test and build output to a log file, printing the status, totals and failures; a short report never narrows a check or review.
 - Build the units in order, one commit each, and commit before you return. Run Verify; return a long external wait, such as hosted CI, instead of waiting on it.
-- If Review names a reviewer, launch it once Verify passes on your committed head: fresh, read-only, in the foreground, with the task, base and head, your checks with their output, the target's rules, the working principles from this brief, and "Do not call Octopad." Fix each real defect in the task, test first, or say how you checked where no test can. Ask for no second review and launch no other agent. Return defects outside the task with their evidence.
+- If Review names a reviewer, launch it once Verify passes on your committed head: fresh, read-only, in the foreground, with the task, base and head, your checks with their output, the target's rules, the working principles from this brief, and "Do not call Octopad." On a host with only background sub-agents, end your turn without messaging the supervisor until the reviewer replies. Fix each real defect in the task, test first, or say how you checked where no test can. Ask for no second review and launch no other agent. Return defects outside the task with their evidence.
 - After two failed fix cycles, stop and report why.
 - After a compaction, stay this task's executor in this session. Before your next effect, reread this brief, the target's rules and the current work, uncommitted changes included; with Octopad access, call start_session first. A summary never supplies consent or turns an unrun check into a pass: ask the supervisor for what is missing. Then continue, with no new executor or review.
 
