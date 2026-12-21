@@ -22,7 +22,7 @@
    - a missing or wrong owner: adopt or create the smallest authorized owner when the evidence is sufficient; otherwise file documentation debt;
    - a mark naming another family's doc: a handoff, not an edit order.
 4. Re-read each affected draft against released code and observed product behavior when available.
-5. Edit a spec only as [the delivery rule](../SKILL.md#the-delivery-rule) allows: fold what the release settled into Choices or Promises and remove the Direction line once nothing in it is still ahead. Check the Architecture Map against the released changes under its update rule (the `manage-product-documentation` skill, section "Administer the documentation system"), and edit it only where a component, a connection, a data store or external service, a code home or the release model changed; the release's history stays on its record (step 9).
+5. Edit a spec only as [the delivery rule](../SKILL.md#the-delivery-rule) allows: fold what the release settled into Choices or Promises and remove the Direction line once nothing in it is still ahead. Check the Architecture Map against the released changes under its update rule (the `manage-product-documentation` skill, its reference `documentation-model.md`, section "Architecture Map"), and edit it only where a component, a connection, a data store or external service, a code home or the release model changed; the release's history stays on its record (step 9).
 6. Keep unverified claims out of shipped truth. Track them as documentation debt.
 7. Resolve and open each existing product authority affected by the release, including the Product Map and any Product Facts whose dependencies moved. A Product Facts page is born only with the first substantiated public claim; its prior absence is normal. Create or adopt a missing ordinary owner when the released evidence and session authority support it, or record the exact gap. Only a document the product context explicitly marks as locked requires exact before/after approval before editing.
 8. Reconcile pre-release user documentation or release notes against verified released evidence before removing their label. Draft or revise Product Facts here. Hand marketing claims and final marketing wording to `manage-product-marketing`. Preserve every review and publication gate.
@@ -61,4 +61,5 @@ Evidence competent for a Fact, which the Product Fact rule ([Release notes, user
   - re-review trigger;
   - status: `active`, `retired`, or `superseded`.
 - Never put roadmap intent or `coming soon` in Product Facts.
+- Give the Product Facts page a verification section, and keep published user documentation's in the release record: one line per group of claims checked together, naming scope, source and exact revision, date, method and limits. A new check replaces only the lines it covers.
 - On correction or rollback, revise or retire current truth and preserve the version history, as [Rollbacks and history](#rollbacks-and-history) says.

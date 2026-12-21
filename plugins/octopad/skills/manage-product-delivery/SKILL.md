@@ -6,7 +6,7 @@ Version: 1.0.0
 
 # Manage Product Delivery
 
-Read "Preserve lifecycle and product scope" at every opening. When judging or updating product behavior, or checking candidates for `No documentation impact`, read the owning Product Spec as the `manage-product-documentation` skill, section "Work from product intent", sets.
+Read "Preserve lifecycle and product scope" at every opening. Before you act on a system that ships, rolls back or retires, write up a release or user documentation, claim `No documentation impact`, or judge or update product behavior, read the owning Product Spec as the `manage-product-documentation` skill, section "Work from product intent", sets.
 
 ## Preserve lifecycle and product scope
 
@@ -52,7 +52,7 @@ When you draft a pull request body, outlines and groundwork included, fix its `O
 - Determine documentation impact: `No documentation impact`, existing-system change, new system, or technical-only. Record it on the PR in the repository's normal way, naming affected documents or carrying the proven negative receipt. `technical-only` does not imply `No documentation impact` when durable architecture or an Engineering Reference changed.
 - Link the existing Task to the PR through the `Octopad-Task:` line of its body, and a stream through the repository's normal fields; the spec's Direction links that Task or stream when it serves an accepted direction. To link an open pull request to its task, or to fix its line, edit the body (for example `gh pr edit`): where the repository is linked to the workspace through Octopad's GitHub App, Octopad reads the line again whenever the body changes.
 - Record exact head and base revisions on the pull request or Task. Re-check after material drift.
-- Change the Architecture Map only under its update rule (the `manage-product-documentation` skill, section "Administer the documentation system").
+- Change the Architecture Map only under its update rule (the `manage-product-documentation` skill, its reference `documentation-model.md`, section "Architecture Map").
 - Verify coverage as the `manage-product-documentation` skill, section "Work from product intent", says, using code, tests and the actual diff rather than the PR description alone.
 - Draft pre-release user documentation or release notes when useful, as [Downstream documents](references/release-sync.md#downstream-documents) says.
 - When evidence remains missing, mark the update stale or unverified and create or reuse documentation-debt work (the `manage-product-documentation` skill, section "Stop before writing").
