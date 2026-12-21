@@ -2,10 +2,10 @@
 
 ## 50.1.1 - Unreleased
 
-Prepares the plugin for the Claude plugin directory. No skill changes behavior and no server change is needed. All four distributions move to 50.1.1.
+Prepares the plugin for the Claude plugin directory. No skill changes behavior. The companion change in the server repository takes the same two line-ending rules, so its staging copy holds the same bytes. All four distributions move to 50.1.1.
 
 - The plugin's own README now says what Octopad's tools can create, change, delete and send, and what each script, hook and the mod runs and sends on your machine; it used to send the reader to the repository README for that.
-- The Claude manifest gains an icon, a link to the privacy policy and the one server the plugin reaches (`mcp.octopad.app`).
+- The plugin gains an icon (`.claude-plugin/icon.png`), and the Claude manifest a link to the privacy policy and the server its scripts, hooks and mod report to (`mcp.octopad.app`).
 - `claude-session.cmd` is now stored with its CRLF line endings as they are, and `claude-session.ps1` is LF on every checkout: the directory refuses a repository whose `.gitattributes` sets another line ending.
 
 ## 50.1.0 - 2026-12-22
