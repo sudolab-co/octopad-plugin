@@ -2,8 +2,9 @@
 # keep them LF on every checkout, Windows included, where Git Bash runs them.
 *.sh text eol=lf
 
-# The Windows scripts (claude-session.cmd, claude-session.ps1) keep CRLF, the line ending cmd.exe
-# parses safely, on every checkout, so every copy, the staging one in sudolab-co/octopad
-# included, holds the same bytes.
-*.cmd text eol=crlf
-*.ps1 text eol=crlf
+# claude-session.cmd keeps CRLF, the line ending cmd.exe parses safely: Git stores and checks
+# out its bytes as they are (`-text`), so every copy, the staging one in sudolab-co/octopad
+# included, holds the same bytes. claude-session.ps1 is LF on every checkout: Windows PowerShell
+# reads LF scripts, and the Claude plugin directory refuses a rule that sets another line ending.
+*.cmd -text
+*.ps1 text eol=lf
