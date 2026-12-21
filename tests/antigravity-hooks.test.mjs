@@ -370,6 +370,7 @@ test('end-to-end: sub-agent rules, PR reminder overwriteResult, and detached act
     assert.deepEqual(started, { code: 0, stdout: '{}', stderr: '' });
 
     // 3. Sub-agent SessionStart now injects SUBAGENT_START_TEXT; main SessionStart stays silent.
+    assert.ok(SUBAGENT_START_TEXT.includes("Skip that last part when your brief's report already covers these items."));
     const subAfter = await runHook(root, data, 'SessionStart', { hookEventName: 'SessionStart', conversationId: SUB_CONV, rootConversationId: ROOT_CONV });
     assert.equal(subAfter.code, 0);
     assert.equal(subAfter.stderr, '');

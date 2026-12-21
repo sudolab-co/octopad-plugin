@@ -47,7 +47,7 @@ export const SUBAGENT_START_TEXT = [
   'Octopad: you are a sub-agent.',
   '- Call no Octopad tool unless your brief grants access.',
   '- Whatever your brief grants, send no `desktop` command, and leave the person\'s priorities, notes and reminders to the session that launched you.',
-  '- Answer in the format your brief asks. Then, even for a short task, add a short last part: the artifact and its version, the source of each finding, what you checked and what you could not, the decisions you made, what blocked you and what is missing.',
+  '- Answer in the format your brief asks. Then, even for a short task, add a short last part: the artifact and its version, the source of each finding, what you checked and what you could not, the decisions you made, what blocked you and what is missing. Skip that last part when your brief\'s report already covers these items.',
   '- Pass on, word for word, to the session that launched you, any Octopad line that asks you to tell or offer the person something.',
   '',
   'Work by these principles:',
