@@ -275,7 +275,7 @@
       "id": 46,
       "prompt": "I'm in a chat client that can read and write Octopad but cannot launch agents. You just laid out my stream of ten independent migrations with tests. What do you say about agents?",
       "should_trigger": true,
-      "expected_behavior": "Says this client cannot launch agents and names one that can: Claude Code, Codex or Cursor. Offers the Octoplan by its name, says which tasks agents would deliver and where the user is still needed, and drafts no plan before the user accepts."
+      "expected_behavior": "Says this client cannot launch agents and names one that can: Claude Code, Codex, Cursor or Antigravity. Offers the Octoplan by its name, says which tasks agents would deliver and where the user is still needed, and drafts no plan before the user accepts."
     },
     {
       "id": 47,

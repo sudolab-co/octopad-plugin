@@ -1,6 +1,6 @@
 ---
 name: octopad-planning-and-work-design
-description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal; a number goal gets a new figure; a stream is kept done or idle on purpose or waits on another; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
+description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
 ---
 Version: 11.6.0
 
@@ -94,6 +94,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
      - in a stream that is not ongoing, a task its result does not need, moved as "Which stream work belongs to" says;
      - each link to review, handled as the read's line on links to review says;
      - work already started on the old basis, checked before it goes further;
+     - a task's Done when as the Octopad methodology says, or a stream's Definition of Success as below.
   3. Tell the user in one line what moved; when nothing moved, write nothing.
 - Keep the tracker's Scope and Rationale true: correct them in place when the work shows they no longer hold.
 - To change a stream's Definition of Success, edit its tracker with `pages` `update`, tell the user the old text, the new and why, and record all three in a stream-scoped Decision. Confirm first before widening it or lowering what it requires when the user did not ask for it.
