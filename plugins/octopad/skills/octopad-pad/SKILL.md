@@ -1,6 +1,6 @@
 ---
 name: octopad-pad
-description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; another person's work can affect theirs; a reminder's subject comes up; work changes a referenced item; a session opens with no precise ask; orientation shows partial Pad data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), shared pages or one-off desktop views. Only where pad is offered."
+description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a session opens with no precise ask; orientation shows partial Pad data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), shared pages or one-off desktop views. Only where pad is offered."
 ---
 Version: 16.1.0
 
@@ -20,6 +20,8 @@ Write without asking what passes all three tests. Restate a new priority order f
 3. No Octopad object holds it; it is not something to do.
 
 It is then a priority if it changes what they want to work on or in what order, a reminder if it must come back on a subject or at their own call (Reminders), and otherwise a note.
+
+Structure priorities, notes and reminders as a good project manager would, in plain words: the point first, grouped by subject, each fact with what it means for the person and what they do next, nothing they do not need.
 
 What fails goes straight to where it lives, never through the document:
 
