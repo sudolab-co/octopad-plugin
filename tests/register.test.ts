@@ -1,6 +1,6 @@
 // @ts-nocheck: a Claude Code mod's tests, run by `claude plugin test` rather than checked by tsc.
 import { expect, mock, test } from 'claude-code/testing'
-import { OWN_PREFIX, OWN_SERVER, inputOf, outputOf, prCreateOf } from './register'
+import { OWN_PREFIX, OWN_SERVER, inputOf, isOctopadHost, outputOf, prCreateOf } from './register'
 
 // What the mod promises: on Detailed, the most detail it can collect (inputs and the ends of outputs), the secrets it
 // recognizes masked and the working and home folders rewritten; on Simple, ids and timings only; nothing at all until
@@ -886,4 +886,18 @@ test('a pull request waits 10 s for Octopad at most', async ($, on) => {
   await clock.advance(200)
   expect((await call).deny).toBe(undefined)
   expect(ran.length).toBe(1)
+})
+
+test('an Octopad address is https on octopad.app or one of its subdomains, and nothing else', () => {
+  const was = (origin: unknown) => typeof origin === 'string' && /^https:\/\/([a-z0-9-]+\.)*octopad\.app$/i.test(origin)
+  const origins = [
+    'https://octopad.app', 'https://mcp.octopad.app', 'HTTPS://MCP.Octopad.App', 'https://a.b-c.octopad.app',
+    'https://evil-octopad.app', 'https://octopad.app.evil.com', 'http://mcp.octopad.app', 'https://mcp.octopad.app/',
+    'https://mcp.octopad.app:443', 'https://.octopad.app', 'https://a..octopad.app', 'https://octopad.app\n',
+    'https://x@octopad.app', 'https://a_b.octopad.app', 'https://https://octopad.app', 'xhttps://octopad.app',
+    'https://\u212Aa.octopad.app', 'https://\u0130.octopad.app', 'https://', 'octopad.app', '', null, undefined, 7,
+  ]
+  for (const origin of origins) expect([origin, isOctopadHost(origin)]).toEqual([origin, was(origin)])
+  expect(isOctopadHost('https://mcp.octopad.app')).toBe(true)
+  expect(isOctopadHost('https://evil-octopad.app')).toBe(false)
 })

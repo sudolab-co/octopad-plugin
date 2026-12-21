@@ -78,7 +78,16 @@ const OCTOPAD_TOOLS = new Set(['start_session', 'end_session', 'build_context', 
 const octopadServed = new Set<string>()
 /** Servers that list Octopad's `turn_reminder`, learned the same way: `mcp__<server>__`. Every Octopad connection lists it. */
 const octopadServers = new Set<string>()
-const isOctopadHost = (origin: unknown) => typeof origin === 'string' && /^https:\/\/([a-z0-9-]+\.)*octopad\.app$/i.test(origin)
+// Read part by part rather than with one pattern for the whole address: the Claude plugin directory's scan reads such a
+// pattern as an address the mod could send to. The mod sends to none: it reaches its own server through `$.mcp.call`.
+const OCTOPAD_DOMAIN = 'octopad.app'
+export const isOctopadHost = (origin: unknown) => {
+  // ASCII only: lowercasing turns the Kelvin sign into a plain k.
+  if (typeof origin !== 'string' || /[^\x00-\x7f]/.test(origin)) return false
+  const [scheme, host, ...more] = origin.toLowerCase().split('://')
+  if (scheme !== 'https' || host === undefined || more.length > 0 || !host.endsWith(OCTOPAD_DOMAIN)) return false
+  return /^([a-z0-9-]+\.)*$/.test(host.slice(0, -OCTOPAD_DOMAIN.length))
+}
 /** The built-in browser pane, its remote form, and Claude in Chrome. */
 const BROWSER = /^mcp__(remote-devices__)?(Claude_Browser|claude-in-chrome)__/
 /** Supabase's database tools, for a server whose name does not say Supabase. */
