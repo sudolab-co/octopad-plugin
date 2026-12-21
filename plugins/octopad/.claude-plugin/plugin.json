@@ -9,11 +9,6 @@
   "repository": "https://github.com/sudolab-co/octopad-plugin",
   "license": "MIT",
   "privacyPolicyUrl": "https://www.octopad.ai/privacy",
-  "network": {
-    "hosts": [
-      "mcp.octopad.app"
-    ]
-  },
   "keywords": [
     "octopad",
     "knowledge",
