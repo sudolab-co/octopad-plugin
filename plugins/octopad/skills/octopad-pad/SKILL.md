@@ -1,8 +1,8 @@
 ---
 name: octopad-pad
-description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a session opens with no precise ask; orientation shows partial Pad data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), shared pages or one-off desktop views. Only where pad is offered."
+description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; you agree new work with them that none of their priorities serves; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a session opens with no precise ask; orientation shows partial Pad data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for Smart Reports (octopad-smart-reports), shared pages or one-off desktop views. Only where pad is offered."
 ---
-Version: 16.1.1
+Version: 16.2.0
 
 # The Pad
 
@@ -92,7 +92,10 @@ Review each note and reminder orientation names: its `review_on:` date has come,
 
 The `compass` holds at most one `### Priorities` entry: their intent, why and any logic they give between priorities. A priority may span streams and goals. It changes no task Priority, phase or goal, and authorizes no execution. The task tree stays the plan.
 
-- Reword a priority's name only on their word.
+- Name each priority by the result they want to reach, in their terms, such as "Ship the mobile app's offline mode", never by an area of work, such as "The mobile app".
+  - When their words name only an area, take the result from what they said or from the **Definition of Success** of a stream they name, and say the name you write.
+  - With neither, keep their words and ask once which result they want there.
+  - Reword a saved priority's name only on their word.
 - Keep status, progress, current tasks, journals, quotes and dated notes out of a priority.
 - A call on the order of their own work ("first the rules, then the Desktop") is their order, its reason in the `why:` of the priority it concerns, never a separate entry.
 - The plan's order for everyone, between tasks of one stream or between streams, goes in the plan as the `octopad-planning-and-work-design` skill, section "Shaping the work", says, never in their priorities.
@@ -108,6 +111,7 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 - Write nothing for what they do now ("I'm picking X back up", "while Y runs I do Z"): it changes neither order nor intent.
 - Never undo their correction without a new fact.
 - For a priority they drop, name its unfinished work in one restatement line: open tasks they do, own or wait on under its refs. Ask whether to close, set aside or keep it. Set aside: leave tasks as they are and add a reminder. Other changes ask nothing more.
+  - A priority retired because its result is reached asks nothing: say that its open tasks stay as they are.
 - When they have no priorities, propose them from their work, once in the conversation: as your answer when they ask what to work on, what matters or to organize their work, at an opening with no precise ask, right after you tell them their Pad is updated, or right after you create a stream or goal of theirs. Any of these signals shows they have none:
   - In `start_session`'s Pad brief: Priorities shows "No priority on the person's list yet." or "No priority, note or reminder yet." followed by "Their work, read now, to propose priorities from" or "Their work could not be read now".
   - In a tool result: "The user has no priorities yet."
@@ -118,14 +122,15 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 - After their work is imported from another tool, make one pass over what came in, even while `priorities_asked:` stands, as [Imported work](references/proposing-priorities.md#imported-work) says. A goal clarification is only ever proposed.
 - An unreadable or unknown-format document, or an existing malformed entry, is not an empty one: never propose or overwrite priorities on that basis.
 - Only the user dates a priority: keep their precise or vague words. Infer no date and borrow none from a task, stream or goal. Change or remove it only on their word.
-- Keep their priorities in step with their work: when the work and the list part ways, propose the change each case below names. Read [Changes to their priorities](references/proposing-priorities.md#changes-to-their-priorities) before you propose.
-  - A stream or goal of theirs is created that no priority names, nor any goal the stream serves, while they have priorities: propose adding it to the refs of the priority whose result it serves. When it serves none, propose it as a new priority at its place in the order.
-  - A stream a priority names completes, pauses, is cancelled, archived or deleted, or a goal it names pauses, closes, is archived or deleted: propose changing or retiring that priority.
-  - A priority's purpose is met or dropped: propose retiring it.
-  - A priority's stream comes after the stream of a later priority: propose moving the later priority above the first.
-  - A fact about work they do, own or wait on changes what deserves their attention first: propose moving the priority it fits, or adding one if none fits.
-  - Another person's work can affect theirs: propose adding it at its place in the list.
-- Say each proposal in the conversation, with its basis and their list as it would become, and save it only on their yes. After a no, propose it again only on a new fact.
+- Keep their priorities in step with their work. In each case below, read [Changes to their priorities](references/proposing-priorities.md#changes-to-their-priorities), then propose the change it names:
+  - a stream or goal of theirs is created, ends or pauses, or one of their streams comes after another;
+  - they finish work, or have work in progress, in a stream or goal no priority names;
+  - a fact changes what deserves their attention first, or another person's work can affect theirs;
+  - a priority's result is reached or dropped, or its name states no result;
+  - you agree new work with them that none of their priorities serves.
+- Propose a change that a `declined:` line of `last_briefing` names only on a new fact.
+- Say each proposal in the conversation, with its basis and their list as it would become, and save it only on their yes.
+  - While they have priorities, after a no or a "not now", or when they go on without answering, add `declined: <YYYY-MM-DD> | <the change you proposed> | <the facts it rested on>` to `last_briefing`, keeping its other lines. Remove it once a new fact changes them.
 - Say in one line which priority a stream or goal you create serves, and propose nothing, when a priority names it or a goal it serves.
 
 

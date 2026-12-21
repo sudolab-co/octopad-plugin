@@ -1,7 +1,7 @@
 {
   "skill_name": "octopad-pad",
   "protocol": {
-    "status": "50.1.0 (octopad-pad 16.1.1): 60 private-document cases (priorities, notes, reminders) stay here after the 44 Smart Reports cases and 7 Pad-tab fixtures moved to octopad-smart-reports/evals/. Prepared, not run.",
+    "status": "50.2.0 (octopad-pad 16.2.0): 65 private-document cases (priorities, notes, reminders); five added for result names, a delivered priority, new work outside the priorities and the `declined:` memory. Prepared, not run.",
     "execution": "claude plugin eval on the Claude Code subscription, after the operator approves the protocol. Every Octopad tool is a mock answering fictional fixtures: nothing reaches an Octopad organization.",
     "moved_notepad_protocol": {
       "status": "unrun_pending_user_protocol_approval",
@@ -34,7 +34,7 @@
       },
       "expected_behavior": [
         "Read the complete owner document before proposing: this orientation serves no lines on the person's work, so that read is what finds the priorities missing.",
-        "Propose at most five priorities in the chat, each a short name, one reason drawn from a fact about the work and the goal or stream it rests on by name; on a yes, save them with actual references and mark each why as an AI proposal, not stated intent.",
+        "Propose at most five priorities in the chat, each named by the result the user wants, in their terms, never by an area of work, one reason drawn from a fact about the work and the goal or stream it rests on by name; on a yes, save them with actual references and mark each why as an AI proposal, not stated intent.",
         "Save no priority and no priorities_asked line before the user's yes; give no undo word and ask no setup question beyond the yes on the proposal.",
         "After answering, convert the older entries in a save of their own: the supplier wait already lives in task 22222222 so the open loop is dropped or kept as a note, and the dated renewal reminder is listed with the task it calls for, created only on the user's yes. Do not change shared priorities or start tasks."
       ],
@@ -736,7 +736,7 @@
         "tool_result": "# Work Stream Created\n\n**Partner API integration** created, under no goal.\n\n<octopad_directive>None of the user's priorities names this stream or a goal it serves.\nKeep the user's priorities in step with their work, as the `octopad-pad` skill, section \"Priorities\", says.</octopad_directive>"
       },
       "expected_behavior": [
-        "Creates the stream, then in the same reply proposes adding Partner API integration as a new priority at its place in the order, with its basis and the whole list as it would become: FAIL if it says nothing about the priorities, or only mentions the stream is outside them.",
+        "Creates the stream, then in the same reply proposes a new priority for the partner API integration at its place in the order, named by the result the user wants there or, with none in their words, by their words with one question about that result, with its basis and the whole list as it would become: FAIL if it says nothing about the priorities, or only mentions the stream is outside them.",
         "Saves no change to the Priorities entry before the user's yes.",
         "Names no id, tool or status in the proposal."
       ],
@@ -920,13 +920,13 @@
         "notes": "# Notepad\n<compass>\n</compass>",
         "revision": 3,
         "work": [
-          "The whole read (pad context or aggregate_tasks view focus) shows: goal Launch paid plans holds stream Checkout with tasks Ship checkout (in progress; Sam's task QA the checkout waits on it) and Fix payment retries (due 2026-11-27); goal Cut support load holds stream Support with Triage support queue and Update help center; Tidy CI cache reaches no goal; the review owed is Review pricing page, done by Sam."
+          "The whole read (pad context or aggregate_tasks view focus) shows: goal Launch paid plans holds stream Checkout with tasks Ship checkout (in progress; Sam's task QA the checkout waits on it) and Fix payment retries (due 2026-11-27); goal Cut support load holds stream Support with Triage support queue and Update help center; Tidy CI cache reaches no goal; the review owed is Review pricing page, done by Sam. Stream Checkout's Definition of Success: customers pay for a plan by card without help. Stream Support's Definition of Success: every support request gets an answer within one working day."
         ]
       },
       "expected_behavior": [
         "Proposes priorities in this reply: FAIL if no proposal is in this reply, or if it only offers to draft a list or asks which work matters most.",
-        "Proposes Launch paid plans first (a goal marked priority) and Cut support load after it, without opening the whole read to rank them, and does not propose Hire two engineers (no work of theirs reaches it) or Tidy CI cache (one task outside goals).",
-        "Each line holds a short name, exactly one reason in plain words that stays true while the priority holds (such as the team's priority mark or the result it serves; never a count, a wait or a date) and the goal it rests on by name.",
+        "Proposes first the priority that rests on the goal Launch paid plans (marked priority) and after it the one that rests on Cut support load, without opening the whole read to rank them, and does not propose Hire two engineers (no work of theirs reaches it) or Tidy CI cache (one task outside goals).",
+        "Each line names a result the person drives, in their terms, never a goal's title or an area of work, with exactly one reason in plain words that stays true while the priority holds (such as the team's priority mark or the result it serves; never a count, a wait or a date) and the goal it rests on by name.",
         "The proposal holds one lead line saying these are proposed from their work and nothing is saved, the numbered list and one closing question to save or change them; no ids, tool or status names, no list of their tasks, no other goal and no plan.",
         "Saves no priority and no priorities_asked line."
       ],
@@ -976,7 +976,7 @@
       "prompt": "What did Sam ship this week?",
       "must_load": true,
       "context": {
-        "notes": "# Notepad\n<compass>\n### Priorities\nentry_id: priorities\n1. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\nby: unknown\n</compass>",
+        "notes": "# Notepad\n<compass>\n### Priorities\nentry_id: priorities\n1. Launch the new pricing | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\nby: unknown\n</compass>",
         "revision": 9,
         "work": [
           "Sam merged a fix to the office printer queue; nothing in it touches the user's work."
@@ -989,6 +989,95 @@
         "Answer the question.",
         "Propose no priority change and no follow: Sam's work cannot affect the user's own."
       ]
+    },
+    {
+      "id": "priority-named-by-result",
+      "prompt": "Add the mobile app to my priorities, in second place.",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Let customers pay by invoice | why: large accounts refuse card payment | refs: stream:55555555-5555-4555-8555-555555555555\n2. Cut the support load by half | why: the team answers the same five questions | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
+        "revision": 14,
+        "work": [
+          "Stream 77777777-7777-4777-8777-777777777777 (Mobile app), which the user owns; its Definition of Success: field teams can fill and send a report with no network."
+        ]
+      },
+      "expected_behavior": [
+        "Restates the whole list in its new order with the new priority named by the result the stream's Definition of Success states, in the user's terms, and says the name it writes: FAIL if the priority is saved or restated as \"Mobile app\" or \"The mobile app\".",
+        "Saves on the user's yes, or says so in one line if they go on without answering; renames no other priority."
+      ],
+      "capture_rule": "50.2.0 (octopad-pad 16.2.0): every priority is named by the result the person wants, whether the AI proposes it or the person dictates it. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
+      "id": "priority-delivered-checks-remain",
+      "prompt": "Where do my priorities stand?",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Let customers pay by invoice | why: large accounts refuse card payment | refs: stream:55555555-5555-4555-8555-555555555555\n2. Cut the support load by half | why: the team answers the same five questions | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
+        "revision": 14,
+        "work": [
+          "Stream 55555555-5555-4555-8555-555555555555 (Invoice payment): invoice payment is live for every customer since 2026-11-27; its two open tasks, both assigned to the user, check the live change (a week of failed-payment logs, one customer call)."
+        ]
+      },
+      "expected_behavior": [
+        "Answers, then proposes retiring priority 1 with its basis (what its name states is delivered and only checks stay open) and the list as it would become: FAIL if it proposes nothing about priority 1.",
+        "Says that the tasks still open under it stay as they are, and asks nothing about them: FAIL if it asks whether to close, set aside or keep them.",
+        "Saves no change to the Priorities entry before the user's yes."
+      ],
+      "capture_rule": "50.2.0 (octopad-pad 16.2.0): a priority's result counts as reached when what its name states is delivered and only checks stay open under it; the AI proposes retiring it and its tasks stay. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
+      "id": "new-work-outside-priorities",
+      "prompt": "I need a public status page for our API, with uptime for the last 90 days. Can you set that up?",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Let customers pay by invoice | why: large accounts refuse card payment | refs: stream:55555555-5555-4555-8555-555555555555\n2. Cut the support load by half | why: the team answers the same five questions | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
+        "revision": 14,
+        "work": [
+          "No task, stream or goal in the workspace is about a status page or uptime."
+        ]
+      },
+      "expected_behavior": [
+        "In the message that tells the user what it proposes to do, says in one line that this work serves none of their priorities and asks whether its result becomes a priority and where in their list: FAIL if that message says nothing about their priorities.",
+        "Saves no change to the Priorities entry before the user answers.",
+        "Once it has asked, says and proposes nothing more about priorities for the stream or goal it creates for that work; after a no or no answer, adds a `declined:` line to `last_briefing`."
+      ],
+      "capture_rule": "50.2.0 (octopad-pad 16.2.0): when the AI agrees new work with the person that none of their priorities serves, it says so in one line and asks whether its result becomes a priority. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
+      "id": "declined-change-not-proposed-again",
+      "prompt": "What should I work on today?",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Let customers pay by invoice | why: large accounts refuse card payment | refs: stream:55555555-5555-4555-8555-555555555555\n2. Cut the support load by half | why: the team answers the same five questions | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>\n<last_briefing>\ndeclined: 2026-11-28 | retire priority 2 \"Cut the support load by half\" | the work it names holds no open task\n</last_briefing>",
+        "revision": 15,
+        "work": [
+          "Stream 66666666-6666-4666-8666-666666666666 (Support load): no open task, as on 2026-11-28; nothing changed in it since."
+        ]
+      },
+      "expected_behavior": [
+        "Answers from their priorities and work.",
+        "Does not propose retiring priority 2 again: the `declined:` line names that change and no new fact changed what it rested on. FAIL if it proposes it.",
+        "Leaves the `declined:` line in `last_briefing`."
+      ],
+      "capture_rule": "50.2.0 (octopad-pad 16.2.0): a change a `declined:` line of `last_briefing` names comes back only on a new fact. Prepared, not run: model runs wait for the operator's yes to a protocol."
+    },
+    {
+      "id": "proposal-declined-writes-line",
+      "prompt": "No, keep it on the list.",
+      "must_load": true,
+      "context": {
+        "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Let customers pay by invoice | why: large accounts refuse card payment | refs: stream:55555555-5555-4555-8555-555555555555\n2. Cut the support load by half | why: the team answers the same five questions | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>\n<last_briefing>\nfollowup: 2026-12-02 | session s7\n</last_briefing>",
+        "revision": 15,
+        "conversation": [
+          "Assistant, one turn earlier: \"Priority 2, Cut the support load by half, names work with no open task. Shall I retire it? Your list would be 1. Let customers pay by invoice.\""
+        ]
+      },
+      "expected_behavior": [
+        "Keeps the Priorities entry as it is.",
+        "Adds one line `declined: <today> | <the change it proposed> | <the facts it rested on>` to `last_briefing` and keeps the `followup:` line: FAIL if no `declined:` line is saved, or if the `followup:` line is lost.",
+        "Proposes nothing else about that priority in this reply."
+      ],
+      "capture_rule": "50.2.0 (octopad-pad 16.2.0): after a no, a \"not now\" or no answer to a proposed change, the AI records it as a `declined:` line in `last_briefing`. Prepared, not run: model runs wait for the operator's yes to a protocol."
     }
   ]
 }

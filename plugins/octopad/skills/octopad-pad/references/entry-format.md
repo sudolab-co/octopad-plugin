@@ -8,8 +8,8 @@ The document holds state, not these rules. Use the blocks below as literal XML b
 <compass>
 ### Priorities
 entry_id: <stable id>
-1. <short name in the user's terms> | why: <what they want and why, with its link to another priority if they gave one> | refs: goal:<uuid>, stream:<uuid>, task:<uuid>
-2. <short name the user dated> | why: <their intent> | refs: task:<uuid> | deadline: <their words>
+1. <the result the user wants, in their terms> | why: <what they want and why, with its link to another priority if they gave one> | refs: goal:<uuid>, stream:<uuid>, task:<uuid>
+2. <a result the user dated> | why: <their intent> | refs: task:<uuid> | deadline: <their words>
 by: <agent and model> | session <session id> | <YYYY-MM-DD>
 </compass>
 
@@ -34,6 +34,7 @@ by: <agent and model> | session <session id> | <YYYY-MM-DD>
 <last_briefing>
 followup: <YYYY-MM-DD> | session <session id> | <entry_id>
 priorities_asked: <YYYY-MM-DD> | session <session id>
+declined: <YYYY-MM-DD> | <the change you proposed> | <the facts it rested on>
 </last_briefing>
 ```
 
@@ -41,6 +42,7 @@ priorities_asked: <YYYY-MM-DD> | session <session id>
 
 - `premises` (Notes): what passes What to write and is neither a priority nor a reminder, such as a preference or a way of working with them. An idea for later is a task (the kernel's **Ideas for later**), never a note. Its `exit:` names what makes it leave: they commit to it, they change or drop it, or Octopad records it elsewhere.
 - `last_briefing`: the day's review claim (`followup:`) and, while there are no priorities, the day you asked what matters (`priorities_asked:`). A missing line means no claim, or no question asked.
+  - While there are priorities, it also holds one `declined:` line per priority change you proposed that they did not accept, until a new fact changes what it rested on.
 - `open_loops` and `context_gaps` are the older form: never write to them.
 
 ## Entries and keys
@@ -58,7 +60,7 @@ priorities_asked: <YYYY-MM-DD> | session <session id>
 ## The Priorities entry
 
 - The Pad reads only the template's form and flags any other line. Write at most 8 priorities, one line each, numbered from 1 in their order: a short name, then `| why:` when their reason is known, then `| refs:`, then `| deadline: <their words>` only when the user dated it, and no other `|`.
-- The name is a few words in the user's terms. When you rename a priority, rewrite in the same save the `priority:` line of each note and reminder that named it.
+- The name states the result the user wants, in a few words, in their terms. When you rename a priority, rewrite in the same save the `priority:` line of each note and reminder that named it.
 - `why:` says in one or two short sentences what they want and why, and how it relates to another priority only when they said so. Adapt it to what they said, and leave it out rather than invent a reason.
 - `refs:` holds 1 to 4 comma-separated references, each `goal:`, `stream:` or `task:` with the item's full id: the goal it serves, its stream, its key task, never a list of its work.
 - Besides its lines, the entry holds only its `entry_id:`, `by:` and `updated_by:` lines. Keep the heading and the labels in English, whatever the user's language.
