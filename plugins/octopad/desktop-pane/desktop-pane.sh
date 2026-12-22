@@ -14,14 +14,16 @@
 # - after the Browser pane loads an Octopad desktop page or desktop sign-in link: prints the
 #   show steps, and notes this session's desktop as not yet on screen;
 # - after show_pane puts the preview pane on screen while no other page is known to be in its
-#   front tab, or a tab list (alone or in a batch) shows the pane displayed with an Octopad tab
-#   active: forgets that note;
+#   front tab, reports that the built-in browser has no page open, or a tab list (alone or in a
+#   batch) shows the pane displayed with an Octopad tab active: forgets that note;
 # - while the note stands, after a call that puts another page in the pane's front tab (a page
 #   loaded there, a tab opened in front) or one that may put the desktop back (a tab selected, a
 #   tab list): notes which, so show_pane on another page leaves the note as it is;
 # - after show_pane reports the session is in no window: marks in_no_window without counting
 #   against MAX_RECALLS and suppresses PostToolUse recalls until the person sends a message;
-# - while the note stands: at each of the person's messages, clears in_no_window and prints a
+# - while the note stands: at each of the person's messages (ignoring background/system payloads
+#   such as <task-notification>, <system-reminder>, <cross-session-message>, <agent-message>, and
+#   <ci-monitor-event> when no user text accompanies them), clears in_no_window and prints a
 #   short recall to show it; after an Octopad tool call (when not in_no_window), prints it once
 #   the gap since the last recall has passed. The gap starts at 2 minutes and doubles after each
 #   such recall, up to 10 minutes, so a session that stays out of sight costs the AI little.
@@ -246,7 +248,117 @@ fi
 
 [ "$subagent" = no ] && [ -n "$note" ] && private && [ -f "$note" ] && [ ! -L "$note" ] || exit 0
 
-if [ "$event" != UserPromptSubmit ]; then
+# True when UserPromptSubmit's prompt holds only Claude Code background/system wrapper blocks
+# (<task-notification>, <system-reminder>, <ci-monitor-event>, <agent-message>, or
+# <cross-session-message> with its optional header) and no user text outside them. A human
+# message prefixed by <system-reminder> (such as "Linked sessions now") keeps trailing text
+# and returns non-zero.
+is_synthetic_prompt() {
+  case "$input" in
+    *task-notification*|*system-reminder*|*ci-monitor-event*|*agent-message*|*cross-session-message*) ;;
+    *) return 1 ;;
+  esac
+  printf '%s' "$input" | awk '
+    function read_str(    out, k, ch, hex) {
+      out = ""
+      str_closed = 0
+      while (length(r) > 0) {
+        if (!match(r, /["\\]/)) {
+          out = out r
+          r = ""
+          break
+        }
+        k = RSTART
+        if (k > 1) out = out substr(r, 1, k - 1)
+        ch = substr(r, k, 1)
+        r = substr(r, k + 1)
+        if (ch == "\"") {
+          str_closed = 1
+          break
+        }
+        if (length(r) == 0) break
+        ch = substr(r, 1, 1)
+        r = substr(r, 2)
+        if (ch == "n") out = out "\n"
+        else if (ch == "r") out = out "\r"
+        else if (ch == "t") out = out "\t"
+        else if (ch == "\"" || ch == "\\" || ch == "/") out = out ch
+        else if (ch == "u" && length(r) >= 4) {
+          hex = tolower(substr(r, 1, 4))
+          if (hex == "003c") out = out "<"
+          else if (hex == "003e") out = out ">"
+          else if (hex == "002f") out = out "/"
+          else if (hex == "0020") out = out " "
+          else if (hex == "000a") out = out "\n"
+          else if (hex == "000d") out = out "\r"
+          else if (hex == "0009") out = out "\t"
+          else out = out "\\u" substr(r, 1, 4)
+          r = substr(r, 5)
+        } else {
+          out = out ch
+        }
+      }
+      return out
+    }
+    { s = s (NR > 1 ? "\n" : "") $0 }
+    END {
+      r = s
+      depth = 0
+      found = 0
+      p = ""
+      p_closed = 0
+      while (length(r) > 0) {
+        if (!match(r, /[][{}"]/)) break
+        ch = substr(r, RSTART, 1)
+        r = substr(r, RSTART + 1)
+        if (ch == "{" || ch == "[") { depth++; continue }
+        if (ch == "}" || ch == "]") { depth--; continue }
+        val = read_str()
+        if (depth == 1 && val == "prompt") {
+          sub(/^[ \t\r\n]+/, "", r)
+          if (substr(r, 1, 1) == ":") {
+            r = substr(r, 2)
+            sub(/^[ \t\r\n]+/, "", r)
+            if (substr(r, 1, 1) == "\"") {
+              r = substr(r, 2)
+              found = 1
+              p = read_str()
+              p_closed = str_closed
+              break
+            }
+          }
+        }
+      }
+      if (!found) exit 1
+      stripped = 0
+      while (1) {
+        sub(/^[ \t\r\n]+/, "", p)
+        if (match(p, /^Another Claude session sent a message:[ \t\r\n]*<cross-session-message[ \t\r\n>]/)) {
+          sub(/^Another Claude session sent a message:[ \t\r\n]*/, "", p)
+        }
+        if (match(p, /^<(task-notification|system-reminder|ci-monitor-event|agent-message|cross-session-message)[ \t\r\n>]/)) {
+          tag = substr(p, 2, RLENGTH - 2)
+          close_tag = "</" tag ">"
+          pos = index(p, close_tag)
+          if (pos == 0) {
+            if (!p_closed) { stripped++; p = "" }
+            break
+          }
+          stripped++
+          p = substr(p, pos + length(close_tag))
+        } else {
+          break
+        }
+      }
+      sub(/^[ \t\r\n]+/, "", p)
+      exit (stripped > 0 && p == "") ? 0 : 1
+    }
+  ' 2>/dev/null
+}
+
+if [ "$event" = UserPromptSubmit ]; then
+  is_synthetic_prompt && exit 0
+else
   case "$tool" in
     mcp__Claude_Browser__*|mcp__ccd_view__show_pane|mcp__plugin_octopad_octopad__*|mcp__plugin_octopad-staging_octopad-staging__*) ;;
     *) exit 0 ;;
@@ -318,8 +430,10 @@ case "$tool" in
       event_id=$last_event
       [ -n "$call_id" ] && event_id="tool:$call_id"
       remember "$last" "$gap" "$count" "$event_id" 1 "$front"
-    elif [ "$front" != other ] && has '"pane"[[:space:]]*:[[:space:]]*"preview"' \
-      && ! has "${q}is(_e|E)rror${q}[[:space:]]*:[[:space:]]*true|MCP error|has no page open|nothing to show|Invalid arguments" \
+    elif in_input '"pane"[[:space:]]*:[[:space:]]*"preview"' && has 'has no page open'; then
+      rm -f "$note" 2>/dev/null
+    elif [ "$front" != other ] && in_input '"pane"[[:space:]]*:[[:space:]]*"preview"' \
+      && ! has "${q}is(_e|E)rror${q}[[:space:]]*:[[:space:]]*true|MCP error|nothing to show|Invalid arguments" \
       && { ! has "${q}open_panes${q}${s}:" || has "${q}open_panes${q}${s}:${s}\[[^]]*${q}preview${q}"; }; then
       rm -f "$note" 2>/dev/null
     fi

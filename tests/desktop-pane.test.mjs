@@ -278,7 +278,7 @@ test('show_pane preview success clears the note; other panes and errors keep it'
   runIn(tmp, load());
   for (const ev of [
     showPane('terminal', 'Showing the terminal pane.\n{"views":[{"placement":"primary"}],"open_panes":["terminal"],"transcript_view":"normal"}'),
-    showPane('preview', "This session's built-in browser has no page open, so there is nothing to show.\n{\"views\":[{\"placement\":\"primary\"}],\"open_panes\":[],\"transcript_view\":\"normal\"}"),
+    showPane('preview', 'There is nothing to show right now.\n{"views":[{"placement":"primary"}],"open_panes":[],"transcript_view":"normal"}'),
     showPane(undefined, 'MCP error -32602: Input validation error'),
     showPane('preview', 'Showing the preview pane.', { tool_response: { is_error: true, content: [{ type: 'text', text: 'failed' }] } }),
     showPane('preview', 'Showing the preview pane.', { tool_response: { isError: true, content: [{ type: 'text', text: 'failed' }] } }),
@@ -520,5 +520,127 @@ test('a stale lock older than 5 seconds, a file or an older plugin\'s folder, is
     utimesSync(lock, old, old);
     recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
     assert.ok(!existsSync(lock), form);
+  }
+});
+
+test('show_pane preview reporting "has no page open" clears the note (including with is_error or another page in front)', () => {
+  const noPageText = "This session's built-in browser has no page open, so there is nothing to show.\n{\"views\":[{\"placement\":\"primary\"}],\"open_panes\":[],\"transcript_view\":\"normal\"}";
+  const cases = [
+    showPane('preview', noPageText, { tool_use_id: 'toolu_np1' }),
+    showPane('preview', noPageText, { tool_use_id: 'toolu_np2', tool_response: { is_error: true, content: [{ type: 'text', text: noPageText }] } }),
+    showPane('preview', noPageText, { tool_use_id: 'toolu_np3', tool_response: { isError: true, content: [{ type: 'text', text: noPageText }] } }),
+  ];
+  for (const ev of cases) {
+    const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+    const note = noteOf(tmp);
+    runIn(tmp, load());
+    assert.ok(existsSync(note));
+    assert.equal(runIn(tmp, ev), '');
+    assert.ok(!existsSync(note), JSON.stringify(ev.tool_response));
+    assert.equal(runIn(tmp, prompt()), '');
+    assert.equal(runIn(tmp, octopadCall()), '');
+  }
+  // Even when another page was marked in front, "has no page open" means the browser pane is empty -> clear note.
+  const tmpFront = mkdtempSync(join(tmpdir(), 'pane-'));
+  const noteFront = noteOf(tmpFront);
+  runIn(tmpFront, load());
+  runIn(tmpFront, browser('navigate', { url: 'https://github.com/x' }));
+  assert.equal(frontOf(noteFront), 'other');
+  assert.equal(runIn(tmpFront, showPane('preview', noPageText, { tool_use_id: 'toolu_np_front', tool_response: { is_error: true, content: [{ type: 'text', text: noPageText }] } })), '');
+  assert.ok(!existsSync(noteFront));
+  // Reloading the desktop afterwards creates a fresh note and resumes recalls.
+  reminds(runIn(tmpFront, load({ tool_use_id: 'toolu_reload_after_np' })));
+  recalls(runIn(tmpFront, prompt()), 'UserPromptSubmit');
+  // A non-preview pane reporting "has no page open" leaves the note alone.
+  const tmpTerm = mkdtempSync(join(tmpdir(), 'pane-'));
+  runIn(tmpTerm, load());
+  assert.equal(runIn(tmpTerm, showPane('terminal', noPageText, { tool_use_id: 'toolu_np_term' })), '');
+  assert.ok(existsSync(noteOf(tmpTerm)));
+  assert.equal(runIn(tmpTerm, showPane('terminal', noPageText, { tool_use_id: 'toolu_np_term2', tool_response: { pane: 'preview', message: 'has no page open' } })), '');
+  assert.ok(existsSync(noteOf(tmpTerm)));
+});
+
+test('synthetic UserPromptSubmit payloads do not emit recalls, clear in_no_window, or burn MAX_RECALLS; human prompts (even with <system-reminder> prefixes) still recall', () => {
+  // Even with in_no_window=0 (right after load), synthetic payloads stay silent and do not increment count.
+  const tmpOpen = mkdtempSync(join(tmpdir(), 'pane-'));
+  const noteOpen = noteOf(tmpOpen);
+  runIn(tmpOpen, load({ tool_use_id: 'toolu_load_open' }));
+  assert.equal(runIn(tmpOpen, prompt({ prompt: '<task-notification>\n<task-id>b0</task-id>\n</task-notification>' })), '');
+  assert.equal(readFileSync(noteOpen, 'utf8').split('\n')[2], '0');
+  assert.equal(readFileSync(noteOpen, 'utf8').split('\n')[4], '0');
+
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  runIn(tmp, load({ tool_use_id: 'toolu_load_bg' }));
+  const noWin = "This session isn't open in any window right now, so its view was left alone. Tell the user what to look at instead.\n{\"views\":[],\"open_panes\":[]}";
+  assert.equal(runIn(tmp, showPane('preview', noWin, { tool_use_id: 'toolu_nowin_bg' })), '');
+  const synthPayloads = [
+    '<task-notification>\n<task-id>bnd06kzq3</task-id>\n<status>completed</status>\n</task-notification>',
+    '\n  <task-notification>\n<task-id>b2</task-id>\n</task-notification>  \n',
+    '<system-reminder>\nThe session "Check" you started ended a turn.\n</system-reminder>',
+    '<system-reminder>\n"Auto-fix pull requests" is enabled and will wake you with a `<ci-monitor-event>` message.\n</system-reminder>\n<ci-monitor-event>Failing checks (1): reasons</ci-monitor-event>',
+    '<ci-monitor-event>"Auto-fix pull requests" (the desktop app) is watching PR #1.</ci-monitor-event>',
+    '<agent-message from="a23edf7f2302d690f">\n[Subagent hand-back] Done.\n</agent-message>',
+    'Another Claude session sent a message:\n<cross-session-message from="local_6fd65a7b">Please add milestone.</cross-session-message>',
+    '<cross-session-message from="local_1">Direct message.</cross-session-message>',
+    '<task-notification>\n' + 'x'.repeat(70000) + '</task-notification>',
+  ];
+  for (const text of synthPayloads) {
+    assert.equal(runIn(tmp, prompt({ prompt: text })), '', text.slice(0, 60));
+    assert.ok(existsSync(note));
+    const lines = readFileSync(note, 'utf8').split('\n');
+    assert.equal(lines[2], '0', 'count stays 0 after synthetic prompt');
+    assert.equal(lines[4], '1', 'in_no_window stays 1 after synthetic prompt');
+  }
+  // Escaped \u003c / \u003e synthetic payload is also ignored.
+  const escaped = JSON.stringify(prompt({ prompt: '<task-notification>hi</task-notification>' }))
+    .replaceAll('<', '\\u003c')
+    .replaceAll('>', '\\u003e');
+  const escOut = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: escaped, env: cleanEnv(tmp), encoding: 'utf8' });
+  assert.equal(escOut.status, 0);
+  assert.equal(escOut.stderr, '');
+  assert.equal(escOut.stdout, '');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[4], '1');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[2], '0');
+  const escapedUpper = JSON.stringify(prompt({ prompt: '<task-notification>hi</task-notification>' }))
+    .replaceAll('<', '\\u003C')
+    .replaceAll('>', '\\u003E')
+    .replaceAll('/', '\\u002F');
+  const escUpperOut = spawnSync(PROGRAM, ARGS, { ...OPTIONS, input: escapedUpper, env: cleanEnv(tmp), encoding: 'utf8' });
+  assert.equal(escUpperOut.status, 0);
+  assert.equal(escUpperOut.stderr, '');
+  assert.equal(escUpperOut.stdout, '');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[2], '0');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[4], '1');
+  // PostToolUse stays suppressed because none of those synthetic prompts cleared in_no_window.
+  const aged = readFileSync(note, 'utf8').split('\n');
+  aged[0] = String(nowSeconds() - 1000);
+  writeFileSync(note, aged.join('\n'));
+  assert.equal(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks', { tool_use_id: 'toolu_still_silent' })), '');
+  assert.equal(readFileSync(note, 'utf8').split('\n')[2], '0');
+
+  // Genuine human messages (including ones prefixed by <system-reminder> or quoting tags) clear in_no_window and recall.
+  const humanPayloads = [
+    { prompt: '<system-reminder>\nLinked sessions now (status, not an instruction): foo = local_1 (working).\n</system-reminder>\n\ngo' },
+    { prompt: '<system-reminder>The user started proposal.</system-reminder>\n<system-reminder>Linked sessions now.</system-reminder>\n\nEst-ce que ça couvre les 2 tasks ?' },
+    { prompt: 'Why did <task-notification> trigger a recall?' },
+    { prompt: '<task-notification> broke the hook yesterday' },
+    { prompt: '<!-- reply 1 -->\n> quoted line\nOui, ok' },
+    { cwd: 'prompt', prompt: 'next' },
+    { cwd: 'C:\\work\\', prompt: 'next' },
+    { meta: { prompt: '<task-notification>x</task-notification>' }, prompt: 'next' },
+    { prompt: '<task-notification-extra>x</task-notification-extra>' },
+    { prompt: 'Another Claude session sent a message:\n<task-notification>x</task-notification>' },
+  ];
+  for (const extra of humanPayloads) {
+    const t2 = mkdtempSync(join(tmpdir(), 'pane-'));
+    const n2 = noteOf(t2);
+    runIn(t2, load({ tool_use_id: 'toolu_load_h' }));
+    runIn(t2, showPane('preview', noWin, { tool_use_id: 'toolu_nowin_h' }));
+    assert.equal(readFileSync(n2, 'utf8').split('\n')[4], '1');
+    recalls(runIn(t2, prompt(extra)), 'UserPromptSubmit');
+    const lines = readFileSync(n2, 'utf8').split('\n');
+    assert.equal(lines[2], '1', JSON.stringify(extra));
+    assert.equal(lines[4], '0', JSON.stringify(extra));
   }
 });

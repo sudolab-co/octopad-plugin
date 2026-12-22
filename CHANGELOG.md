@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.2.1 - Unreleased
+
+- `desktop-pane/desktop-pane.sh`: ignores purely synthetic Claude Code `UserPromptSubmit` payloads (`<task-notification>`, `<system-reminder>`, `<ci-monitor-event>`, `<agent-message>`, and `<cross-session-message>` with its optional header) when no human text accompanies them, so background events neither clear `in_no_window` nor emit recalls or burn `MAX_RECALLS` (while human prompts prefixed by `<system-reminder>` still trigger recalls). Also clears the hidden-pane note when `show_pane(pane: "preview")` reports `"has no page open"` (including when `is_error` is true), stopping stale hidden-pane recalls after the built-in browser pane closes.
+- Patch bump: hook bug fixes only, same served words. All four distributions move to 51.2.1.
+
 ## 51.2.0 - Unreleased
 
 - `octopad-knowledge-evidence` 5.6.0: tightens the Open Questions entry boundary (circumstantial or task-bound unknowns stay on the task, using `task_comments` with `respondent` to ask a workspace member, instead of creating a durable `knowledge` Question) and adds the post-answer lifecycle under "Keeping knowledge true" (answered Questions leave default AI search while staying readable through `include_archived: true` and `knowledge` `get`/`list`; in the same turn, promote a settled binding choice into a Decision or owning Product Spec update, or a durable truth into a Key Fact with source and date, linked to what it bears on, with no extra record needed if the question simply no longer applies).
