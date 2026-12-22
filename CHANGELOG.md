@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.3.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.7.0: keeps work audits leading with a two- or three-line diagnosis and one recommendation instead of opening with counts, tables or itemized lists, closes the opt-out on diagnosis-first in the opening line of "Advising on goals and how work is arranged", orders settling diagnosis, direction and which streams stay, merge or retire ahead of per-task cleanup fates under "When an effort ends or changes shape", includes what went stale and why in Habit 1, and recalls saying in a few words what any stream mentioned holds.
+- Minor bump: `octopad-planning-and-work-design` gains audit reporting, staleness-diagnosis and stream-closure ordering rules. Paired with the companion server PR (`plugin-version.ts`, rule registry and reason record). All four distributions move to 51.3.0.
+
 ## 51.2.1 - Unreleased
 
 - `desktop-pane/desktop-pane.sh`: ignores purely synthetic Claude Code `UserPromptSubmit` payloads (`<task-notification>`, `<system-reminder>`, `<ci-monitor-event>`, `<agent-message>`, and `<cross-session-message>` with its optional header) when no human text accompanies them, so background events neither clear `in_no_window` nor emit recalls or burn `MAX_RECALLS` (while human prompts prefixed by `<system-reminder>` still trigger recalls). Also clears the hidden-pane note when `show_pane(pane: "preview")` reports `"has no page open"` (including when `is_error` is true), stopping stale hidden-pane recalls after the built-in browser pane closes.
