@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.3.0 - Unreleased
+
+- `octopad-session` 51.3.0: keeps the Turn-1 start brief firing on direct named tasks and streams across plugin clients that do not inject `OCTOPAD_INSTRUCTIONS` before Turn 1 (Antigravity, Codex, ChatGPT Work, Claude Chat, cold-start Claude Code) by adding the Turn-1 start-brief rule and concrete handoff trigger (`before you start, propose or write a handoff for another session`) to the skill description, adding step 1 (`Start an Octopad plugin session`) and the exact `## Start brief` form to the skill body, and having `Handing work to another session` copy that `"Start brief"` form directly (retiring the prose fallback).
+- Minor bump: `octopad-session` gains a Turn-1 start-brief rule, step and form. Paired with the companion server PR (`OCTOPAD_INSTRUCTIONS` stream coverage and pre-session handoff recall, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.3.0.
+
 ## 51.2.1 - Unreleased
 
 - `desktop-pane/desktop-pane.sh`: ignores purely synthetic Claude Code `UserPromptSubmit` payloads (`<task-notification>`, `<system-reminder>`, `<ci-monitor-event>`, `<agent-message>`, and `<cross-session-message>` with its optional header) when no human text accompanies them, so background events neither clear `in_no_window` nor emit recalls or burn `MAX_RECALLS` (while human prompts prefixed by `<system-reminder>` still trigger recalls). Also clears the hidden-pane note when `show_pane(pane: "preview")` reports `"has no page open"` (including when `is_error` is true), stopping stale hidden-pane recalls after the built-in browser pane closes.
