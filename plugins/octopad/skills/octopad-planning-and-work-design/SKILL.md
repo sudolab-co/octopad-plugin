@@ -1,8 +1,8 @@
 ---
 name: octopad-planning-and-work-design
-description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
+description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks or streams; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.6.0
+Version: 11.7.0
 
 # Shaping the work
 
@@ -39,6 +39,7 @@ Version: 11.6.0
 
 - Link work found on the way to the task where you found it, wherever you file it.
 - Before you create a stream or a goal, read the active and paused streams nearest to it in meaning, whatever their goal, with their links (`build_context(mode: "work_stream", query)`), and the goals orientation lists. Work in a stream whose tasks already hold this work; otherwise link the new stream to each whose tie passes the test in "Links between pieces of work", rather than duplicate it.
+- When a new stream replaces or narrows an existing active or paused stream, check its open tasks and update, pause or propose closing it instead of leaving both running.
 - Where no goal fits the work, propose the one that would, with its outcome and why, and create it on the user's confirmation.
 - For work that repeats, create the repeating task itself and file it like any task: a stream is where work sits, never the work.
 
@@ -83,7 +84,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 - When the user keeps on purpose a stream that looks finished or idle, write that in its update, and why when they say.
 - When the user keeps a stream open for named work to come, create or reuse the task for that work now, in that stream unless it needs a stream of its own, and record what brings it back as the kernel's **Later** says.
 - When you propose what happens to each task of a stream you are about to delete, archive, cancel or complete, give each task's fate (finished, changed, cancelled, archived, trashed, moved to another stream, or kept with no stream, under the goal it serves) and why.
-- Also run the kernel's **Stream check** when a result, a decision or a new task changes a fact that a stream's remaining tasks rely on.
+- Also run the kernel's **Stream check** when a result, a decision, a page edit or a new stream changes a fact that one or more active or paused streams rely on.
 - Also check a stream when it is paused, completed, cancelled or archived. Once it is no longer open, check only its links to review.
 - Check each stream concerned once before dependent work continues, even when a batch changes several of its tasks. For a move, check both the stream it left and the one it joined.
 - Run the check in three steps:

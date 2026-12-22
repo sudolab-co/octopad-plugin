@@ -1,5 +1,9 @@
 # Changelog
 
+## 50.4.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.7.0, `octopad-session` 50.4.0: align stream creation and stream-impact rules with the 2-level connected-stream server checks (kernel 4.61.0). When a new stream replaces or narrows an existing active or paused stream, check its open tasks and update, pause or propose closing it instead of leaving both running; broaden the Stream check trigger to cover page edits and new streams affecting one or more active or paused streams, and broaden the skill description to match. Minor bump: the skill gains a rule and broader trigger. All four distributions move to 50.4.0.
+
 ## 50.3.1 - 2026-12-22
 
 - `manage-product-marketing` 5.1.1: the line on a request to change nothing now also says to tell the user what the AI recorded in Octopad, as Octopad's method already asks. The rest of the rule is unchanged: the user's code, files and accounts stay as they are, and nothing goes in Octopad when the user says not to write there. OpenAI's scan of the ChatGPT app had refused the skill without naming a passage; a test package with this wording passed. Patch bump: same behavior. All four distributions move to 50.3.1.
