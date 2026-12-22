@@ -1,6 +1,6 @@
 # Changelog
 
-## 50.3.1 - Unreleased
+## 50.3.1 - 2026-12-22
 
 - `manage-product-marketing` 5.1.1: the line on a request to change nothing now also says to tell the user what the AI recorded in Octopad, as Octopad's method already asks. The rest of the rule is unchanged: the user's code, files and accounts stay as they are, and nothing goes in Octopad when the user says not to write there. OpenAI's scan of the ChatGPT app had refused the skill without naming a passage; a test package with this wording passed. Patch bump: same behavior. All four distributions move to 50.3.1.
 
