@@ -1,5 +1,11 @@
 # Changelog
 
+## 51.0.0 - Unreleased
+
+- Custom Smart Reports are removed. The Pad has one page, Priorities, which the AI writes and keeps up to date as before: the daily update, On your radar, sources outside Octopad. The AI no longer offers, creates, updates or removes any other page there. `octopad-smart-reports` becomes `octopad-pad-update` 2.0.0: "Update the due tabs" becomes "Update the Pad", "When to write Priorities" keeps the rule on which writes need no confirmation, "Create a Smart Report" goes, and "Route a correction" and "External sources" speak of Priorities alone. Its references become `write-priorities.md` and `content-shapes.md`. The eval cases on other pages and their fixtures leave with the feature; none of the kept cases has run on this version.
+- `octopad-pad` 16.2.1: its pointers name the new skill and section.
+- Major bump: a skill is removed under its old name, and the plugin needs the companion server release (kernel 4.61.0, the `pad` tool for one page, `plugin-version.ts`). All four distributions move to 51.0.0.
+
 ## 50.3.1 - 2026-12-22
 
 - `manage-product-marketing` 5.1.1: the line on a request to change nothing now also says to tell the user what the AI recorded in Octopad, as Octopad's method already asks. The rest of the rule is unchanged: the user's code, files and accounts stay as they are, and nothing goes in Octopad when the user says not to write there. OpenAI's scan of the ChatGPT app had refused the skill without naming a passage; a test package with this wording passed. Patch bump: same behavior. All four distributions move to 50.3.1.
