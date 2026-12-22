@@ -2,7 +2,7 @@
 name: octoplan
 description: "Use when you just laid out a stream, or open a prepared one, that agents could deliver in good part; the user wants agents to finish a stream; before proposing how agents should organize, plan or deliver a stream; or the user names, resumes or supervises an Octoplan. Opening it authorizes no delivery. Not for preparing the stream itself (octopad-planning-and-work-design) or work done with the user turn by turn."
 ---
-Version: 13.7.1
+Version: 13.8.0
 
 # Octoplan
 
@@ -27,6 +27,8 @@ The same supervisor or executor continues in the same session: compaction alone 
 
 ## Run the tasks
 
+Before each dispatch or effect, verify each stream's latest update holds the current mandate. Repost the mandate first if a user message changed it or a task update overwrote that update ([Autonomy and mandate](#autonomy-and-mandate)).
+
 Repeat until every task is done or no safe work remains:
 
 1. **Pick** a ready task: prerequisites done, no placeholder, claimed by no one else; in a stream with phases, from the lowest phase that holds one; and from a stream that comes after another stream of the plan only once that one holds no ready task. Load `build_context(mode: "task")` before claiming or updating it; follow its start and confirmation instructions, then set it `in_progress`.
@@ -47,6 +49,7 @@ Start each progress message or decision request with its stage below, in every r
 
 - Write in the user's language and in everyday words, and name tasks by their title. Keep this skill's words out: "what agents may do without asking", not "mandate"; "which AI does each task", not "route".
 - Ask the user only about consequences they own. Diagnose technical doubts and problems yourself, and solve a problem within the mandate before you ask the user anything.
+- When the user changes what agents may do, or how tasks run or get reviewed, record the change first as [Autonomy and mandate](#autonomy-and-mandate) says, then state in one line what now holds.
 
 When a human decision or action becomes necessary, raise it at once, never inside a progress report. Say whether it stops all delivery or one task, under these labels in the user's language:
 
@@ -71,22 +74,24 @@ Get the user's explicit agreement before delivery, as the kernel's "Actions that
 In every mode:
 - The mode changes interruptions only, never checks or reviews.
 - A protected effect bills anyone or cannot be undone: disclose it even when no rule names it, and get consent that covers the actual effect and target.
-- The target's written team rules bind; an action they reserve to a person stays with that person.
+- The target's written team rules bind; an action they reserve to another person, such as a production deploy or another member's review, stays with that person whatever the mandate says.
+  - A confirmation owed to this user alone is met by their explicit conditional grant in the mandate once you verify every stated condition.
 - Computer Use, or any automation that drives the screen, needs the user's explicit acceptance of the disclosed targets and actions; Full autonomy grants none.
 - An effect the mandate does not cover waits: ask for it alone, keep the mode, and continue covered work.
-- When the user sets a limit or tells you how to work during delivery, post the whole mandate again, with their words, in an update on each stream of the plan before your next dispatch or effect:
+- When the user sets a limit, gives a conditional standing grant, changes routes or reviews, or sets how to work during delivery, repost the whole mandate with their words in an update on each stream of the plan before your next dispatch or effect:
   - their words change the mandate only on the points they name, until the delivery ends unless they name a shorter span;
   - an instruction about one task goes on that task as a comment and to its running executor, with no repost of the mandate;
-  - when you cannot tell whether a remark sets a limit, ask once; until the answer, hold anything it may forbid and have the running executors hold it too;
+  - when you cannot tell whether a remark sets a limit or grants permission, ask once; until the answer, hold anything it may forbid or require consent for, and have running executors hold it too;
   - send the change to the running executors it reaches.
 
 ## Review
 
 - **The plan:** one fresh adversarial review of the draft before anything is written into Octopad; two independent reviewers when the plan touches schema, permissions, money, privacy, destructive operations, publishing or deployment.
-- **A delivered task:** the planner sets its `Review` line and delivery never decides it again; only a plan repair sets it, by this rule, for the tasks it changes:
+- **A delivered task:** the planner sets its `Review` line by this rule and delivery never decides it again, except in a plan repair for changed tasks or when the user changes it mid-delivery:
   - none when all three of the task's routes sit on the two simplest rows of their runtime profiles (every choice settled, runnable checks prove the result): its checks, then the supervisor's verification;
   - one fresh independent reviewer for any other task;
   - one reviewer, on any row, for a change that cannot be undone, such as a migration, a data deletion, a permission change or a payment.
+- **Mid-delivery review change:** when the user changes `Review` during delivery, follow their instruction and record the change as [Autonomy and mandate](#autonomy-and-mandate) says.
 - **Findings:** fix each real defect. A test that fails before the fix and passes after it proves the fix; where no test can, the executor says how it checked. No second review pass. A defect outside the task goes to the supervisor, which gives it an owning task through a plan repair.
 
 ## When something goes wrong

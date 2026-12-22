@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.4.0 - Unreleased
+
+- `octoplan` 13.8.0: requires supervisors to verify before each dispatch or effect that each stream's latest update holds the current mandate and to repost it after any mid-delivery change or 300-character `report.status` overwrite; widens mid-delivery mandate updates to cover conditional standing grants and route or review changes (with no plan review), adds a mid-delivery review change rule and a one-line user confirmation after recording a change, distinguishes actions reserved to another person from confirmations owed to the current user alone under an explicit verified conditional grant, and requires repeating the current mandate on every stream update including finish and stop/handover.
+- Minor bump: `octoplan` gains mid-delivery mandate verification, repost and conditional-grant rules. Paired with the companion server PR (`plugin-version.ts`, rule registry and reason record). All four distributions move to 51.4.0.
+
 ## 51.3.0 - Unreleased
 
 - `octopad-planning-and-work-design` 11.7.0: keeps work audits leading with a two- or three-line diagnosis and one recommendation instead of opening with counts, tables or itemized lists, closes the opt-out on diagnosis-first in the opening line of "Advising on goals and how work is arranged", orders settling diagnosis, direction and which streams stay, merge or retire ahead of per-task cleanup fates under "When an effort ends or changes shape", includes what went stale and why in Habit 1, and recalls saying in a few words what any stream mentioned holds.
