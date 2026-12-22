@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.2.0 - Unreleased
+
+- `octopad-knowledge-evidence` 5.6.0: tightens the Open Questions entry boundary (circumstantial or task-bound unknowns stay on the task, using `task_comments` with `respondent` to ask a workspace member, instead of creating a durable `knowledge` Question) and adds the post-answer lifecycle under "Keeping knowledge true" (answered Questions leave default AI search while staying readable through `include_archived: true` and `knowledge` `get`/`list`; in the same turn, promote a settled binding choice into a Decision or owning Product Spec update, or a durable truth into a Key Fact with source and date, linked to what it bears on, with no extra record needed if the question simply no longer applies).
+- Minor bump: `octopad-knowledge-evidence` gains entry-boundary and answer-promotion rules. Paired with the companion server PR (kernel 4.62.0, answered-question exclusion in default AI search, briefing open-Questions action cue and single-stream semantic slot, answered-question receipt nudge, `plugin-version.ts`). All four distributions move to 51.2.0.
+
 ## 51.1.0 - Unreleased
 
 - `octopad-pad-update` 2.1.0: the message at the end of a Pad update stays high-level, with no bullet lists under priorities or On your radar (1 to 2 sentences per priority with what moved and what the session settles or unblocks, and 1 to 2 sentences for On your radar with the most urgent item and the volume of the rest by action). Launched coordination sessions now list the points or groups they will cover before walking through them one at a time. On clients that cannot start a session, the closing message asks which session prompts to provide and mentions the Pad's Start session keys instead of appending every prompt at the end.
