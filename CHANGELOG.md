@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.5.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.8.0: narrows two exclusive lines ("make no delivery offer" under "Laying out a plan" and "this stream check covers only its links to review" under "When an effort ends or changes shape") so they never suppress the server's priority-check directive after stream and goal writes; moves three rare ordering and dependency bullets verbatim from `# Shaping the work` to `references/chosen-orders.md#ordering-and-rare-dependencies` behind a pointer to keep `SKILL.md` comfortably inside the 18,000-character compaction window.
+- Minor bump: `octopad-planning-and-work-design` clarifies scope boundaries and moves rare ordering details to a reference. Paired with the companion server PR (signed top-of-receipt `PRIORITY_CHECK_DIRECTIVE`, conditional `padPrioritiesAfterWrite` kernel 4.63.0 line, `focusRefsReadWhole` fix, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.5.0.
+
 ## 51.4.0 - Unreleased
 
 - `octoplan` 13.8.0: requires supervisors to verify before each dispatch or effect that each stream's latest update holds the current mandate and to repost it after any mid-delivery change or 300-character `report.status` overwrite; widens mid-delivery mandate updates to cover conditional standing grants and route or review changes (with no plan review), adds a mid-delivery review change rule and a one-line user confirmation after recording a change, distinguishes actions reserved to another person from confirmations owed to the current user alone under an explicit verified conditional grant, and requires repeating the current mandate on every stream update including finish and stop/handover.

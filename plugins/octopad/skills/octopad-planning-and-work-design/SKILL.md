@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.7.0
+Version: 11.8.0
 
 # Shaping the work
 
@@ -17,10 +17,8 @@ Version: 11.7.0
   - work that waits for an event after its task closes, such as a spec edit due once a release reaches production when a merge closes the task. When you leave such work for later, create or reuse its task then, depending on the task that brings the event, or, when no member's task brings it, `blocked` with the event as its reason.
 - Keep an effort flat by default: the stream and its top-level tasks, never one parent per stage.
 - Give a subtask no due date after its parent's.
-- To bring sooner a task of a stream that is not ongoing, move it with `place_after`, or ask for the user's call on its phase when it must leave its phase. When another task truly needs its result, also make that one wait on it. Never raise its priority.
-- Add a preparation task only for a real prerequisite the others cannot start without, such as a shared contract they must all follow; two unrelated fixes stay independent, whatever order they are done in.
+- For bringing a task sooner, preparation tasks or rare subtask dependencies, see [Ordering and rare dependencies](references/chosen-orders.md#ordering-and-rare-dependencies).
 - For a user-chosen order with no prerequisite, never invent a prerequisite or lower a sibling's priority: follow [Orders the user chooses](references/chosen-orders.md#orders-the-user-chooses).
-- Link two subtasks by a dependency only where one truly blocks the other, which is rare. That link never replaces a dependency between their parent tasks: where the parents need one, link them too.
 
 
 # What a goal carries
@@ -70,7 +68,7 @@ Version: 11.7.0
 
 - After the brief is settled and the stream laid out, tell the user in a few lines what you created: how many tasks it holds, its goal, its links to other streams, each phase as `P<number> · <name>` and the order of its tasks. Give the recap even when the desktop shows the stream.
 - End the recap with how the work can be delivered. Take the first case that fits:
-  - the user said to stop at the plan, or declined agents for this stream: offer nothing;
+  - the user said to stop at the plan, or declined agents for this stream: make no delivery offer;
   - the next tasks wait for choices only the user can make: ask for those choices. When agents could deliver the rest, say so now, and offer it once the choices are made;
   - agents could deliver a good part of the stream without the user: open the `octoplan` skill, offer an Octoplan, and wait for the answer before you start a task;
   - otherwise: say nothing about agents. Start the first task when the user asked for the work now, else ask whether to start.
@@ -84,7 +82,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 - When the user keeps a stream open for named work to come, create or reuse the task for that work now, in that stream unless it needs a stream of its own, and record what brings it back as the kernel's **Later** says.
 - When you propose what happens to each task of a stream you are about to delete, archive, cancel or complete, give each task's fate (finished, changed, cancelled, archived, trashed, moved to another stream, or kept with no stream, under the goal it serves) and why.
 - Also run the kernel's **Stream check** when a result, a decision or a new task changes a fact that a stream's remaining tasks rely on.
-- Also check a stream when it is paused, completed, cancelled or archived. Once it is no longer open, check only its links to review.
+- Also check a stream when it is paused, completed, cancelled or archived. Once it is no longer open, this stream check covers only its links to review.
 - Check each stream concerned once before dependent work continues, even when a batch changes several of its tasks. For a move, check both the stream it left and the one it joined.
 - Run the check in three steps:
   1. Read only its Definition of Success and, for each open top-level task, its title, one-liner, status, phase, status line and the rationale of its dependencies, and its links to other streams marked to review; open a task's description only where the check touches it.
