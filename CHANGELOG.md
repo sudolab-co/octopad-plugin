@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.1.0 - Unreleased
+
+- `octopad-pad-update` 2.1.0: the message at the end of a Pad update stays high-level, with no bullet lists under priorities or On your radar (1 to 2 sentences per priority with what moved and what the session settles or unblocks, and 1 to 2 sentences for On your radar with the most urgent item and the volume of the rest by action). Launched coordination sessions now list the points or groups they will cover before walking through them one at a time. On clients that cannot start a session, the closing message asks which session prompts to provide and mentions the Pad's Start session keys instead of appending every prompt at the end.
+- Minor bump: `octopad-pad-update` changes how Pad updates close and how coordination sessions open. Paired with the companion server PR (`plugin-version.ts`, Desktop Start session prompts, rule registry and reason record). All four distributions move to 51.1.0.
+
 ## 51.0.0 - Unreleased
 
 - Custom Smart Reports are removed. The Pad has one page, Priorities, which the AI writes and keeps up to date as before: the daily update, On your radar, sources outside Octopad. The AI no longer offers, creates, updates or removes any other page there. `octopad-smart-reports` becomes `octopad-pad-update` 2.0.0: "Update the due tabs" becomes "Update the Pad", "When to write Priorities" keeps the rule on which writes need no confirmation, "Create a Smart Report" goes, and "Route a correction" and "External sources" speak of Priorities alone. Its references become `write-priorities.md` and `content-shapes.md`. The eval cases on other pages and their fixtures leave with the feature; none of the kept cases has run on this version.

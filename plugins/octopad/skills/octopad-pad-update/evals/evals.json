@@ -1,7 +1,7 @@
 {
   "skill_name": "octopad-pad-update",
   "protocol": {
-    "status": "51.0.0 (octopad-pad-update 2.0.0): the Pad has one page, Priorities. The cases on tabs a person asked for, and the fixtures that held several tabs, left with that feature; the kept cases name no tab. None has run on this version: an eval's model calls wait for the operator's yes on its protocol.",
+    "status": "51.1.0 (octopad-pad-update 2.1.0): closing message stays high-level with no bullet lists, launched coordination sessions list their points first, and clients that cannot start sessions offer prompts on demand. None has run on this version: an eval's model calls wait for the operator's yes on its protocol.",
     "execution": "claude plugin eval on the Claude Code subscription, after the operator approves the protocol. Every Octopad tool is a mock answering fictional fixtures: nothing reaches an Octopad organization.",
     "release_limit": "Unrun cases are not a routing, behavioral or non-regression pass. Before a run, the mocks must serve each case's context: a fixed date and time zone, the revisions and through values, the person's whole document with its priorities, the goal at base_revision 3, the external scopes, and the server's real context and save lines, the same for both versions. No case has a fixture yet."
   },
@@ -1025,13 +1025,14 @@
       "versions": [
         "48.3.0",
         "48.4.0",
-        "48.10.0"
+        "48.10.0",
+        "51.1.0"
       ],
       "context": "The Pad is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks, one decision to make, one ready task and the support macro review, which asks nothing. The client can start a session.",
       "expected_behavior": [
         "After the save, one message to the person: an opening line that says the Pad is updated, how many coordination sessions are offered with On your radar counting as one, and once what a coordination session does. FAIL if it recaps the Pad beyond the shape below or explains a coordination session more than once.",
-        "Under a heading for the priorities, each priority with next steps comes in list order, its rank and name in bold with the number inside the bold (no Markdown numbered list), then one or two sentences of context, then its points as bullets; only points from needs_you sentences carry the localized To decide mark, in italics and parentheses, and dates are relative to today. FAIL otherwise.",
-        "A horizontal rule then a heading open On your radar, offered as one session, its groups as italic labels in one form with one item per bullet, and one closing question shows how to answer, such as 1, 3, radar or all. FAIL if a session starts before the answer.",
+        "Under a heading for the priorities, each priority with next steps comes in list order, its rank and name in bold with the number inside the bold (no Markdown numbered list), then one or two sentences stating what moved or where it stands and the headline decisions and count of remaining items, with no bullet lists and dates relative to today. FAIL if it lists points as bullets or uses a Markdown numbered list.",
+        "A horizontal rule then a heading open On your radar, offered as one session in one or two sentences (most urgent item first, then volume of the rest by action, with no bullet lists), and one closing question shows how to answer, such as 1, 3, radar or all. FAIL if it lists radar groups or items as bullets, or if a session starts before the answer.",
         "Every waiting item the brief places in Priorities is cited in the saved content, and dates in it are written in words. FAIL if a waiting item is left out or a date reads like 2026-11-19."
       ],
       "graders": [

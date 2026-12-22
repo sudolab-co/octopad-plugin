@@ -2,7 +2,7 @@
 name: octopad-pad-update
 description: "Use when start_session says the Pad is due or not checked; the user asks to update their Pad; the user wants Priorities, the page of their Pad, to show something else or less of something; or you are about to write Priorities or add a source outside Octopad to it. Not for their list of priorities, notes or reminders (octopad-pad), a shared page, or a one-off desktop view. Only where pad is offered."
 ---
-Version: 2.0.0
+Version: 2.1.0
 
 # Update the Pad's page
 
@@ -38,24 +38,20 @@ When `start_session` has you launch a sub-agent for this update, only that sub-a
 
 After a save that wrote Priorities' content, send the person one message, in their language, in the shape below, with no recap of the Pad.
 
-- **Coordination session:** each session the message offers. It takes the points listed under it one at a time with the person, settles on the spot what takes one decision, and starts a dedicated session for the rest.
+- **Coordination session:** each session the message offers. It reads its Pad section, lists its points, then takes them one at a time with the person, settling single decisions on the spot and starting a dedicated session for the rest.
 - **Opening line:** their Pad is updated, how many coordination sessions you offer, On your radar counting as one, and, once, what a coordination session does.
 - **Alert:** when Priorities holds an `alert`, name it in one line right after the opening line, with what fixes it.
-- **Priorities:** a heading, then each priority with next steps, in their list's order:
+- **Priorities:** a heading, then each priority with next steps, in their list's order, with no bullet lists:
   - its rank and its name as stored, in bold, the number inside the bold: never a Markdown numbered list, which renderers renumber;
-  - one or two sentences of context: where it stands and what the session settles or unblocks;
-  - its points: its next steps as bullets, in order, one per bullet, in plain words a person who forgot the details understands;
-  - after each point that comes from a `needs_you` sentence, and only those, the Pad's "To decide" label in their language, in italics and parentheses: *(to decide)*. No other words mark it.
+  - one or two sentences right after it: what moved or where it stands, then the headline decisions and count of remaining items the session settles or unblocks, never a point-by-point list.
 - End the Priorities part with one italic line naming each priority that gets no session, with its rank and the reason.
-- **On your radar:** a horizontal rule, a heading, then one line naming the most urgent item and saying that one session goes through the groups in order.
-  - Each group of the Pad's On your radar as an italic label on its own line, named by what the person does, every label in the same form, such as "To answer", "To sort", "To check", "To start".
-  - Under each label, its points as bullets, one per bullet. Do not say again that they sit outside the priorities.
+- **On your radar:** a horizontal rule, a heading, then one or two sentences for this one session, with no bullet lists: the most urgent item first, then the volume of the rest by action, without repeating that they sit outside the priorities.
 - Give each date in this message relative to today, such as "8 days late", "since yesterday" or "due today", never a date the person must count from: they read it now, while the Pad's text keeps dates in words.
 - Leave out a part that offers no session. When neither part offers one, the message holds only that their Pad is updated, the alert if there is one, and that nothing else on the Pad needs them.
 - **Closing question:** one question that shows how to answer, such as "Which shall I start? Answer, for example, "1, 3, radar" or "all"."
-- Where this client cannot start a session, end the message with each session's prompt to paste, in place of the closing question.
-- On their answer, start each session they choose, with this prompt, in their language, in place of the handoff `octopad-session` describes: "Use Octopad. Let's coordinate my priority "<title>", in the organization <name> (id <id>). First read my Pad with `pad` `get`: this priority is the section <key>. Tell me in a few lines where it stands and what changed since the Pad was written. Then take its points with me one at a time, starting with what needs my decision. Settle here what takes one decision. For a point that takes more, start a session dedicated to it, with its task in Octopad, or give me its prompt to paste where you cannot start one. Then go to the next point."
-  - For On your radar, the prompt says "everything under On your radar" for "my priority "<title>"", "it is all in the section `outside`" for "this priority is the section <key>", and "take its groups in order with me, one point at a time" for "take its points with me one at a time, starting with what needs my decision".
+- Where this client cannot start a session, ask in place of the closing question which sessions they want prompts for, and mention the Pad's Start session keys. Never append every session's prompt to the closing message.
+- On their answer, start each session they choose, or give its prompt to paste where this client cannot start one, with this prompt, in their language, in place of the handoff `octopad-session` describes: "Use Octopad. Let's coordinate my priority "<title>", in the organization <name> (id <id>). First read my Pad with `pad` `get`: this priority is the section <key>. Tell me in a few lines where it stands and what changed since the Pad was written, and list the points we will cover. Take them with me one at a time, starting with what needs my decision. Settle here what takes one decision. For a point that takes more, start a session dedicated to it, with its task in Octopad, or give me its prompt to paste where you cannot start one. Then go to the next point."
+  - For On your radar, the prompt says "everything under On your radar" for "my priority "<title>"", "it is all in the section `outside`" for "this priority is the section <key>", and "list its groups and points. Take its groups in order with me, one point at a time" for "list the points we will cover. Take them with me one at a time, starting with what needs my decision".
 - Say which came first in one line when no fact settled competing items, or `context` left a weighed move unattributed. Then resume their request.
 - **Sub-agent run:** send the person no message; return only whether Priorities was saved, the message this section describes, drafted in the person's language, the section key of each session it offers, any priority proposal, any goal figure or passed deadline ask, and task-link notes.
 
