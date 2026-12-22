@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.8.0
+Version: 11.9.0
 
 # Shaping the work
 
@@ -10,10 +10,10 @@ Version: 11.8.0
 - Cut each deliverable into the smallest units that make sense in the logic of its work: parts each finished and checked on its own, split at natural seams, an atomic change kept whole. Those units are its subtasks; a deliverable of one unit has none.
 - Subtasks go one level deep: a subtask cannot hold subtasks of its own.
 - Repair an existing umbrella only when it is top-level, its **Done when** repeats its stream's **Definition of Success**, and it delivers nothing of its own: follow [Repairing an umbrella](references/umbrella-repair.md#repairing-an-umbrella).
-- Where a task's scope is ambiguous at its edge, write down what it does not cover.
+- Where a task's scope is ambiguous at its edge, write down true non-goals in **What**. Give needed work left out of this task, including another member's step, its own task instead of a non-goal line.
 - Checking a deliverable, getting it accepted and delivering it (sending, publishing, deploying) stay in its Done when. Three steps are their own tasks:
   - a chosen test (see [Test tasks](references/test-tasks.md#test-tasks) for scope, dependencies, levels and daily-use distinction);
-  - a step another member carries out as their own work, such as a deploy or migration;
+  - a step another member carries out as their own work, such as a deploy or migration, assigned to them;
   - work that waits for an event after its task closes, such as a spec edit due once a release reaches production when a merge closes the task. When you leave such work for later, create or reuse its task then, depending on the task that brings the event, or, when no member's task brings it, `blocked` with the event as its reason.
 - Keep an effort flat by default: the stream and its top-level tasks, never one parent per stage.
 - Give a subtask no due date after its parent's.

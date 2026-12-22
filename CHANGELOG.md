@@ -1,5 +1,10 @@
 # Changelog
 
+## 51.6.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.9.0: distinguishes true non-goals in **What** from needed work left out of a task (including another member's step, which gets its own task instead of a non-goal sentence), and specifies that a step another member carries out as their own work is assigned to them (`# Shaping the work`).
+- Minor bump: `octopad-planning-and-work-design` tightens non-goal vs own-task guidance and assignment of another member's step. Paired with the companion server PR (kernel 4.64.0 `What a task leaves out` and `Working a task`, `TASK_DESCRIPTION_RULES_V3`, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.6.0.
+
 ## 51.5.0 - Unreleased
 
 - `octopad-planning-and-work-design` 11.8.0: narrows two exclusive lines ("make no delivery offer" under "Laying out a plan" and "this stream check covers only its links to review" under "When an effort ends or changes shape") so they never suppress the server's priority-check directive after stream and goal writes; moves three rare ordering and dependency bullets verbatim from `# Shaping the work` to `references/chosen-orders.md#ordering-and-rare-dependencies` behind a pointer to keep `SKILL.md` comfortably inside the 18,000-character compaction window.
