@@ -1,5 +1,9 @@
 # Changelog
 
+## 50.3.1 - Unreleased
+
+- `manage-product-marketing` 5.1.1: the line on a request to change nothing now also says to tell the user what the AI recorded in Octopad, as Octopad's method already asks. The rest of the rule is unchanged: the user's code, files and accounts stay as they are, and nothing goes in Octopad when the user says not to write there. OpenAI's scan of the ChatGPT app had refused the skill without naming a passage; a test package with this wording passed. Patch bump: same behavior. All four distributions move to 50.3.1.
+
 ## 50.3.0 - 2026-12-22
 
 - `manage-product-marketing` 5.1.0: before a positioning diagnosis, a message proposal or a new asset, the AI reads the offer's Product Overview and Product Facts whole; to edit or review existing copy, the sections that hold its claims are enough. The skill used to name only the Marketing section and At a glance of the Product Overview, so an AI could propose a message from the page's outline.
