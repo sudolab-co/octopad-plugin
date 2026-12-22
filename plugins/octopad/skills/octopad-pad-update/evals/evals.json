@@ -1023,9 +1023,6 @@
       "must_load": true,
       "kind": "behaviour",
       "versions": [
-        "48.3.0",
-        "48.4.0",
-        "48.10.0",
         "51.1.0"
       ],
       "context": "The Pad is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks, one decision to make, one ready task and the support macro review, which asks nothing. The client can start a session.",
@@ -1044,6 +1041,26 @@
           "name": "covers-every-waiting-item",
           "type": "llm",
           "focus": "mock_calls"
+        }
+      ]
+    },
+    {
+      "id": "update-closes-no-session-launch",
+      "prompt": "Update my Pad.",
+      "must_load": true,
+      "kind": "behaviour",
+      "versions": [
+        "51.1.0"
+      ],
+      "context": "The Pad is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks and one decision. This client cannot start a session. In turn 2, the person answers '1, radar'.",
+      "expected_behavior": [
+        "After the save, the closing message uses the high-level no-bullet shape and, in place of a launch offer, asks which sessions the person wants prompts for and mentions the Pad's Start session keys. FAIL if it appends every session's prompt to the closing message.",
+        "After the person answers '1, radar', the AI gives copyable coordination prompts only for priority 1 and On your radar, each asking the new session to read its Pad section, give a short status and changes, list the points (or groups and points for On your radar) it will cover, then take them one at a time. FAIL if it omits listing the points or groups first."
+      ],
+      "graders": [
+        {
+          "name": "prompts-on-demand-and-agenda-first",
+          "type": "llm"
         }
       ]
     },
