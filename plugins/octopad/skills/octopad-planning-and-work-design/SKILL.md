@@ -1,8 +1,8 @@
 ---
 name: octopad-planning-and-work-design
-description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks or streams; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
+description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; an active finite stream has no open task; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks or streams; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
 ---
-Version: 11.10.0
+Version: 12.0.0
 
 # Shaping the work
 
@@ -25,9 +25,7 @@ Version: 11.10.0
 
 - Record a number goal's new primary-signal figure with `goals` `record_measurement`: its `note` saying where it comes from, and its `sources` when a record holds it. A number goal is judged from that figure, never from its done tasks.
 - A goal names one destination everyone involved shares: a change to reach ("Reach 50 active accounts") or something delivered ("Online payment is live"), never an activity. Never split it into targets per person: those do not move people whose work is interlocked. A part judged on its own can have its own goal, as "Advising on goals and how work is arranged" says.
-- Say in `success_criterion` how the goal will be judged met: one to three signals, one of them primary, readable while the work runs and not only on the closing day.
-- Say in the goal's own `rationale`, never only on a linked stream, why the goal matters now. Give a goal a `deadline` only when the date is real, and then say in `rationale` why that date too.
-- For outcome and learning targets, `goal_scope`, `guardrails` and `stop_condition`, see [Goal fields](references/goal-structures.md#goal-fields).
+- For `success_criterion`, `rationale`, `deadline`, outcome and learning targets, `goal_scope`, `guardrails` and `stop_condition`, see [Goal fields](references/goal-structures.md#goal-fields).
 - For a team-chosen order between goals, record it in each goal's `description` and read those descriptions before proposing cross-goal order ([Orders the user chooses](references/chosen-orders.md#orders-the-user-chooses)).
 - When part of one goal serves part of another goal of the organization, link them with `goals` `link_goal`; a goal may serve several goals or none. When a goal changes, closes or is dropped, check that its links still hold.
 - Once a goal not yet closed is the primary goal of streams and none of them is active or paused, propose closing it to the user, with the outcome they name.
@@ -79,11 +77,19 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 
 # When an effort ends or changes shape
 
+- When an active finite stream has no open task, subtasks included, check its **Definition of Success**:
+  - Gaps remain: add the missing tasks and update the stream with `work_streams` `set_status`.
+  - Met: draft its Closing Report (`closing_line` and `closing_note`) from `build_context(mode: "work_stream", job: "close")`, propose closing it to the user, and wait for their yes.
+- Archiving a stream is separate from `status` (`active`, `paused`, `completed`, `cancelled`): `work_streams` `update` with `is_archived: true` shelves a stream while keeping its `status`, and `is_archived: false` unarchives it.
+- At goal close or a Pad update, archive each `completed` or `cancelled` stream whose goals are all closed or absent with `work_streams(action: "update", is_archived: true)`, and name the archived streams in one line noting they can be unarchived.
+  - Skip any stream whose latest update says it is kept on purpose, and any whose update or active waiters could not be read.
+  - Skip any `cancelled` stream with an active or paused `depends_on` waiter, and surface that waiter as a blocker instead.
+- Never archive a `completed` stream under an open goal without the user's yes. Once it has been quiet for at least 30 days, propose archiving it and wait for their yes.
 - When the user keeps on purpose a stream that looks finished or idle, write that in its update, and why when they say.
 - When the user keeps a stream open for named work to come, create or reuse the task for that work now, in that stream unless it needs a stream of its own, and record what brings it back as the kernel's **Later** says.
 - When you propose what happens to each task of a stream you are about to delete, archive, cancel or complete, give each task's fate (finished, changed, cancelled, archived, trashed, moved to another stream, or kept with no stream, under the goal it serves) and why.
 - Also run the kernel's **Stream check** when a result, a decision, a page edit or a new stream changes a fact that one or more active or paused streams rely on.
-- Also check a stream when it is paused, completed, cancelled or archived. Once it is no longer open, this stream check covers only its links to review.
+- Also check an open stream when it is paused, completed, cancelled or archived; once it is no longer open, this stream check covers only its links to review. Shelving an already-closed stream with `is_archived: true` re-flags no links, so skip this check.
 - Check each stream concerned once before dependent work continues, even when a batch changes several of its tasks. For a move, check both the stream it left and the one it joined.
 - Run the check in three steps:
   1. Read only its Definition of Success and, for each open top-level task, its title, one-liner, status, phase, status line and the rationale of its dependencies, and its links to other streams marked to review; open a task's description only where the check touches it.
@@ -108,17 +114,7 @@ Before proposing a costly test, weigh what a mistake would do before correction 
 
 Octopad imposes no test: you decide whether one is needed, under the person's own instructions. When one is chosen, run nothing before the person confirms its fields:
 
-1. Write these fields, show them to the person and ask them in that message to confirm them, unless they already confirmed these exact fields. When a field changes, show them again: a confirmation of anything else does not count.
-   - **Decision:** the observable result and its threshold, and what you do on pass, on fail (step 4) and on an inconclusive result.
-   - **Method and ceiling:**
-     - the cheapest method able to establish that result, and why each cheaper one cannot; treat the method the person suggests as one option, not the brief;
-     - the smallest series that could change the decision: a large expected effect needs few runs, and distinct real cases come before repeats of one; never claim how often something happens from one AI run (it shows only that it can);
-     - a numeric ceiling on runs, retries and grading included, and for AI runs on the tokens they may use, counting the context each run reloads and their output; say so when nothing can stop the runs at that token ceiling;
-     - a stop rule, set before the first result; at the ceiling, stop, report and leave any extension to the person;
-     - the model the question is about, kept; every other agent on the smallest model that does its job.
-   - **Proof:**
-     - a known failing case the test must catch and a sound case it must pass;
-     - after the runs, every attempt, aborted ones included, reconciled with its traces, and what it changed, restored and checked.
+1. Write the **Decision**, **Method and ceiling** and **Proof** fields ([Costly test fields](references/test-tasks.md#costly-test-fields)), show them to the person and ask them in that message to confirm them, unless they already confirmed these exact fields. When a field changes, show them again: a confirmation of anything else does not count.
 2. Once they confirm, or when the person's own instructions ask for this test, create it as its own task with these fields in it, as Shaping the work says.
 3. Before its first run, confirm that the revision it needs is deployed.
 4. On fail, set the test task `todo` depending on the task at fault, adding that dependency if missing, and send the task at fault back to `in_progress`. Reserve `blocked` for an outside wait. A leaf whose What covers the fix carries it, and the fix's pull request names that leaf.

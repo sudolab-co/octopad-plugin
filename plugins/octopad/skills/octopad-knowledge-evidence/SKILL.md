@@ -2,7 +2,7 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or a reference page on how a system is built. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.6.0
+Version: 6.0.0
 
 # Where knowledge is written
 
@@ -86,7 +86,7 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
 - Once an effort ended with no open work relying on it, also reverse each decision that only steered how it ran, such as its plan, order, method, test setup, dates or definition of success. Leave active a choice about what the effort delivered.
 - When a clause of a decision you would reverse still binds, put it in a new decision that supersedes this one instead.
 - Treat age, similarity and finished work as reasons to check an item, never alone as reasons to change or remove it.
-- When a stream is completed, archived or cancelled, unless it was archived to resume as its tracker says:
+- When an open stream is completed, cancelled or archived, settle its knowledge below. Skip this sweep when the stream was archived to resume as its tracker says, or when shelving an already-closed stream with `is_archived: true`:
   1. Find its open questions, risks and steering decisions: `knowledge` `list` with `stream_filter`, per kind, then a `search` for unscoped ones about it.
   2. Settle the questions and risks, and reverse those steering decisions as the rule for ended efforts above says.
 - Delete only an item that never belonged: an approval, a tooling note, or a copy of a page or of another item in the same workspace. Update, answer, mitigate, supersede or reverse an item that was once true.
