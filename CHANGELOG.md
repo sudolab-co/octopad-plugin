@@ -1,5 +1,9 @@
 # Changelog
 
+## 52.0.0 - Unreleased
+
+- `octopad-pad-update` 3.0.0, `octopad-pad` 17.0.0, `octopad-session` 52.0.0: switch Pad updates to the incremental circuit (kernel 4.66.0). `octopad-pad-update` delegates daily and manual Pad updates to a background sub-agent in Claude Code and Antigravity, evolves Priorities from delta `pad` `context` (with `full: true` fallback) and saves via `patch` with server-assigned short item `id`s, omits per-sentence `prompt` on Priorities (keeping `alert.prompt`), and batches post-save task-link review up to 50 edges per workspace. `octopad-pad` moves "what to work on" into `# Briefing` using `## Priorities` (retiring `aggregate_tasks` view `focus`) and drops obsolete whole-read steps in `proposing-priorities.md`. Major bump: `patch` and `full` rely on companion server changes not yet in production. All four distributions move to 52.0.0.
+
 ## 51.8.0 - 2026-12-23
 
 - `octopad-planning-and-work-design` 11.10.0, `octopad-session` 51.8.0: align stream creation and stream-impact rules with the 2-level connected-stream server checks (kernel 4.65.0). When a new stream replaces or narrows an existing active or paused stream, check its open tasks and update, pause or propose closing it instead of leaving both running; broaden the Stream check trigger to cover page edits and new streams affecting one or more active or paused streams, and broaden the skill description to match. Minor bump: the skill gains a rule and broader trigger. All four distributions move to 51.8.0.

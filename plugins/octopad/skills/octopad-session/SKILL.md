@@ -2,7 +2,7 @@
 name: octopad-session
 description: "Use first when the user asks for Octopad or onboarding, and as soon as the conversation concerns something the user organizes or follows over time, at work or in their own life (a company, a project, a product, code, customers, a team, plans, or their own affairs: paperwork, a move, a household), even if they never name Octopad. Asked to work on an Octopad task or stream, send the start brief before opening this skill or calling any tool, in the user's language, one short sentence per line (why the work is needed, what you'll do, how in 5 steps at most, what they'll have at the end, and Good to know when needed), then start unless Octopad asks to confirm. Also use before you start, propose or write a handoff for another session. Loads their workspace's context and method. A sub-agent opens it only when its brief grants Octopad access."
 ---
-Version: 51.8.0
+Version: 52.0.0
 
 # Start an Octopad plugin session
 

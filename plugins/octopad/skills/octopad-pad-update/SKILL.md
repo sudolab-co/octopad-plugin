@@ -2,7 +2,7 @@
 name: octopad-pad-update
 description: "Use when start_session says the Pad is due or not checked; the user asks to update their Pad; the user wants Priorities, the page of their Pad, to show something else or less of something; or you are about to write Priorities or add a source outside Octopad to it. Not for their list of priorities, notes or reminders (octopad-pad), a shared page, or a one-off desktop view. Only where pad is offered."
 ---
-Version: 2.1.0
+Version: 3.0.0
 
 # Update the Pad's page
 
@@ -18,15 +18,26 @@ Only these writes need no confirmation: one the person's own words ask for, and 
 
 Follow these steps when `start_session`'s line has you update the Pad, or the person asks to update it, even when it is not due.
 
-When `start_session` has you launch a sub-agent for this update, only that sub-agent follows these steps, and you tell the person only what `start_session`'s line says. That sub-agent calls no `start_session`, asks nothing, saves no priority change, and returns only what **Tell the person** names for a sub-agent run.
+When `start_session` has you launch a sub-agent for this update, or the user asks in Claude Code or Antigravity to update their Pad, launch one isolated background sub-agent:
+- Brief it that `start_session` or the user asked for this Pad update in this workspace, with their language.
+  - Claude Code: Opus at medium effort with `run_in_background: true`. Antigravity: `invoke_subagent` (`TypeName: "self"`, `Model: "inherit"`, or a stronger exact model name if this session uses a weak model) and tell it to return its result with `send_message`.
+- On a manual request, show the Desktop first (`desktop` `open`) when you have a browser tool or browser sub-agent, tell the person in one warm line that you are updating their Pad, then relay what it returns. On a `start_session` update, tell them only what `start_session`'s line says.
+- Only that sub-agent follows steps 1 to 7; it calls no `start_session` or `desktop`, asks nothing, saves no priority, note or reminder change, and returns only what **Tell the person** names for a sub-agent run.
 
 1. Call `pad` `context`.
 2. Call `pad` `get` when you do not hold Priorities' content at the `revision` the brief lists.
-3. Write Priorities from the objects of its sections, what changed in them, the attention placed in it and what its instruction asks you to read (Write Priorities). Before you read a source outside Octopad (External sources), call `pad` `announce` once for it, with a `line` saying what you read and where: the person's Desktop shows it while the Pad updates.
-4. `save` with `expected_revision` (the `revision` the brief lists), `content` and the `through` as given; when nothing changed, the same save without `content`. When the `through` reads none (a source could not be read), save without `through`, the text saying what could not be read. When the instruction reads outside Octopad and the brief lacks "reads outside Octopad: yes", add `selection` {reads_outside: true} to that save.
+3. Evolve Priorities from its stored content (`get`, keeping item `id`s), changes, delta omission notes, cited-ref transitions, attention and its instruction (Write Priorities).
+   - If a delta lacks context you need, call `context` with `full: true`.
+   - Before you read a source outside Octopad (External sources), call `pad` `announce` once for it, with a `line` saying what you read and where: the person's Desktop shows it while the Pad updates.
+4. `save` with `expected_revision` (the `revision` the brief lists) and the `through` as given:
+   - Non-first write: prefer `patch` over full `content`, keeping omitted fields and `refs` (use `add_refs` / `remove_refs`). First write or full rewrite: send `content`. Nothing changed: send `through` alone.
+   - When the `through` reads none (a source could not be read), save without `through`, the text saying what could not be read.
+   - When the instruction reads outside Octopad and the brief lacks "reads outside Octopad: yes", add `selection` {reads_outside: true} to that save.
 5. After a save that wrote `content`, send the person one message as **Tell the person** below says.
 6. Then act on each goal line the result of the save gives, as it says: a missing update, a missing figure, a passed deadline. It never delays or blocks the save.
-7. Then handle each link `context` listed under "Task links to review on the person's tasks", as the signed line there says. In your final reply, name the tasks you corrected in one line. Leave out the links you only confirmed.
+7. After the save and the step 5 message (never before saving), handle each link `context` listed under "Task links to review on the person's tasks", as the signed line there says:
+   - Batch confirm and rewrite links per workspace with `tasks(action: "link_dependency", op: "add", kind: "link", edges: [...])` (up to 50 edges per call; `confirm: true` keeps the stored line, or set per-edge `rationale` to rewrite). Send removals in a separate `op: "remove"` call.
+   - In your final reply (or the sub-agent return), name only the tasks you corrected in one line. Leave out links you only confirmed.
 
 - Attention `context` serves outside every priority belongs to the `outside` section: weigh it like the rest.
 - A `get` showing a newer `text_revision` than the brief's `revision`: another session saved first. If its `read_through` is not earlier than your `through`, leave it; otherwise call `context` and write it again.
@@ -53,7 +64,8 @@ After a save that wrote Priorities' content, send the person one message, in the
 - On their answer, start each session they choose, or give its prompt to paste where this client cannot start one, with this prompt, in their language, in place of the handoff `octopad-session` describes: "Use Octopad. Let's coordinate my priority "<title>", in the organization <name> (id <id>). First read my Pad with `pad` `get`: this priority is the section <key>. Tell me in a few lines where it stands and what changed since the Pad was written, and list the points we will cover. Take them with me one at a time, starting with what needs my decision. Settle here what takes one decision. For a point that takes more, start a session dedicated to it, with its task in Octopad, or give me its prompt to paste where you cannot start one. Then go to the next point."
   - For On your radar, the prompt says "everything under On your radar" for "my priority "<title>"", "it is all in the section `outside`" for "this priority is the section <key>", and "list its groups and points. Take its groups in order with me, one point at a time" for "list the points we will cover. Take them with me one at a time, starting with what needs my decision".
 - Say which came first in one line when no fact settled competing items, or `context` left a weighed move unattributed. Then resume their request.
-- **Sub-agent run:** send the person no message; return only whether Priorities was saved, the message this section describes, drafted in the person's language, the section key of each session it offers, any priority proposal, any goal figure or passed deadline ask, and task-link notes.
+- **Sub-agent run:** send the person no message, and draft the message this section describes in their language. Finish step 7 after the save.
+  - Return only: whether Priorities was saved, that drafted message, each offered session's section key, any priority proposal, any goal figure or passed deadline ask, and task-link notes.
 
 # Route a correction
 

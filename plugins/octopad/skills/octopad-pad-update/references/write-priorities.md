@@ -4,14 +4,16 @@
 
 - Write for the person alone, in words they use, not builder jargon, as their own AI in the first person ("I merged here…"): never "your AI", and never Octopad as the one who acts.
 - Write in the first language that applies: the instruction's `guidance`, the person's language in chat or the sub-agent brief, their Pad, priorities and tasks, or the brief's `ui_language`. Keep the page's existing language when their message is language-neutral.
-- Evolve the current content: keep what the brief or a live read still confirms, fold in each change that matters, drop what no longer holds, such as a need whose task closed.
+- Evolve the current content using `patch` on non-first writes (full `content` on a first write):
+  - keep items the brief, a delta's omission note or a live read still confirms, and fold in new attention and cited-ref transitions;
+  - drop items that no longer hold, such as a need whose task closed.
 - Weigh before you write:
   - Read together everything that calls the person: asks, dates that arrive (start and due), whom each one blocks, what got unblocked, what they moved themselves lately, their priorities in their order, with the intent and logic each one gives, and their goals.
   - Weigh the effect of each against those priorities and goals, and decide what comes first in each section and why: the person should not have to sort the Pad themselves.
   - Weigh what they moved themselves with what others ask: `context` names who wrote a status line or a stream's report and who else changed a task they hold, never who changed a task's status, so credit them with no change it attributes to no one.
   - Never put first work that waits on a prerequisite or is blocked; a prerequisite someone else holds is something to arrange with them, not a go.
   - A start date is not a deadline: never mark it `risk` as late, and rank it below overdue work and handoffs.
-  - When `context` marks a task `start day reached, ready`, propose starting it or moving its start date as `unblocked`, with `detail` and `prompt`, inside its priority section or `outside`.
+  - When `context` marks a task `start day reached, ready`, propose starting it or moving its start date as `unblocked`, with `detail`, inside its priority section or `outside`.
   - When `context` marks a task `start day reached, not ready:`, do not propose starting it; leave it unmarked and say what holds it up.
 - Citing: put a waiting item's task in the `refs` of the sentence that speaks of it, so the item shows under that sentence. Lesser asks may share one sentence that cites each task.
 - Sentences: short and complete. Put each object it speaks of in `refs`, by the id the brief or a read gave, and never its name, state or progress figures: its row shows them live. A count names its tasks in `refs`, or drops the number. Write a date in the words their language uses, such as "10 December", with the year only when it is not this year; never "today", "tomorrow" or "2026-12-10".
@@ -20,7 +22,7 @@
   - `correction` only when evidence shows a claim of an earlier Pad was wrong when written, the sentence saying which and why, its evidence in `refs`, and never in `outside`. A state that has since changed is news, not a correction.
   - Never mark work that merely finished, or a claim you have not checked.
   - Write each `sentence.text` as one plain sentence with no bold markup; put extra context in `detail` so the info pop-up and follow-up session carry it.
-  - For a `needs_you` or `unblocked` sentence, state what the person does (approve, answer, decide between, start), never only announce it. Cite its tasks in `refs`, put its reason in `detail`, and write `prompt` in their voice naming each task by title so one coordination session can take the section's steps one at a time.
+  - For a `needs_you` or `unblocked` sentence, state what the person does (approve, answer, decide between, start), never only announce it. Cite its tasks in `refs` and put its reason in `detail`; omit `prompt` (one coordination session covers the section).
 - A change to their list: never put a priority proposal in the page; instead propose priority changes in the conversation, as the `octopad-pad` skill, section "Priorities", says. An update sub-agent returns each proposal to the main session.
 - `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; finished streams go in `outside`.
 - Live blocks and charts, data charts included:
@@ -53,16 +55,15 @@ In this order:
   - `watch`: omit when clean. Otherwise write one short line only for real blockers, overdue deadlines that threaten delivery, risks or brief corrections, weaving relevant priority notes or reminders in context.
   - Omit `tldr` on priority sections when `stands` and `remains` carry the summary, and write no `Next:` summary line: `sentences` holds the follow-up steps directly.
   - Fold overdue work and upcoming dates for this priority into `stands`, `remains`, `watch` and `sentences` rather than a separate section.
-  - `sentences` (collapsed under Next steps and bundled into Start session): what waits on them (`needs_you`), what is late (`risk`), and ready work (`unblocked`), each one plain sentence with its why in `detail`, cited tasks in `refs`, and guidance in `prompt`.
-  - Write each `prompt` in the person's voice naming every task by title. Use `unblocked` only for ready tasks (to do, or blocked with no reason, every dependency done, unassigned or theirs).
+  - `sentences` (collapsed under Next steps and bundled into Start session): what waits on them (`needs_you`), what is late (`risk`), and ready work (`unblocked`), each one plain sentence with its why in `detail` and cited tasks in `refs`; omit `prompt`.
+  - Use `unblocked` only for ready tasks (to do, or blocked with no reason, every dependency done, unassigned or theirs).
 - `outside` section (shown as On your radar): work outside every priority that calls the person.
   - Write its `sentences` group by group, in the order the person should take them: the page shows each `group` as a titled section of bullets in that order, with one Start session for them all.
   - `group`: the section's title, on each marked sentence. Use 1 to 4 groups, each titled in 2 to 4 words of the user's language.
   - Title each group after what the person does, every label in the same form, such as "To answer", "To close or move", "To check" or "To start", never after a workspace or an urgency level.
-  - Cover overdue items (`risk`), what they decide (`needs_you`) and ready work (`unblocked`), each with `detail` and `prompt`.
+  - Cover overdue items (`risk`), what they decide (`needs_you`) and ready work (`unblocked`), each with `detail`; omit `prompt`.
   - Write a due reminder, or an off-priority note that matters now, as a sentence too, marked `needs_you` when they must act.
   - Put unmarked sentences last, without `group`: what can wait or asks nothing shows under Good to know.
   - Write no `tldr`: the page does not show one here, and `start_session` serves the `needs_you` and `risk` sentences under their groups.
-  - Finished streams: when `context` lists completed or cancelled streams whose goals are all closed, or with no goal, add one `needs_you` sentence citing them, its `detail` saying why each looks done, and its `prompt` starting a session that archives what should be archived.
-    - Add to that `prompt`: "For each stream the person keeps, record in its update with `work_streams` `set_status` that they keep it, and why when they say."
+  - Finished streams: when `context` lists completed or cancelled streams whose goals are all closed, or with no goal, add one `needs_you` sentence citing them, its `detail` saying why each looks done and that keeping one records it in the stream's update with `work_streams` `set_status`.
     - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read, say so and propose nothing for it.

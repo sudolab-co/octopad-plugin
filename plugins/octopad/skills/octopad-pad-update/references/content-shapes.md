@@ -13,6 +13,29 @@ Illustrative shapes, not defaults: take ids and choices from the person's reques
 
 ## A save
 
+Incremental update on a non-first write (preferred):
+
+```json
+{
+  "action": "save",
+  "expected_revision": 12,
+  "patch": {
+    "sections": [
+      {
+        "key": "theme:3f9a1c27",
+        "stands": {
+          "upsert": [ { "id": "s1", "text": "Build passed review; store assets are next.", "add_refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444445" } ] } ]
+        },
+        "sentences": { "remove": [ "n2" ] }
+      }
+    ]
+  },
+  "through": "<the through the context gave>"
+}
+```
+
+First write or full rewrite:
+
 ```json
 { "action": "save", "expected_revision": 12, "content": { "sections": [ … ] }, "through": "<the through the context gave>" }
 ```
@@ -45,18 +68,18 @@ An instruction the person sets, here with a read outside Octopad:
       "watch": "Pricing decision holds the store submission since 12 November.",
       "sentences": [
         { "mark": "needs_you", "text": "Answer the pricing question so the store listing can go out.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444444" } ],
-          "detail": "Waiting since 12 November; the store listing needs the price.", "prompt": "Open \"Set the Atlas price\" and walk me through the two options so I can answer." },
+          "detail": "Waiting since 12 November; the store listing needs the price." },
         { "mark": "unblocked", "text": "Start the store screenshots and the release notes.", "refs": [ { "kind": "task", "id": "44444444-4444-4444-8444-444444444445" }, { "kind": "task", "id": "44444444-4444-4444-8444-444444444446" } ],
-          "detail": "Both are ready since the build passed review.", "prompt": "Start \"Make the store screenshots\" and \"Write the release notes\" and show me each draft." }
+          "detail": "Both are ready since the build passed review." }
       ]
     },
     {
       "key": "outside",
       "sentences": [
         { "group": "To close or move", "mark": "risk", "text": "Move or close the two late tasks.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555553" }, { "kind": "task", "id": "55555555-5555-4555-8555-555555555554" } ],
-          "detail": "They were due on 2 October and 20 October.", "prompt": "Show me my two late tasks and help me move, drop the date of, or close each one." },
+          "detail": "They were due on 2 October and 20 October." },
         { "group": "To publish", "mark": "unblocked", "text": "Publish the updated pricing page copy.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555555" } ],
-          "detail": "Review finished on 19 October.", "prompt": "Open \"Publish updated pricing page copy\" and prepare the release." },
+          "detail": "Review finished on 19 October." },
         { "text": "The newsletter draft can wait.", "refs": [ { "kind": "task", "id": "55555555-5555-4555-8555-555555555556" } ] }
       ]
     }

@@ -2,7 +2,7 @@
 name: octopad-pad
 description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; you agree new work with them that none of their priorities serves; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a session opens with no precise ask; orientation shows partial Pad data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for writing the Pad's page, Priorities (octopad-pad-update), shared pages or one-off desktop views. Only where pad is offered."
 ---
-Version: 16.2.1
+Version: 17.0.0
 
 # The Pad
 
@@ -50,8 +50,6 @@ In doubt, write nothing. Capture examples: [what to write](references/capture-ex
 - Asked where a note or reminder is or how to see their priorities, point to Priorities on their Pad: a priority's notes show in its info pop-up, while notes and reminders feed the brief in context. Read, list or edit them here when asked.
 - Call them priorities, notes and reminders; give the document no product name.
 - Never ask them to tidy, rank or check their notes and reminders beyond Review's one question a day; the questions Reminders, Older entries and Retire and recover call for are apart.
-- Asked what to work on, read their work with `aggregate_tasks` view `focus`. Combine it with their priorities in order and explain the recommendation, naming where it goes against the order their goals' descriptions record or a stream's wait.
-- With no priorities, your proposal (Priorities) is that answer.
 - Check an entry's references before building on it, and say when a request touches it. Repeat no merged pull request or finished task as a next step; keep unsettled intent.
 - Asked where things stood, answer from the tasks and their records, keeping active entries apart from what history recovers, which is not current intent.
 
@@ -157,18 +155,22 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 
 # Briefing
 
-Priorities is the daily briefing: when the Pad is due, the `octopad-pad-update` skill, section "Update the Pad", writes it, and no other automatic briefing follows. When the user asks to organize their work, follow the `octopad-planning-and-work-design` skill, section "Advising on goals and how work is arranged", and weigh their priorities, in order.
+When the user asks what to work on or to organize their work, or a conversation opens with no precise ask, answer with a short report in their priorities' order:
+
+1. Use `## Priorities` as `start_session` served it, once any Pad update `start_session` asks for first is done.
+   - **No `Published:` line** in `## Priorities`: call `aggregate_tasks(assigned_to: "me", view: "list")`; its order, by due date, ranks nothing.
+2. Report, not an inventory:
+   - their first three priorities, each with where it stands, what remains, who waits on them and any watch line from `## Priorities` (note briefly when a priority has no summary yet);
+   - what waits on them outside their priorities under `On your radar` (open handoffs with who handed each, overdue items, reviews they owe, and who waits on their tasks);
+   - at most one note of theirs when it changes what they do, and at most one proposal (Priorities). Never reorder their priorities yourself.
+   - With no priorities: what waits on them, then the priorities you propose (Priorities).
+3. Read more only past the third priority, for next steps `## Priorities` omits, or when asked: `pad` `get`, or `build_context` on its stream or goal.
+   - Before proposing a goal-order change, read the goals' descriptions with `build_context(mode: "goal")`.
+- Right after a Pad update, `octopad-pad-update` ("Tell the person") covers the opening report once; no second automatic briefing follows.
+- When the user asks to organize their work, also follow `octopad-planning-and-work-design`, section "Advising on goals and how work is arranged", weighing their priorities in order.
 
 
 # Older entries
 
-Convert older blocks orientation names, or a reminder waiting on a date or event, once in the first main session that meets them, after answering its first request. Convert each entry below once, in one save of its own whose reason names each entry and its outcome, then say what changed in one line. If a step fails, keep the entry as it was.
-
-- A recognizable idea for later in `open_loops` or `context_gaps` follows the kernel's **Ideas for later** route, not the note conversion below: product behavior goes to its Product Spec; other ideas become `on_hold` tasks tagged `idea`, without a date. Keep its unique context.
-  - Apply Retire and recover's audience and destination checks before promoting private content. When the request does not authorize that content and audience, keep the entry and ask; retire it only after reading its destination back.
-- Other `open_loops` or `context_gaps` entries: what passes What to write becomes a note. Progress, history and what the work's records already hold are dropped. In doubt, it becomes a note.
-- A reminder that waits on a date or an event: when a task already carries that wait (its due date, a dependency, its blocked reason), retire the reminder. Otherwise keep it, list such reminders in one line with the task each calls for, and create those tasks only on the user's yes, in a workspace only they read when the reminder is private. Retire each reminder once its task reads back.
-- A note without `exit:` gets one.
-- A `### Focus themes` entry is the Priorities list under its former name, and may carry `currently on:` parts, `moved <date>:` notes or a separate entry for the user's call on work order. Rewrite them into one `### Priorities` entry: keep each name, the order, the `entry_id:`, the refs, any deadline, the user's intent, reason and logic, and any mark that a `why:` is your proposal. Fold a work-order call into the order and the `why:` it concerns, its end condition included. Drop progress and dated AI notes.
-- When both a Priorities and a Focus themes entry hold lines, the user's word wins over an AI proposal, then the newer `by:` or `updated_by:` date. Never convert a malformed or unknown-format entry.
+Convert older blocks orientation names, or a reminder waiting on a date or event, once in the first main session that meets them, after answering its first request. Convert each entry once, in one save of its own whose reason names each entry and its outcome, then say what changed in one line. If a step fails, keep the entry as it was. Follow [Converting older entries](references/older-entries.md#converting-older-entries).
 

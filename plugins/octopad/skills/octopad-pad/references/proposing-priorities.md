@@ -2,8 +2,7 @@
 
 ## Propose from their work
 
-- Propose from the lines Priorities serves ("Their work, read now, to propose priorities from") when they name the goals that hold their work: no other read is needed, except the two below.
-- Open the whole read with one of the calls those lines name, for what they lack: the streams of work that reaches no goal, and each reference's id before the save.
+- Propose from the lines Priorities serves ("Their work, read now, to propose priorities from"): each carries the ids of the goals, streams and tasks it names, and no other read is needed.
 - Read a stream's **Definition of Success** before you propose its result as a priority.
 - Without those lines, or when they say their work could not be read, read the work they do, own or wait on.
 - Propose once their open work sits in at least one stream or under a goal, or holds at least 3 tasks on one subject; with less, ask instead (Ask once).
@@ -14,7 +13,7 @@
 - Tasks created by them are often their AI's writing: never read them as what they want.
 - A goal marked priority that none of their work reaches is the team's direction, not a priority of theirs.
 - Put first a priority under a goal marked priority, then one that holds work someone else waits on or a date passed or near, then the others by the work they finished lately, not by the lines' order.
-  - The lines count waits and dates over all their work, not per priority: never open the whole read for this, and move a priority up for them only when a read you already hold ties them to it.
+  - Each wait and date line names its task's stream: count it for the priority whose work holds that stream.
   - A task's place in a delivery order ranks nothing.
   - Put a priority after the one whose stream its own stream waits on, and say so in its reason.
 - The proposal holds three parts, in the shape the Priorities entry will hold, plus one line when a line says something is unknown or not read now, and nothing else (a line another rule of the skill calls for, such as Older entries or Review, follows it):
@@ -22,7 +21,9 @@
   2. the numbered list, each line the result it names, in their terms, its one reason and the goals, streams or key task it rests on, by name, with no id or tool, field or status name;
   3. one question: save them as they are, or change them? Omit this question where `pad`'s text says `proposal: true` asks the user, and save with `proposal: true` right after saying parts 1 and 2.
 - The reason is drawn from the facts, in plain words, and stays true while the priority holds, such as the result it serves or the team's priority mark: never a count, a wait, a date or a status. The one wait it may state is that it follows the priority whose stream its own waits on.
-- On their yes (or when `pad`'s text says `proposal: true` asks the user, passing `proposal: true`), read their document with `pad` `notes_get`, take each reference's full id from the whole read of their work, and save the lines you propose (or those they accepted), in the order shown, in the entry format: the name, `why:` with that reason marked as your proposal from their work, not their stated reason, and `refs:` with the goals, streams or key task shown.
+- On their yes (or when `pad`'s text says `proposal: true` asks the user, passing `proposal: true`), read their document with `pad` `notes_get`, and save the lines you propose (or those they accepted), in the order shown, in the entry format:
+  - the name, and `why:` with that reason marked as your proposal from their work, not their stated reason;
+  - `refs:` with the goals, streams or key task shown, each with its full id from the lines or reads you proposed from.
 - Invent neither work nor intent. Save only what they accept and as they amend it, then use the saved priorities at once.
 
 ## Ask once
