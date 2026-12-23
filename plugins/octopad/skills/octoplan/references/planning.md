@@ -16,11 +16,15 @@
 - Read the stream, its tasks and the sources first, and settle yourself what they settle. Ask only about choices costly to change later, one question at a time, stating reasonable assumptions. Never make the user design the implementation.
 - When the outcome names a population (every user, AI client, platform or plan), list its variants and give each a task, a measurement or a named limit; a task covering only some names them.
 
-Get the user's explicit confirmation of a brief scaled to the work. Under `**Step 1 of 3: Brief**`, tell them in plain words, in a few lines:
-- what agents will deliver, for whom and why;
-- what they will have at the end, and how it will be checked;
-- what stays out and what must not break;
-- the assumptions that could change the result, and the known consequences.
+Get the user's explicit confirmation of a brief scaled to the work:
+- **When the Desktop is open** ([What the user reads](../SKILL.md#what-the-user-reads)):
+  - Post `desktop` `report` before replying with `run: { step: "brief", mode: null, state: "waiting_on_you" }` and `brief` (`objective`, `scope`, `guardrails`, optional `footer`).
+  - Omit `**Step 1 of 3: Brief**` and the full brief sheet in chat; give only a concise plain-language synthesis, the assumptions that could change the result and the known consequences.
+- **When the Desktop is closed or unavailable, or before a stream exists:** under `**Step 1 of 3: Brief**`, tell them in plain words, in a few lines:
+  - what agents will deliver, for whom and why;
+  - what they will have at the end, and how it will be checked;
+  - what stays out and what must not break;
+  - the assumptions that could change the result, and the known consequences.
 
 End with one direct question.
 
@@ -75,6 +79,8 @@ Routes:
 
 ## Review the draft
 
+When the Desktop is open ([What the user reads](../SKILL.md#what-the-user-reads)), post `desktop` `report` with `run: { step: "plan", mode: null, state: "running" }` while drafting and reviewing. Include `reviewers` (`job`, `state`) while reviewers run, updating each to `"done"` as it finishes.
+
 Before writing anything into Octopad, give the whole draft to fresh reviewers under [Review](../SKILL.md#review), at your profile's plan review route. Include the brief, sources, effects, target's rules and "Do not call Octopad." Ask them to attack missing work, a simpler cut, unit size, shared choices, dependencies, false-passing checks, routes, `Review`, effects and consent against the user's request, and what finishes if the user leaves after agreeing.
 
 It answers `PASS`, `REVISE` with findings, or a question only the user can answer. Apply the findings; one that changes the brief goes back to the user. Run no second round.
@@ -86,6 +92,11 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
 
 ## Propose delivery
 
+- **When the Desktop is open** ([What the user reads](../SKILL.md#what-the-user-reads)):
+  - Post `desktop` `report` before replying with `run: { step: "plan", mode: null, state: "waiting_on_you" }` and `recommended_mode`. Omit `recommended_mode` to leave all three mode cards neutral.
+  - Omit `**Step 2 of 3: Plan**`, the numbered task list and the three mode definitions in chat, because the Desktop shows the tasks and the three mode cards. Keep the four bold sections below.
+- **When the Desktop is closed or unavailable:** use the full template below, including one-line definitions of the three modes (Full autonomy, Checkpoints, Step-by-step) under **Autonomy**.
+
 ```markdown
 **Step 2 of 3: Plan**
 
@@ -93,10 +104,10 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
 **What agents will do on their own** <each effect, its target and when; any Computer Use>
 **What can finish without you**
 **Where you are needed** <who does what, its trigger, what it blocks; or none>
-**Autonomy** <recommended mode, its trade-off, and one question: the mode and what agents may do without asking>
+**Autonomy** <three mode one-liners when the Desktop is closed; recommended mode, its trade-off, and one question: the mode and what agents may do without asking>
 ```
 
-- Right after the banner, name any immediate stop that prevents useful unattended work. Describe stops by their trigger, never by a time estimate.
+- Name any immediate stop that prevents useful unattended work first, right after the banner when one is shown. Describe stops by their trigger, never by a time estimate.
 - Add what your runtime profile asks you to say before the launch. When a mandate the user gave still covers the plan, ask only what is missing.
 
 ### Record the mandate

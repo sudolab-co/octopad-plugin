@@ -24,7 +24,7 @@
   - Write each `sentence.text` as one plain sentence with no bold markup; put extra context in `detail` so the info pop-up and follow-up session carry it.
   - For a `needs_you` or `unblocked` sentence, state what the person does (approve, answer, decide between, start), never only announce it. Cite its tasks in `refs` and put its reason in `detail`; omit `prompt` (one coordination session covers the section).
 - A change to their list: never put a priority proposal in the page; instead propose priority changes in the conversation, as the `octopad-pad` skill, section "Priorities", says. An update sub-agent returns each proposal to the main session.
-- `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; finished streams go in `outside`.
+- `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; streams needing the person's decision go in `outside`.
 - Live blocks and charts, data charts included:
   - Place one in a priority section on your own initiative when, for that section's content and news, it shows what text cannot, such as how many tasks are blocked; never to fill a section, nor because the page has none, nor when `guidance` declines charts. `outside` takes none.
   - Choose a chart's form by the kind of information: bars to rank groups, or when the groups overlap, as tags and goals do; a pie or donut to split one whole into exclusive parts; figures for one total (`group_by` none).
@@ -65,5 +65,10 @@ In this order:
   - Write a due reminder, or an off-priority note that matters now, as a sentence too, marked `needs_you` when they must act.
   - Put unmarked sentences last, without `group`: what can wait or asks nothing shows under Good to know.
   - Write no `tldr`: the page does not show one here, and `start_session` serves the `needs_you` and `risk` sentences under their groups.
-  - Finished streams: when `context` lists completed or cancelled streams whose goals are all closed, or with no goal, add one `needs_you` sentence citing them, its `detail` saying why each looks done and that keeping one records it in the stream's update with `work_streams` `set_status`.
-    - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read, say so and propose nothing for it.
+  - Active finite streams with no open task: when `context` lists them, add one `needs_you` sentence citing them, its `detail` saying no open tasks remain, to check each stream's Definition of Success and add missing tasks or propose closing it with a Closing Report, and that keeping one open records it in the stream's update with `work_streams` `set_status`.
+    - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read or is withheld, say so and propose nothing for it.
+  - Completed or cancelled streams whose goals are all closed or absent: archive eligible streams directly after saving Priorities ("Update the Pad", step 8) instead of putting them in `outside`.
+    - Skip archiving any stream whose latest update says it is kept on purpose, and any whose update or active waiters could not be read or checked; for an unreadable update or waiter read, say so and neither archive nor propose it.
+    - For a `cancelled` stream with active or paused `depends_on` waiters, skip archiving and add a `needs_you` sentence in `outside` citing the stream and its waiters, its `detail` naming them and saying to resolve those dependencies first.
+  - Completed streams under an open goal, quiet for at least 30 days: add one `needs_you` sentence citing them instead of archiving them yourself, its `detail` noting the 30-day quiet period, to confirm before calling `work_streams(action: "update", is_archived: true)`, and that keeping one records it in the stream's update with `work_streams` `set_status`.
+    - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read or is withheld, say so and propose nothing for it.

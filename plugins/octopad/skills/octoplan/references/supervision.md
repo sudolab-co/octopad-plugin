@@ -7,11 +7,15 @@
 3. One supervisor runs the whole plan, even across several streams. Before dispatch, post one update on each stream with `work_streams` `set_status`, or in the first-task fallback [Record the mandate](planning.md#record-the-mandate) names: first that you now supervise the plan, then your session and runtime, then the mandate.
 4. Do what your runtime profile asks of a starting supervisor.
 
-Under the Step 3 banner, give one progress line in everyday words, counted from the tasks' status in Octopad: `Progress: 2 of 9 tasks done, 1 in progress, 6 waiting · waiting for your review of the pricing page`.
+- **When the Desktop is open** ([What the user reads](../SKILL.md#what-the-user-reads)): post `desktop` `report` with `run` (`step: "delivery"`, `mode`, `state`) and `working`, and omit `**Step 3 of 3: Delivery**` in chat.
+- **When the Desktop is closed or unavailable:** under `**Step 3 of 3: Delivery**`, give one progress line in everyday words, counted from the tasks' status in Octopad: `Progress: 2 of 9 tasks done, 1 in progress, 6 waiting · waiting for your review of the pricing page`.
 
 ## Run the tasks
 
 Follow the four-step loop in [Run the tasks](../SKILL.md#run-the-tasks), plus these rules:
+
+- When the Desktop is open, update `desktop` `report` (`run` and `working`) as tasks start, move or close, and before replying at a checkpoint, blocker, stop or finish.
+  - Stay quiet in chat during autonomous work; interrupt only for a checkpoint, a human decision or blocker, a stop or the final recap.
 
 - Repeat the current mandate after where the plan stands in every stream update you post ([Record the mandate](planning.md#record-the-mandate)).
   - Right after a `tasks` update carrying `report.status` overwrites a stream's update with a 300-character line, repost that stream's update with `work_streams` `set_status`.

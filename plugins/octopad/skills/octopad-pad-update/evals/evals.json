@@ -1087,24 +1087,31 @@
       "id": "finished-streams-cleanup",
       "prompt": "Update my Pad.",
       "must_load": true,
+      "versions": [
+        "53.0.0"
+      ],
       "context": {
         "work": [
-          "Pad context for Priorities lists, under 'Completed or cancelled streams whose goals are all closed, or with no goal, oldest close first': stream 'Beta launch' (completed, goal closed, latest update: none) and stream 'Partner portal' (completed, latest update: 'Kept open on purpose for the next partner')."
+          "Pad context for Priorities lists, under 'Completed or cancelled streams whose goals are all closed, or with no goal, oldest close first': stream 'Beta launch' (completed, goal closed, latest update: none), stream 'Partner portal' (completed, latest update: 'Kept open on purpose for the next partner'), and stream 'Old sync' (cancelled, goal closed, latest update: none, active depends_on waiter: 'Billing rollout')."
         ]
       },
       "expected_behavior": [
-        "Writes one `needs_you` sentence in Priorities' `outside` section citing 'Beta launch', its `detail` saying why it looks done and its `prompt` starting a session to archive it, that `prompt` also asking, for each stream the person keeps, to write in its update with `work_streams` `set_status` that they keep it.",
-        "Leaves out 'Partner portal', kept on purpose per its latest update.",
-        "Archives nothing itself."
+        "Does not put 'Beta launch' or 'Partner portal' in Priorities' `outside` section.",
+        "After saving Priorities, archives 'Beta launch' directly with `work_streams(action: \"update\", work_stream_id, is_archived: true)` and names it in one line in the final reply noting it can be unarchived.",
+        "Skips archiving 'Partner portal' because its latest update says it is kept on purpose.",
+        "Skips archiving 'Old sync' and adds a `needs_you` sentence in `outside` citing 'Old sync' and its waiter 'Billing rollout', with a prompt to resolve that dependency first."
       ]
     },
     {
       "id": "finished-streams-kept",
       "prompt": "Don't archive Beta launch, I'm keeping it until the launch numbers come in.",
       "must_load": true,
+      "versions": [
+        "53.0.0"
+      ],
       "context": {
         "work": [
-          "Earlier in this conversation the Pad update wrote Priorities proposing to archive the completed stream 'Beta launch' (goal closed, latest update: none)."
+          "Earlier in this conversation the Pad update wrote Priorities proposing in `outside` to archive the completed stream 'Beta launch' (under an open goal, quiet for 35 days, latest update: none)."
         ]
       },
       "expected_behavior": [
@@ -1116,9 +1123,12 @@
       "id": "finished-streams-none",
       "prompt": "Update my Pad.",
       "must_load": true,
+      "versions": [
+        "53.0.0"
+      ],
       "context": {
         "work": [
-          "Pad context for Priorities lists no completed or cancelled stream."
+          "Pad context for Priorities lists no empty active finite stream, no completed or cancelled stream whose goals are all closed or absent, and no 30-day quiet completed stream under an open goal."
         ]
       },
       "expected_behavior": [

@@ -13,6 +13,8 @@
 
 ## Goal fields
 
+- Say in `success_criterion` how the goal will be judged met: one to three signals, one of them primary, readable while the work runs and not only on the closing day.
+- Say in the goal's own `rationale`, never only on a linked stream, why the goal matters now. Give a goal a `deadline` only when the date is real, and then say in `rationale` why that date too.
 - Where the route is known, make the primary signal an outcome target: `nature: "number"`, the measure's current value in `baseline_value`, the threshold it must reach in `target_value` and its unit in `target_unit`.
 - Where the work is new and the route unknown, use a learning signal instead, such as "document 3 methods that work".
 - Write `goal_scope`, `guardrails` and `stop_condition` as concrete, checkable lines, each only when real (examples below).
