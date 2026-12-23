@@ -1,50 +1,50 @@
 # Changelog
 
-## 51.8.0 - Unreleased
+## 51.8.0 - 2026-12-23
 
 - `octopad-planning-and-work-design` 11.10.0, `octopad-session` 51.8.0: align stream creation and stream-impact rules with the 2-level connected-stream server checks (kernel 4.65.0). When a new stream replaces or narrows an existing active or paused stream, check its open tasks and update, pause or propose closing it instead of leaving both running; broaden the Stream check trigger to cover page edits and new streams affecting one or more active or paused streams, and broaden the skill description to match. Minor bump: the skill gains a rule and broader trigger. All four distributions move to 51.8.0.
 
-## 51.7.0 - Unreleased
+## 51.7.0 - 2026-12-23
 
 - `octopad-session` 51.7.0: keeps the Turn-1 start brief firing on direct named tasks and streams across plugin clients that do not inject `OCTOPAD_INSTRUCTIONS` before Turn 1 (Antigravity, Codex, ChatGPT Work, Claude Chat, cold-start Claude Code) by adding the Turn-1 start-brief rule and concrete handoff trigger (`before you start, propose or write a handoff for another session`) to the skill description, adding step 1 (`Start an Octopad plugin session`) and the exact `## Start brief` form to the skill body, and having `Handing work to another session` copy that `"Start brief"` form directly (retiring the prose fallback).
 - Minor bump: `octopad-session` gains a Turn-1 start-brief rule, step and form. Paired with the companion server PR (`OCTOPAD_INSTRUCTIONS` stream coverage and pre-session handoff recall, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.7.0.
 
-## 51.6.0 - Unreleased
+## 51.6.0 - 2026-12-23
 
 - `octopad-planning-and-work-design` 11.9.0: distinguishes true non-goals in **What** from needed work left out of a task (including another member's step, which gets its own task instead of a non-goal sentence), and specifies that a step another member carries out as their own work is assigned to them (`# Shaping the work`).
 - Minor bump: `octopad-planning-and-work-design` tightens non-goal vs own-task guidance and assignment of another member's step. Paired with the companion server PR (kernel 4.64.0 `What a task leaves out` and `Working a task`, `TASK_DESCRIPTION_RULES_V3`, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.6.0.
 
-## 51.5.0 - Unreleased
+## 51.5.0 - 2026-12-23
 
 - `octopad-planning-and-work-design` 11.8.0: narrows two exclusive lines ("make no delivery offer" under "Laying out a plan" and "this stream check covers only its links to review" under "When an effort ends or changes shape") so they never suppress the server's priority-check directive after stream and goal writes; moves three rare ordering and dependency bullets verbatim from `# Shaping the work` to `references/chosen-orders.md#ordering-and-rare-dependencies` behind a pointer to keep `SKILL.md` comfortably inside the 18,000-character compaction window.
 - Minor bump: `octopad-planning-and-work-design` clarifies scope boundaries and moves rare ordering details to a reference. Paired with the companion server PR (signed top-of-receipt `PRIORITY_CHECK_DIRECTIVE`, conditional `padPrioritiesAfterWrite` kernel 4.63.0 line, `focusRefsReadWhole` fix, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.5.0.
 
-## 51.4.0 - Unreleased
+## 51.4.0 - 2026-12-23
 
 - `octoplan` 13.8.0: requires supervisors to verify before each dispatch or effect that each stream's latest update holds the current mandate and to repost it after any mid-delivery change or 300-character `report.status` overwrite; widens mid-delivery mandate updates to cover conditional standing grants and route or review changes (with no plan review), adds a mid-delivery review change rule and a one-line user confirmation after recording a change, distinguishes actions reserved to another person from confirmations owed to the current user alone under an explicit verified conditional grant, and requires repeating the current mandate on every stream update including finish and stop/handover.
 - Minor bump: `octoplan` gains mid-delivery mandate verification, repost and conditional-grant rules. Paired with the companion server PR (`plugin-version.ts`, rule registry and reason record). All four distributions move to 51.4.0.
 
-## 51.3.0 - Unreleased
+## 51.3.0 - 2026-12-23
 
 - `octopad-planning-and-work-design` 11.7.0: keeps work audits leading with a two- or three-line diagnosis and one recommendation instead of opening with counts, tables or itemized lists, closes the opt-out on diagnosis-first in the opening line of "Advising on goals and how work is arranged", orders settling diagnosis, direction and which streams stay, merge or retire ahead of per-task cleanup fates under "When an effort ends or changes shape", includes what went stale and why in Habit 1, and recalls saying in a few words what any stream mentioned holds.
 - Minor bump: `octopad-planning-and-work-design` gains audit reporting, staleness-diagnosis and stream-closure ordering rules. Paired with the companion server PR (`plugin-version.ts`, rule registry and reason record). All four distributions move to 51.3.0.
 
-## 51.2.1 - Unreleased
+## 51.2.1 - 2026-12-23
 
 - `desktop-pane/desktop-pane.sh`: ignores purely synthetic Claude Code `UserPromptSubmit` payloads (`<task-notification>`, `<system-reminder>`, `<ci-monitor-event>`, `<agent-message>`, and `<cross-session-message>` with its optional header) when no human text accompanies them, so background events neither clear `in_no_window` nor emit recalls or burn `MAX_RECALLS` (while human prompts prefixed by `<system-reminder>` still trigger recalls). Also clears the hidden-pane note when `show_pane(pane: "preview")` reports `"has no page open"` (including when `is_error` is true), stopping stale hidden-pane recalls after the built-in browser pane closes.
 - Patch bump: hook bug fixes only, same served words. All four distributions move to 51.2.1.
 
-## 51.2.0 - Unreleased
+## 51.2.0 - 2026-12-23
 
 - `octopad-knowledge-evidence` 5.6.0: tightens the Open Questions entry boundary (circumstantial or task-bound unknowns stay on the task, using `task_comments` with `respondent` to ask a workspace member, instead of creating a durable `knowledge` Question) and adds the post-answer lifecycle under "Keeping knowledge true" (answered Questions leave default AI search while staying readable through `include_archived: true` and `knowledge` `get`/`list`; in the same turn, promote a settled binding choice into a Decision or owning Product Spec update, or a durable truth into a Key Fact with source and date, linked to what it bears on, with no extra record needed if the question simply no longer applies).
 - Minor bump: `octopad-knowledge-evidence` gains entry-boundary and answer-promotion rules. Paired with the companion server PR (kernel 4.62.0, answered-question exclusion in default AI search, briefing open-Questions action cue and single-stream semantic slot, answered-question receipt nudge, `plugin-version.ts`). All four distributions move to 51.2.0.
 
-## 51.1.0 - Unreleased
+## 51.1.0 - 2026-12-23
 
 - `octopad-pad-update` 2.1.0: the message at the end of a Pad update stays high-level, with no bullet lists under priorities or On your radar (1 to 2 sentences per priority with what moved and what the session settles or unblocks, and 1 to 2 sentences for On your radar with the most urgent item and the volume of the rest by action). Launched coordination sessions now list the points or groups they will cover before walking through them one at a time. On clients that cannot start a session, the closing message asks which session prompts to provide and mentions the Pad's Start session keys instead of appending every prompt at the end.
 - Minor bump: `octopad-pad-update` changes how Pad updates close and how coordination sessions open. Paired with the companion server PR (`plugin-version.ts`, Desktop Start session prompts, rule registry and reason record). All four distributions move to 51.1.0.
 
-## 51.0.0 - Unreleased
+## 51.0.0 - 2026-12-23
 
 - Custom Smart Reports are removed. The Pad has one page, Priorities, which the AI writes and keeps up to date as before: the daily update, On your radar, sources outside Octopad. The AI no longer offers, creates, updates or removes any other page there. `octopad-smart-reports` becomes `octopad-pad-update` 2.0.0: "Update the due tabs" becomes "Update the Pad", "When to write Priorities" keeps the rule on which writes need no confirmation, "Create a Smart Report" goes, and "Route a correction" and "External sources" speak of Priorities alone. Its references become `write-priorities.md` and `content-shapes.md`. The eval cases on other pages and their fixtures leave with the feature; none of the kept cases has run on this version.
 - `octopad-pad` 16.2.1: its pointers name the new skill and section.
