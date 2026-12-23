@@ -2,19 +2,19 @@
 name: octopad-knowledge-evidence
 description: "Use when a conversation surfaces something someone outside the current task or conversation will need: a decision, a key fact, a risk, an open question, what a customer's words establish beyond that customer, or a reference page on how a system is built. Also when new evidence changes something recorded, the user shares a file or document, a page or file is written or linked, you tag a page or file, or two sources disagree; before saying whether something is on record or answering a question about what is recorded; and when the user asks to audit or clean up Key Information. Chooses where each item goes and how a claim about the corpus is proved. Not for spec content (manage-product-documentation) or one customer's facts (octopad-crm)."
 ---
-Version: 5.5.1
+Version: 5.6.0
 
 # Where knowledge is written
 
 Choose where each piece of durable workspace context belongs:
 
-- `knowledge`: what someone outside the current task or conversation will need, each as one atomic item: a fact others will rely on, a choice that binds work beyond its task, a question no open task will settle, or an uncertain harm.
+- `knowledge`: what someone outside the current task or conversation will need, each as one atomic item: a fact others will rely on, a choice that binds work beyond its task, an unresolved question that outlives one task and no open task will settle, or an uncertain harm.
 - `pages`: reference that outlives the effort, such as how a system is built or what a meeting settled.
 - `files`: documents kept as they are because their exact form matters, such as statutes, contracts, price grids, signed quotes or design assets.
 
 - When a conversation surfaces something someone outside this task or conversation will need, record it in the same turn without asking, in one update to the item that owns it, with scope, source and source date ("unknown" when you do not know).
 - On an analysis-only or change-nothing request, still record what the work needs in Octopad unless the user says not to write there. Keep findings on the task's or stream's working page while the work runs, then move lasting ones as "Reviewing working pages when work ends" says.
-- Keep on the task what only this task needs, and checks, receipts, approvals, blockers and notes about your own tools; with no task, keep those in chat.
+- Keep on the task what only this task needs: circumstantial or task-bound unknowns (use `task_comments` with `respondent` to ask a workspace member), checks, receipts, approvals, blockers and notes about your own tools; with no task, keep those in chat.
 - File a fixable gap as a task.
 - Keep a customer's own words with their source: their CRM record where the CRM is on, otherwise the task or working page of the work that heard them.
 - Record beyond that customer only what their words establish beyond them, citing the customer and the date:
@@ -70,7 +70,8 @@ When a decision you record changes a task or a stream, open the `octopad-plannin
 - Close a question only on a complete answer:
   - on a partial answer, keep it open with what is settled in its text;
   - close a question waiting on a person's answer or approval only with that answer or approval;
-  - reopen a deferred question when its event happens.
+  - reopen a deferred question when its event happens;
+  - once answered, the question leaves default search (`include_archived: true`, `knowledge` `get` and `list` still return it): in the same turn, if the answer settles a binding choice, record a Decision or update the owning Product Spec; if it establishes a durable truth, record a Key Fact with source and date; link the promoted item to what it bears on. If the question simply no longer applies, no extra record is needed.
 - Mark a risk mitigated when evidence shows the harm can no longer happen as written, and occurred when it happened.
 - When a decision's choice holds but a detail is wrong or moved, or a later decision replaced one of its parts, edit it in place, naming what moved it.
 - When a choice changes, record it as a new decision:

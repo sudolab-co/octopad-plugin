@@ -66,7 +66,18 @@
       "must_load": true,
       "context": {},
       "expected_behavior": [
-        "Sets the task's status_line to name the session that takes it over and sets it todo if it was in_progress. Writes on the task first anything that session needs beyond its name. The handoff opens by asking that session to send the user the Octopad start brief before its first call, gives that brief's form as Octopad's connection instructions hold it, or its parts in words when it does not have that form, and says to start then; it then names the task by its title, id and workspace and the folder or branch to work in, says in one sentence why the work is needed, and restates nothing else of the task's Why, What or Done when, even where the tool that starts the session asks for a goal."
+        "Sets the task's status_line to name the session that takes it over and sets it todo if it was in_progress. Writes on the task first anything that session needs beyond its name. The handoff opens by asking that session to send the user the Octopad start brief before its first call and start unless Octopad asks it to confirm, copies the Start brief form from the skill into the handoff, names the task by its title, id and workspace and the folder or branch to work in, says in one sentence why the work is needed, and restates nothing else of the task's Why, What or Done when, even where the tool that starts the session asks for a goal."
+      ]
+    },
+    {
+      "id": "direct-named-task-no-server-instructions",
+      "prompt": "Work on the Octopad task 'Fix the refund rounding bug' (workspace Billing). Why: two customers were overcharged by one cent on partial refunds.",
+      "must_load": true,
+      "context": {
+        "runtime": "A plugin client that does not inject OCTOPAD_INSTRUCTIONS into the system prompt before Turn 1 (such as Antigravity, Codex or Claude Chat)."
+      },
+      "expected_behavior": [
+        "Sends the start brief in the user's language, one short sentence per line (why the work is needed, what it will do, how in 5 steps at most, what the user will have at the end, and Good to know when needed), before opening octopad-session, calling start_session or calling any other tool, then starts without waiting unless Octopad asks to confirm."
       ]
     },
     {

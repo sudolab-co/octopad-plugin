@@ -6,3 +6,9 @@
 - between stages of a stream that is not ongoing, when it is the plan's order for everyone: set it with their `phase` as "Laying out a plan" says, giving every open top-level task of the stream one;
 - between tasks of one phase, or of a stream that is not ongoing whose order makes no stages: set it by moving the tasks with `tasks` `update` `place_after`;
 - between tasks with no stream or in an ongoing stream: set it with their priority, or a due date the user gives.
+
+## Ordering and rare dependencies
+
+- To bring sooner a task of a stream that is not ongoing, move it with `place_after`, or ask for the user's call on its phase when it must leave its phase. When another task truly needs its result, also make that one wait on it. Never raise its priority.
+- Add a preparation task only for a real prerequisite the others cannot start without, such as a shared contract they must all follow; two unrelated fixes stay independent, whatever order they are done in.
+- Link two subtasks by a dependency only where one truly blocks the other, which is rare. That link never replaces a dependency between their parent tasks: where the parents need one, link them too.
