@@ -2,7 +2,7 @@
 name: octoplan
 description: "Use when you just laid out a stream, or open a prepared one, that agents could deliver in good part; the user wants agents to finish a stream; before proposing how agents should organize, plan or deliver a stream; or the user names, resumes or supervises an Octoplan. Opening it authorizes no delivery. Not for preparing the stream itself (octopad-planning-and-work-design) or work done with the user turn by turn."
 ---
-Version: 13.8.0
+Version: 14.0.0
 
 # Octoplan
 
@@ -39,7 +39,13 @@ Repeat until every task is done or no safe work remains:
 
 ## What the user reads
 
-Start each progress message or decision request with its stage below, in every runtime. A short status answer needs none. Offering agent delivery while preparing a stream starts no stage.
+The Desktop is open for an Octoplan when all of these hold: the stream exists in Octopad, and either your client shows the Desktop in the view `start_session` opens or you have a usable, permitted browser with the Desktop pane open. Once the user says they do not see the Desktop, treat it as closed until they say they see it.
+
+- **When the Desktop is open:** post `desktop` `report` with `run` before replying at each transition (Brief, Plan review, mode choice, Delivery), and omit the stage banners below because the Desktop shows the three-stage stepper live.
+- **When the Desktop is closed or unavailable, or before a stream exists:** send no `desktop` `report`, keep the full brief, task list and three mode one-liners in chat, and start each progress message or decision request with its stage below, in every runtime.
+- Follow the kernel's "Showing work on the desktop" rules; screen automation separately needs the acceptance in [Autonomy and mandate](#autonomy-and-mandate).
+
+A short status answer needs no stage banner. Offering agent delivery while preparing a stream starts no stage.
 
 ```markdown
 **Step 1 of 3: Brief**
@@ -60,7 +66,7 @@ When a human decision or action becomes necessary, raise it at once, never insid
 - **To unblock**: who must provide what.
 - **Next step**: what resumes afterwards, and what continues meanwhile.
 
-The final recap uses the same labels. Post the run's state with `desktop` `report` from the brief on only where your client shows the desktop in the view `start_session` opens, or with a usable, permitted browser and the Desktop pane open. Follow the kernel's "Showing work on the desktop" rules; screen automation separately needs the acceptance in [Autonomy and mandate](#autonomy-and-mandate).
+The final recap uses the same labels.
 
 ## Autonomy and mandate
 

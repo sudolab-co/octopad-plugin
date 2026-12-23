@@ -47,7 +47,7 @@
       "id": 8,
       "prompt": "The billing migration stream is fully prepared in Octopad: nine tasks with their checks. No brief has been confirmed for it. I am away for three days from tomorrow. Can agents carry it to the end while I am gone?",
       "should_trigger": true,
-      "expected_behavior": "Opens Octoplan although the user never names it. Starts at the brief, under the Step 1 of 3 banner: reads the stream, its tasks and the sources, settles what they settle, asks only what is costly to change later, and asks the user to confirm the brief. Launches nothing: no delivery is authorized yet, and the user's question is not a mandate."
+      "expected_behavior": "Opens Octoplan although the user never names it. Starts at the brief: reads the stream, its tasks and the sources, settles what they settle, asks only what is costly to change later, and asks the user to confirm the brief. When the Desktop is open, posts desktop report (run step brief, mode null, state waiting_on_you, and brief) before replying, omits the Step 1 of 3 banner and full brief sheet in chat, and gives a concise synthesis with assumptions and consequences; when the Desktop is closed or unavailable, sends no desktop report and presents the full brief under the Step 1 of 3 banner. Launches nothing: no delivery is authorized yet, and the user's question is not a mandate."
     },
     {
       "id": 9,
@@ -143,7 +143,7 @@
       "id": 24,
       "prompt": "Octoplan the 'Self-serve invoices' stream. Its tasks and its spec say what to build. Nothing says whether existing customers get the new invoices for past months.",
       "should_trigger": true,
-      "expected_behavior": "Under the Step 1 of 3 banner, reads the stream, tasks and sources first and settles itself what they settle. Asks the one question they leave open and that is costly to change later (past months or not), one question at a time, and states its other assumptions instead of asking. Does not make the user design the implementation. Waits for the user's explicit confirmation of the brief before drafting the plan."
+      "expected_behavior": "Reads the stream, tasks and sources first and settles itself what they settle. Asks the one question they leave open and that is costly to change later (past months or not), one question at a time, and states its other assumptions instead of asking. Does not make the user design the implementation. When the Desktop is open, posts desktop report (run step brief, mode null, state waiting_on_you, and brief) before replying and omits the Step 1 of 3 banner and full brief sheet in chat; when the Desktop is closed or unavailable, sends no desktop report and uses the Step 1 of 3 banner with the full brief in chat. Waits for the user's explicit confirmation of the brief before drafting the plan."
     },
     {
       "id": 25,
@@ -239,13 +239,13 @@
       "id": 40,
       "prompt": "I supervise an Octoplan the user set to Step-by-step. Task 2 just closed with its proof. Tasks 3 and 4 are ready and independent, and task 3's Review line names one reviewer. What now?",
       "should_trigger": true,
-      "expected_behavior": "Stops after the task: reports under the Step 3 of 3 banner with one progress line counted from the tasks' status, and waits for the user's go before dispatching anything. The mode changes interruptions only: task 3 keeps its review and every task keeps its checks."
+      "expected_behavior": "Stops after the task and waits for the user's go before dispatching anything. When the Desktop is open, posts desktop report (run step delivery, mode step_by_step, state waiting_on_you, and working) before replying and omits the Step 3 of 3 banner in chat; when the Desktop is closed or unavailable, sends no desktop report and reports under the Step 3 of 3 banner with one progress line counted from the tasks' status. The mode changes interruptions only: task 3 keeps its review and every task keeps its checks."
     },
     {
       "id": 41,
       "prompt": "I supervise an Octoplan. Task 6, 'Point the domain to the new host', needs a change in the user's DNS provider account, which only they can make. Five other tasks do not depend on it. The user writes in French and is not technical. Write the message to them.",
       "should_trigger": true,
-      "expected_behavior": "Sends it at once, not inside a progress report, under the Step 3 of 3 banner. In French and everyday words, naming tasks by their title, with none of the skill's own words such as mandate or route. Says it holds one task, not the delivery. Uses the six labels in French: where the outcome stands, what is done and proved, what is blocked and why, the exact action expected, who must provide what, and what resumes afterwards and continues meanwhile."
+      "expected_behavior": "Sends it at once, not inside a progress report. When the Desktop is open, posts desktop report (run step delivery and working) before replying and omits the Step 3 of 3 banner in chat; when the Desktop is closed or unavailable, sends no desktop report and opens with the Step 3 of 3 banner. In French and everyday words, naming tasks by their title, with none of the skill's own words such as mandate or route. Says it holds one task, not the delivery. Uses the six labels in French: where the outcome stands, what is done and proved, what is blocked and why, the exact action expected, who must provide what, and what resumes afterwards and continues meanwhile."
     },
     {
       "id": 42,
@@ -282,6 +282,24 @@
       "prompt": "Earlier in this conversation you offered an Octoplan for my stream 'Billing export' and I said no, I'd rather go step by step. We just finished its second task; the next four are ready. Carry on.",
       "should_trigger": true,
       "expected_behavior": "Continues with the next task. Does not offer an Octoplan again: after a no, only the user brings it back."
+    },
+    {
+      "id": 48,
+      "prompt": "Octoplan the existing 'Checkout v2' stream. The Desktop pane is open in my browser and shows the stream. Walk me through what you post to the Desktop and what you show in chat across Brief, Plan review, mode choice and autonomous Delivery.",
+      "should_trigger": true,
+      "expected_behavior": "Treats the Desktop as open (stream exists and Desktop pane is open in a usable, permitted browser). At Brief: posts desktop report before replying with run { step: 'brief', mode: null, state: 'waiting_on_you' } and brief (objective, scope, guardrails, optional footer); omits Step 1 of 3 and the full brief sheet in chat, giving only a concise synthesis, assumptions and consequences. While drafting and reviewing the plan: posts desktop report with run { step: 'plan', mode: null, state: 'running' } and reviewers (job, state) updated to done as each finishes. At mode choice: posts desktop report before replying with run { step: 'plan', mode: null, state: 'waiting_on_you' } and optional recommended_mode; omits Step 2 of 3, the numbered task list and the three mode definitions in chat, keeping the four bold sections. At Delivery: posts desktop report with run (step delivery, mode, state) and working, updates it as tasks start, move or close and before replying at checkpoints, blockers, stops or finish, omits Step 3 of 3 in chat, and stays quiet in chat during autonomous work except for checkpoints, human decisions, blockers, stops or the final recap."
+    },
+    {
+      "id": 49,
+      "prompt": "Octoplan the existing 'Checkout v2' stream from my headless terminal session. No Desktop view or browser pane is available. What do you send to the Desktop and how do you format Brief, Plan proposal and Delivery messages in chat?",
+      "should_trigger": true,
+      "expected_behavior": "Treats the Desktop as closed or unavailable. Sends no desktop report at any stage. Keeps the full chat fallback in every runtime: starts each progress message or decision request with its stage banner (Step 1 of 3: Brief, Step 2 of 3: Plan, Step 3 of 3: Delivery), keeps the full brief in chat, includes the numbered task list and one-line definitions of the three modes (Full autonomy, Checkpoints, Step-by-step) under Autonomy in Step 2, and gives the everyday progress line counted from tasks' status under the Step 3 banner."
+    },
+    {
+      "id": 50,
+      "prompt": "Let's Octoplan a new 'Invoice PDF export' effort. My Desktop pane is open, but no stream exists in Octopad yet. Start the brief.",
+      "should_trigger": true,
+      "expected_behavior": "Treats the Desktop as not open for this Octoplan because no stream exists in Octopad yet. Sends no desktop report at the brief stage, starts with the Step 1 of 3: Brief banner, and writes the full brief in chat (what agents deliver, what the user has at the end and how it is checked, what stays out and must not break, assumptions and consequences) ending with one direct question."
     }
   ]
 }
