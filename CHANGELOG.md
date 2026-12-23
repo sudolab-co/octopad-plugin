@@ -1,9 +1,29 @@
 # Changelog
 
+## 51.7.0 - Unreleased
+
+- `octopad-session` 51.7.0: keeps the Turn-1 start brief firing on direct named tasks and streams across plugin clients that do not inject `OCTOPAD_INSTRUCTIONS` before Turn 1 (Antigravity, Codex, ChatGPT Work, Claude Chat, cold-start Claude Code) by adding the Turn-1 start-brief rule and concrete handoff trigger (`before you start, propose or write a handoff for another session`) to the skill description, adding step 1 (`Start an Octopad plugin session`) and the exact `## Start brief` form to the skill body, and having `Handing work to another session` copy that `"Start brief"` form directly (retiring the prose fallback).
+- Minor bump: `octopad-session` gains a Turn-1 start-brief rule, step and form. Paired with the companion server PR (`OCTOPAD_INSTRUCTIONS` stream coverage and pre-session handoff recall, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.7.0.
+
+## 51.6.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.9.0: distinguishes true non-goals in **What** from needed work left out of a task (including another member's step, which gets its own task instead of a non-goal sentence), and specifies that a step another member carries out as their own work is assigned to them (`# Shaping the work`).
+- Minor bump: `octopad-planning-and-work-design` tightens non-goal vs own-task guidance and assignment of another member's step. Paired with the companion server PR (kernel 4.64.0 `What a task leaves out` and `Working a task`, `TASK_DESCRIPTION_RULES_V3`, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.6.0.
+
+## 51.5.0 - Unreleased
+
+- `octopad-planning-and-work-design` 11.8.0: narrows two exclusive lines ("make no delivery offer" under "Laying out a plan" and "this stream check covers only its links to review" under "When an effort ends or changes shape") so they never suppress the server's priority-check directive after stream and goal writes; moves three rare ordering and dependency bullets verbatim from `# Shaping the work` to `references/chosen-orders.md#ordering-and-rare-dependencies` behind a pointer to keep `SKILL.md` comfortably inside the 18,000-character compaction window.
+- Minor bump: `octopad-planning-and-work-design` clarifies scope boundaries and moves rare ordering details to a reference. Paired with the companion server PR (signed top-of-receipt `PRIORITY_CHECK_DIRECTIVE`, conditional `padPrioritiesAfterWrite` kernel 4.63.0 line, `focusRefsReadWhole` fix, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.5.0.
+
+## 51.4.0 - Unreleased
+
+- `octoplan` 13.8.0: requires supervisors to verify before each dispatch or effect that each stream's latest update holds the current mandate and to repost it after any mid-delivery change or 300-character `report.status` overwrite; widens mid-delivery mandate updates to cover conditional standing grants and route or review changes (with no plan review), adds a mid-delivery review change rule and a one-line user confirmation after recording a change, distinguishes actions reserved to another person from confirmations owed to the current user alone under an explicit verified conditional grant, and requires repeating the current mandate on every stream update including finish and stop/handover.
+- Minor bump: `octoplan` gains mid-delivery mandate verification, repost and conditional-grant rules. Paired with the companion server PR (`plugin-version.ts`, rule registry and reason record). All four distributions move to 51.4.0.
+
 ## 51.3.0 - Unreleased
 
-- `octopad-session` 51.3.0: keeps the Turn-1 start brief firing on direct named tasks and streams across plugin clients that do not inject `OCTOPAD_INSTRUCTIONS` before Turn 1 (Antigravity, Codex, ChatGPT Work, Claude Chat, cold-start Claude Code) by adding the Turn-1 start-brief rule and concrete handoff trigger (`before you start, propose or write a handoff for another session`) to the skill description, adding step 1 (`Start an Octopad plugin session`) and the exact `## Start brief` form to the skill body, and having `Handing work to another session` copy that `"Start brief"` form directly (retiring the prose fallback).
-- Minor bump: `octopad-session` gains a Turn-1 start-brief rule, step and form. Paired with the companion server PR (`OCTOPAD_INSTRUCTIONS` stream coverage and pre-session handoff recall, `plugin-version.ts`, rule registry and reason record). All four distributions move to 51.3.0.
+- `octopad-planning-and-work-design` 11.7.0: keeps work audits leading with a two- or three-line diagnosis and one recommendation instead of opening with counts, tables or itemized lists, closes the opt-out on diagnosis-first in the opening line of "Advising on goals and how work is arranged", orders settling diagnosis, direction and which streams stay, merge or retire ahead of per-task cleanup fates under "When an effort ends or changes shape", includes what went stale and why in Habit 1, and recalls saying in a few words what any stream mentioned holds.
+- Minor bump: `octopad-planning-and-work-design` gains audit reporting, staleness-diagnosis and stream-closure ordering rules. Paired with the companion server PR (`plugin-version.ts`, rule registry and reason record). All four distributions move to 51.3.0.
 
 ## 51.2.1 - Unreleased
 

@@ -120,6 +120,7 @@ User language: <the language the user writes in>
 
 ## Changes
 
-- A changed outcome or change to the brief's limits goes back to the brief with the user. A limit or way of working the user sets during delivery changes the mandate instead, as the skill's "Autonomy and mandate" says.
+- A changed outcome or change to the brief's limits goes back to the brief with the user.
+- A limit, conditional standing grant, or route, review or work rule the user sets during delivery changes the mandate instead, with no plan review ([Autonomy and mandate](../SKILL.md#autonomy-and-mandate)).
 - A change to a task's meaning, dependencies, checks, effects or review gets one review of the changed tasks.
 - Re-cutting along the unit rules, or a route change within its profile's rubric, needs no review: note it on the task.

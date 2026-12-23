@@ -13,6 +13,9 @@ Under the Step 3 banner, give one progress line in everyday words, counted from 
 
 Follow the four-step loop in [Run the tasks](../SKILL.md#run-the-tasks), plus these rules:
 
+- Repeat the current mandate after where the plan stands in every stream update you post ([Record the mandate](planning.md#record-the-mandate)).
+  - Right after a `tasks` update carrying `report.status` overwrites a stream's update with a 300-character line, repost that stream's update with `work_streams` `set_status`.
+
 - When a defect or finding can recur in other open tasks, add the rule and the failing case to their briefs before dispatch, and send it to the running executors it reaches. When the plan lacks the rule itself, first [fix the plan](#fix-the-plan) for all affected tasks at once.
 - Run tasks in parallel only when their writes are proved independent: different files and outputs, separate workspaces. Never parallelize migrations, shared generated files, or tasks where one shapes the other.
 - When parallel full test suites or builds could saturate one machine, executors run only their targeted checks and you run the full checks on each head, brought up to date with its base, in turn before its pull request.
@@ -70,7 +73,8 @@ Report: the commit or result, the checks and their outcome, the review verdict a
 ## Finish
 
 - The delivery is done when every task is closed with its proof and every checkpoint has the user's go. Before you say no work remains, name what each open task waits on.
-- Publish the final recap with the labels of [What the user reads](../SKILL.md#what-the-user-reads), naming each remaining item by its task. Post completion and remaining work on each stream, or in the fallback [Record the mandate](planning.md#record-the-mandate) names.
+- Publish the final recap with the labels of [What the user reads](../SKILL.md#what-the-user-reads), naming each remaining item by its task.
+- Post completion, remaining work and the final mandate on each stream with `work_streams` `set_status`, or in the fallback [Record the mandate](planning.md#record-the-mandate) names.
 - Remove what the run left on the machine that serves nothing now: locks, caches, temporary copies, worktrees and local branches with no unmerged work. Keep deliverables and anything a record cites.
 
 ## Stop or hand over
@@ -79,5 +83,5 @@ Replace a supervisor only when it cannot continue after recovery, the host force
 
 1. Stop dispatching; collect or stop running executors and background commands.
 2. Check each uncertain effect, and write the current state on the tasks.
-3. Post that this supervisor stopped and why on each stream, or in the fallback [Record the mandate](planning.md#record-the-mandate) names.
+3. Post that this supervisor stopped, why, and the current mandate on each stream with `work_streams` `set_status`, or in the fallback [Record the mandate](planning.md#record-the-mandate) names.
 4. For a successor, launch it as your profile says, or give the user the pointer from [Launch](planning.md#launch). The successor checks that you stopped before it acts.
