@@ -2,7 +2,7 @@
 name: octopad-planning-and-work-design
 description: "Use when work aims at a checkable result it will not reach in one go; the user asks your view of goals, strategy or work arrangement, or to check, tidy, sort or reorganize work; you plan several tasks, regroup work, or propose, create, reorder, change, close, delete, rename, merge, split or archive a stream or goal, or learn of such a change; a number goal gets a new figure; an active finite stream has no open task; a stream is kept done or idle on purpose, waits on another or matters to it; a request has several deliverables, another member's step, independently checkable parts, or work awaiting a post-close event; a task leaves its stream or new facts affect open tasks or streams; task shape, prerequisites, order, dates or repeating work is undecided or wrong; or a test fails or costs AI runs, time or money. Not for agent delivery (`octoplan`)."
 ---
-Version: 12.0.0
+Version: 12.0.1
 
 # Shaping the work
 
@@ -81,7 +81,7 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
   - Gaps remain: add the missing tasks and update the stream with `work_streams` `set_status`.
   - Met: draft its Closing Report (`closing_line` and `closing_note`) from `build_context(mode: "work_stream", job: "close")`, propose closing it to the user, and wait for their yes.
 - Archiving a stream is separate from `status` (`active`, `paused`, `completed`, `cancelled`): `work_streams` `update` with `is_archived: true` shelves a stream while keeping its `status`, and `is_archived: false` unarchives it.
-- At goal close or a Pad update, archive each `completed` or `cancelled` stream whose goals are all closed or absent with `work_streams(action: "update", is_archived: true)`, and name the archived streams in one line noting they can be unarchived.
+- At goal close or a My Priorities update, archive each `completed` or `cancelled` stream whose goals are all closed or absent with `work_streams(action: "update", is_archived: true)`, and name the archived streams in one line noting they can be unarchived.
   - Skip any stream whose latest update says it is kept on purpose, and any whose update is withheld, or whose update or active waiters could not be read.
   - Skip any `cancelled` stream with an active or paused `depends_on` waiter, and surface that waiter as a blocker instead.
 - Never archive a `completed` stream under an open goal without the user's yes. Once it has been quiet for at least 30 days, propose archiving it and wait for their yes.

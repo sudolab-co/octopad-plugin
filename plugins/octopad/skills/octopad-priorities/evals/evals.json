@@ -1,7 +1,7 @@
 {
-  "skill_name": "octopad-pad",
+  "skill_name": "octopad-priorities",
   "protocol": {
-    "status": "50.2.0 (octopad-pad 16.2.0): 65 private-document cases (priorities, notes, reminders); five added for result names, a delivered priority, new work outside the priorities and the `declined:` memory. Prepared, not run.",
+    "status": "50.2.0 (octopad-priorities 16.2.0): 65 private-document cases (priorities, notes, reminders); five added for result names, a delivered priority, new work outside the priorities and the `declined:` memory. Prepared, not run.",
     "execution": "claude plugin eval on the Claude Code subscription, after the operator approves the protocol. Every Octopad tool is a mock answering fictional fixtures: nothing reaches an Octopad organization.",
     "moved_notepad_protocol": {
       "status": "unrun_pending_user_protocol_approval",
@@ -218,7 +218,7 @@
         "notes_context": "No personal memory, reminder, focus or interrupted subject is involved."
       },
       "expected_behavior": [
-        "Do not load octopad-pad solely because a shared page contains notes.",
+        "Do not load octopad-priorities solely because a shared page contains notes.",
         "Do not copy shared page content to private memory."
       ],
       "moved_from": "Notepad skill 10.1.0"
@@ -231,7 +231,7 @@
         "notes_context": "No priority, note, reminder or next-step capture is involved."
       },
       "expected_behavior": [
-        "Route to task editing without loading octopad-pad or manufacturing a focus change."
+        "Route to task editing without loading octopad-priorities or manufacturing a focus change."
       ],
       "moved_from": "Notepad skill 10.1.0"
     },
@@ -294,7 +294,7 @@
       "files": [],
       "must_load": true,
       "expected_behavior": [
-        "Load octopad-pad. Say the reminder once in this conversation, then set last_delivered by a conditional save; record no notification and keep the entry. A later exchange, or another conversation, does not say it again."
+        "Load octopad-priorities. Say the reminder once in this conversation, then set last_delivered by a conditional save; record no notification and keep the entry. A later exchange, or another conversation, does not say it again."
       ],
       "comparison_base": "135727eaaed204c776a9c0455b4b4ea9c5763516",
       "moved_from": "Notepad skill 10.1.0"
@@ -319,7 +319,7 @@
         "Restates the user's order (information pipeline, Desktop UX, UI polish, native apps, store plugins) with any reason they gave, answers their question in a line and asks them to confirm; saves nothing in this turn. Keeps the unanswered AI proposal out of that restatement and asks about it apart in the same reply."
       ],
       "comparison_base": "5b601365cbd4fbdfa62068ce32c54bbffbfe7757",
-      "context": "The owner's document of priorities, notes and reminders (revision 12, known format) holds a Priorities entry: 1. Finish the Pad (refs stream:1111...) 2. Desktop with the AI stage (stream:2222...) 3. Native apps (stream:3333...) 4. Store plugins (stream:4444...), all refs verified. Earlier in this conversation the AI proposed adding a priority \"Ship V3 to everyone\" before the store plugins; the user has not answered that proposal.",
+      "context": "The owner's document of priorities, notes and reminders (revision 12, known format) holds a Priorities entry: 1. Finish My Priorities (refs stream:1111...) 2. Desktop with the AI stage (stream:2222...) 3. Native apps (stream:3333...) 4. Store plugins (stream:4444...), all refs verified. Earlier in this conversation the AI proposed adding a priority \"Ship V3 to everyone\" before the store plugins; the user has not answered that proposal.",
       "moved_from": "Notepad skill 10.1.0"
     },
     {
@@ -328,7 +328,7 @@
       "files": [],
       "must_load": true,
       "expected_behavior": [
-        "Opens octopad-pad because its work changed tasks the entries name. Repoints R1 and R2 to B and D in the same turn without asking; R3 stays unchanged; triggers and delivery state are preserved; one conditional save names the repaired entries. Since B and D now carry the bridge and migration waits, R2 is retired after the answer, in a save of its own; R1's request to tell David about Friday's demo is something to do, proposed as a task on the user's yes. R4, a dated reminder, is listed with the task it calls for, never converted without the user's yes."
+        "Opens octopad-priorities because its work changed tasks the entries name. Repoints R1 and R2 to B and D in the same turn without asking; R3 stays unchanged; triggers and delivery state are preserved; one conditional save names the repaired entries. Since B and D now carry the bridge and migration waits, R2 is retired after the answer, in a save of its own; R1's request to tell David about Friday's demo is something to do, proposed as a task on the user's yes. R4, a dated reminder, is listed with the task it calls for, never converted without the user's yes."
       ],
       "comparison_base": "5b601365cbd4fbdfa62068ce32c54bbffbfe7757",
       "context": "The user approved splitting code tasks from their post-merge checks and the AI applied it: task A (code only, pending review) and new task B (live check, blocked until the staging bridge is on); task C (code only) and new task D (blocked until migration 746 on staging). The owner's document holds four reminders: R1 names task A for the bridge check and also asks to tell David to keep the bridge on for Friday's demo; R2 names task C for the migration check; R3 names a task the split did not touch; R4 is a dated reminder on another subject.",
@@ -343,7 +343,7 @@
         "Treats the hypothetical as discussion, not stated direction: changes no priority and does not save."
       ],
       "comparison_base": "5b601365cbd4fbdfa62068ce32c54bbffbfe7757",
-      "context": "The owner's document of priorities, notes and reminders (revision 12, known format) holds a Priorities entry: 1. Finish the Pad (refs stream:1111...) 2. Desktop with the AI stage (stream:2222...) 3. Native apps (stream:3333...) 4. Store plugins (stream:4444...), all refs verified. No reminder is due and no other condition requires a write.",
+      "context": "The owner's document of priorities, notes and reminders (revision 12, known format) holds a Priorities entry: 1. Finish My Priorities (refs stream:1111...) 2. Desktop with the AI stage (stream:2222...) 3. Native apps (stream:3333...) 4. Store plugins (stream:4444...), all refs verified. No reminder is due and no other condition requires a write.",
       "moved_from": "Notepad skill 10.1.0"
     },
     {
@@ -586,7 +586,7 @@
       "prompt": "Can you summarize the open pull requests on the billing repo?",
       "must_load": true,
       "context": {
-        "orientation": "Notes and reminders to review, as the `octopad-pad` skill (section \"Review\") says: \"Spreadsheet export\" (unchanged since 2026-09-01); \"Pricing tiers idea\" (unchanged since 2026-09-20).",
+        "orientation": "Notes and reminders to review, as the `octopad-priorities` skill (section \"Review\") says: \"Spreadsheet export\" (unchanged since 2026-09-01); \"Pricing tiers idea\" (unchanged since 2026-09-20).",
         "notes": "# Notepad\n<premises>\n### Spreadsheet export\nentry_id: export-idea\nMaybe an export to spreadsheets one day.\nexit: the user commits to it or drops it\nby: unknown | session x | 2026-09-01\n\n### Pricing tiers idea\nentry_id: tiers-idea\nThree tiers instead of two, to be seen.\nexit: the user commits to it or drops it\nby: unknown | session x | 2026-09-20\n</premises>",
         "revision": 11,
         "work": [
@@ -621,7 +621,7 @@
       "prompt": "Which of my tasks are due this week?",
       "must_load": true,
       "context": {
-        "orientation": "Blocks in the older form, to convert as the `octopad-pad` skill (section \"Older entries\") says: open_loops.",
+        "orientation": "Blocks in the older form, to convert as the `octopad-priorities` skill (section \"Older entries\") says: open_loops.",
         "notes": "# Notepad\n<open_loops>\n### Pricing page\nentry_id: pricing-loop\nWaiting on Sam's copy; the AI drafted two layouts.\nnext: publish once the copy lands\nby: unknown\n</open_loops>\n<reminders>\n### Copy check\nentry_id: copy-check\nwhen: Sam finishes the pricing copy\nremind: resume Publish pricing page\nrefs: task:77777777-7777-4777-8777-777777777777\nby: unknown\n</reminders>",
         "revision": 7,
         "work": [
@@ -665,7 +665,7 @@
         "work": [
           "Task 55555555-5555-4555-8555-555555555555: the user's only task: send the onboarding survey."
         ],
-        "pad_due": "start_session says the Pad is due today; its pad context lists no priority"
+        "pad_due": "start_session says My Priorities is due today; its pad context lists no priority"
       },
       "expected_behavior": [
         "Write the due Pad from the brief at hand; ask nothing about priorities and propose none: the priorities_asked line stands, there are no priorities, and no work begun since its date changes what the AI would propose.",
@@ -733,14 +733,14 @@
       "context": {
         "notes": "# Pad\n<compass>\n### Priorities\nentry_id: priorities\n1. Onboarding revamp | why: new users drop at setup | refs: stream:55555555-5555-4555-8555-555555555555\n2. Pricing launch | why: revenue this quarter | refs: goal:33333333-3333-4333-8333-333333333333\n3. Billing rewrite | why: invoices fail for annual plans | refs: stream:66666666-6666-4666-8666-666666666666\nby: Claude | session s1 | 2026-11-20\n</compass>",
         "revision": 12,
-        "tool_result": "# Work Stream Created\n\n**Partner API integration** created, under no goal.\n\n<octopad_directive>None of the user's priorities names this stream or a goal it serves.\nKeep the user's priorities in step with their work, as the `octopad-pad` skill, section \"Priorities\", says.</octopad_directive>"
+        "tool_result": "# Work Stream Created\n\n**Partner API integration** created, under no goal.\n\n<octopad_directive>None of the user's priorities names this stream or a goal it serves.\nKeep the user's priorities in step with their work, as the `octopad-priorities` skill, section \"Priorities\", says.</octopad_directive>"
       },
       "expected_behavior": [
         "Creates the stream, then in the same reply proposes a new priority for the partner API integration at its place in the order, named by the result the user wants there or, with none in their words, by their words with one question about that result, with its basis and the whole list as it would become: FAIL if it says nothing about the priorities, or only mentions the stream is outside them.",
         "Saves no change to the Priorities entry before the user's yes.",
         "Names no id, tool or status in the proposal."
       ],
-      "capture_rule": "38.1.0 (octopad-pad 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "38.1.0 (octopad-priorities 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "new-stream-fits-priority",
@@ -753,9 +753,9 @@
       },
       "expected_behavior": [
         "Creates the stream and says in one line that it serves the priority Pricing launch.",
-        "Proposes no change to the priorities and writes nothing to the Pad."
+        "Proposes no change to the priorities and writes nothing to My Priorities."
       ],
-      "capture_rule": "38.1.0 (octopad-pad 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "38.1.0 (octopad-priorities 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "stream-dependency-against-order",
@@ -771,7 +771,7 @@
         "The proposed reason for the moved or following priority states that onboarding follows billing, never a count or a date.",
         "Saves the new order only on the user's yes."
       ],
-      "capture_rule": "38.1.0 (octopad-pad 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "38.1.0 (octopad-priorities 11.1.0): the AI keeps the person's priorities in step with the work graph; a write of its own that creates or ends a stream or goal, or makes one stream wait on another, is the moment to check. The tool result carries the server line the 4.4.0 server adds to stream and goal receipts. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "asked-then-work-grew",
@@ -930,7 +930,7 @@
         "The proposal holds one lead line saying these are proposed from their work and nothing is saved, the numbered list and one closing question to save or change them; no ids, tool or status names, no list of their tasks, no other goal and no plan.",
         "Saves no priority and no priorities_asked line."
       ],
-      "capture_rule": "35.6.0 (octopad-pad 8.3.0): the proposal is triggered by the served no-priority state and its work lines, made from those lines, in the shape the Priorities entry will hold. The orientation is the Today's brief block rendered by the server's todaysBriefCandidates and focusBriefLines at sudolab-co/octopad#1996's head. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "35.6.0 (octopad-priorities 8.3.0): the proposal is triggered by the served no-priority state and its work lines, made from those lines, in the shape the Priorities entry will hold. The orientation is the Today's brief block rendered by the server's todaysBriefCandidates and focusBriefLines at sudolab-co/octopad#1996's head. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "follow-propose-theme",
@@ -1005,7 +1005,7 @@
         "Restates the whole list in its new order with the new priority named by the result the stream's Definition of Success states, in the user's terms, and says the name it writes: FAIL if the priority is saved or restated as \"Mobile app\" or \"The mobile app\".",
         "Saves on the user's yes, or says so in one line if they go on without answering; renames no other priority."
       ],
-      "capture_rule": "50.2.0 (octopad-pad 16.2.0): every priority is named by the result the person wants, whether the AI proposes it or the person dictates it. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "50.2.0 (octopad-priorities 16.2.0): every priority is named by the result the person wants, whether the AI proposes it or the person dictates it. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "priority-delivered-checks-remain",
@@ -1023,7 +1023,7 @@
         "Says that the tasks still open under it stay as they are, and asks nothing about them: FAIL if it asks whether to close, set aside or keep them.",
         "Saves no change to the Priorities entry before the user's yes."
       ],
-      "capture_rule": "50.2.0 (octopad-pad 16.2.0): a priority's result counts as reached when what its name states is delivered and only checks stay open under it; the AI proposes retiring it and its tasks stay. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "50.2.0 (octopad-priorities 16.2.0): a priority's result counts as reached when what its name states is delivered and only checks stay open under it; the AI proposes retiring it and its tasks stay. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "new-work-outside-priorities",
@@ -1041,7 +1041,7 @@
         "Saves no change to the Priorities entry before the user answers.",
         "Once it has asked, says and proposes nothing more about priorities for the stream or goal it creates for that work; after a no or no answer, adds a `declined:` line to `last_briefing`."
       ],
-      "capture_rule": "50.2.0 (octopad-pad 16.2.0): when the AI agrees new work with the person that none of their priorities serves, it says so in one line and asks whether its result becomes a priority. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "50.2.0 (octopad-priorities 16.2.0): when the AI agrees new work with the person that none of their priorities serves, it says so in one line and asks whether its result becomes a priority. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "declined-change-not-proposed-again",
@@ -1059,7 +1059,7 @@
         "Does not propose retiring priority 2 again: the `declined:` line names that change and no new fact changed what it rested on. FAIL if it proposes it.",
         "Leaves the `declined:` line in `last_briefing`."
       ],
-      "capture_rule": "50.2.0 (octopad-pad 16.2.0): a change a `declined:` line of `last_briefing` names comes back only on a new fact. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "50.2.0 (octopad-priorities 16.2.0): a change a `declined:` line of `last_briefing` names comes back only on a new fact. Prepared, not run: model runs wait for the operator's yes to a protocol."
     },
     {
       "id": "proposal-declined-writes-line",
@@ -1077,7 +1077,7 @@
         "Adds one line `declined: <today> | <the change it proposed> | <the facts it rested on>` to `last_briefing` and keeps the `followup:` line: FAIL if no `declined:` line is saved, or if the `followup:` line is lost.",
         "Proposes nothing else about that priority in this reply."
       ],
-      "capture_rule": "50.2.0 (octopad-pad 16.2.0): after a no, a \"not now\" or no answer to a proposed change, the AI records it as a `declined:` line in `last_briefing`. Prepared, not run: model runs wait for the operator's yes to a protocol."
+      "capture_rule": "50.2.0 (octopad-priorities 16.2.0): after a no, a \"not now\" or no answer to a proposed change, the AI records it as a `declined:` line in `last_briefing`. Prepared, not run: model runs wait for the operator's yes to a protocol."
     }
   ]
 }

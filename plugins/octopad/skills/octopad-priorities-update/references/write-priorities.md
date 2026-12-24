@@ -1,15 +1,15 @@
-# Write Priorities
+# Write My Priorities
 
 ## How to write it
 
 - Write for the person alone, in words they use, not builder jargon, as their own AI in the first person ("I merged here…"): never "your AI", and never Octopad as the one who acts.
-- Write in the first language that applies: the instruction's `guidance`, the person's language in chat or the sub-agent brief, their Pad, priorities and tasks, or the brief's `ui_language`. Keep the page's existing language when their message is language-neutral.
+- Write in the first language that applies: the instruction's `guidance`, the person's language in chat or the sub-agent brief, their My Priorities, priorities and tasks, or the brief's `ui_language`. Keep the view's existing language when their message is language-neutral.
 - Evolve the current content using `patch` on non-first writes (full `content` on a first write):
   - keep items the brief, a delta's omission note or a live read still confirms, and fold in new attention and cited-ref transitions;
   - drop items that no longer hold, such as a need whose task closed.
 - Weigh before you write:
   - Read together everything that calls the person: asks, dates that arrive (start and due), whom each one blocks, what got unblocked, what they moved themselves lately, their priorities in their order, with the intent and logic each one gives, and their goals.
-  - Weigh the effect of each against those priorities and goals, and decide what comes first in each section and why: the person should not have to sort the Pad themselves.
+  - Weigh the effect of each against those priorities and goals, and decide what comes first in each section and why: the person should not have to sort My Priorities themselves.
   - Weigh what they moved themselves with what others ask: `context` names who wrote a status line or a stream's report and who else changed a task they hold, never who changed a task's status, so credit them with no change it attributes to no one.
   - Never put first work that waits on a prerequisite or is blocked; a prerequisite someone else holds is something to arrange with them, not a go.
   - A start date is not a deadline: never mark it `risk` as late, and rank it below overdue work and handoffs.
@@ -19,11 +19,11 @@
 - Sentences: short and complete. Put each object it speaks of in `refs`, by the id the brief or a read gave, and never its name, state or progress figures: its row shows them live. A count names its tasks in `refs`, or drops the number. Write a date in the words their language uses, such as "10 December", with the year only when it is not this year; never "today", "tomorrow" or "2026-12-10".
 - Marks:
   - `needs_you`, `unblocked`, `risk`: as `content` says.
-  - `correction` only when evidence shows a claim of an earlier Pad was wrong when written, the sentence saying which and why, its evidence in `refs`, and never in `outside`. A state that has since changed is news, not a correction.
+  - `correction` only when evidence shows a claim of an earlier My Priorities was wrong when written, the sentence saying which and why, its evidence in `refs`, and never in `outside`. A state that has since changed is news, not a correction.
   - Never mark work that merely finished, or a claim you have not checked.
   - Write each `sentence.text` as one plain sentence with no bold markup; put extra context in `detail` so the info pop-up and follow-up session carry it.
   - For a `needs_you` or `unblocked` sentence, state what the person does (approve, answer, decide between, start), never only announce it. Cite its tasks in `refs` and put its reason in `detail`; omit `prompt` (one coordination session covers the section).
-- A change to their list: never put a priority proposal in the page; instead propose priority changes in the conversation, as the `octopad-pad` skill, section "Priorities", says. An update sub-agent returns each proposal to the main session.
+- A change to their list: never put a priority proposal in My Priorities; instead propose priority changes in the conversation, as the `octopad-priorities` skill, section "Priorities", says. An update sub-agent returns each proposal to the main session.
 - `suggestion`: one line at most, only to group tasks that look obsolete for the person to close; streams needing the person's decision go in `outside`.
 - Live blocks and charts, data charts included:
   - Place one in a priority section on your own initiative when, for that section's content and news, it shows what text cannot, such as how many tasks are blocked; never to fill a section, nor because the page has none, nor when `guidance` declines charts. `outside` takes none.
@@ -40,7 +40,7 @@
 
 The page is organized around the person's priorities in their list's order, with no global `lead` TL;DR and no separate `due` section.
 
-- Cover every item `context` places in Priorities, new or still waiting: once the page is written, it shows none you leave out.
+- Cover every item `context` places in My Priorities, new or still waiting: once the view is written, it shows none you leave out.
   - Put what calls the person in `sentences`, lesser asks together in one sentence that cites each task.
   - Put an item that asks nothing, such as a comment or a merged pull request, in `stands`, or unmarked in `outside`.
   - Leave out an item marked resolved.
@@ -67,7 +67,7 @@ In this order:
   - Write no `tldr`: the page does not show one here, and `start_session` serves the `needs_you` and `risk` sentences under their groups.
   - Active finite streams with no open task: when `context` lists them, add one `needs_you` sentence citing them, its `detail` saying no open tasks remain, to check each stream's Definition of Success and add missing tasks or propose closing it with a Closing Report, and that keeping one open records it in the stream's update with `work_streams` `set_status`.
     - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read or is withheld, say so and propose nothing for it.
-  - Completed or cancelled streams whose goals are all closed or absent: archive eligible streams directly after saving Priorities ("Update the Pad", step 8) instead of putting them in `outside`.
+  - Completed or cancelled streams whose goals are all closed or absent: archive eligible streams directly after saving My Priorities ("Update My Priorities", step 8) instead of putting them in `outside`.
     - Skip archiving any stream whose latest update says it is kept on purpose, and any whose update is withheld, or whose update or active waiters could not be read or checked; for an unreadable update or waiter read, say so and neither archive nor propose it.
     - For a `cancelled` stream with active or paused `depends_on` waiters, skip archiving and add a `needs_you` sentence in `outside` citing the stream and its waiters, its `detail` naming them and saying to resolve those dependencies first.
   - Completed streams under an open goal, quiet for at least 30 days: add one `needs_you` sentence citing them instead of archiving them yourself, its `detail` noting the 30-day quiet period, to confirm before calling `work_streams(action: "update", is_archived: true)`, and that keeping one records it in the stream's update with `work_streams` `set_status`.

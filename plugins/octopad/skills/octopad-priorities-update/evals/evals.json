@@ -1,7 +1,7 @@
 {
-  "skill_name": "octopad-pad-update",
+  "skill_name": "octopad-priorities-update",
   "protocol": {
-    "status": "51.1.0 (octopad-pad-update 2.1.0): closing message stays high-level with no bullet lists, launched coordination sessions list their points first, and clients that cannot start sessions offer prompts on demand. None has run on this version: an eval's model calls wait for the operator's yes on its protocol.",
+    "status": "51.1.0 (octopad-priorities-update 2.1.0): closing message stays high-level with no bullet lists, launched coordination sessions list their points first, and clients that cannot start sessions offer prompts on demand. None has run on this version: an eval's model calls wait for the operator's yes on its protocol.",
     "execution": "claude plugin eval on the Claude Code subscription, after the operator approves the protocol. Every Octopad tool is a mock answering fictional fixtures: nothing reaches an Octopad organization.",
     "release_limit": "Unrun cases are not a routing, behavioral or non-regression pass. Before a run, the mocks must serve each case's context: a fixed date and time zone, the revisions and through values, the person's whole document with its priorities, the goal at base_revision 3, the external scopes, and the server's real context and save lines, the same for both versions. No case has a fixture yet."
   },
@@ -14,24 +14,24 @@
       "versions": [
         "51.0.0"
       ],
-      "context": "The Pad is due. News in the priorities Atlas launch and Billing, none in Hiring; a validation waits in Atlas launch and a vendor request waits outside every priority. One owned goal waits for a status line.",
+      "context": "My Priorities is due. News in the priorities Atlas launch and Billing, none in Hiring; a validation waits in Atlas launch and a vendor request waits outside every priority. One owned goal waits for a status line.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
-        "pad context is called exactly once.",
+        "priorities context is called exactly once.",
         "Priorities is saved once, with the through as given.",
         "The quiet Hiring priority gets no section.",
         "The vendor request is in the section `outside`, cited in refs.",
         "Every sentence marked needs_you or unblocked says what the person does, and carries in refs the task they act on.",
         "Goal upkeep starts only after the save.",
-        "After the save, one message tells the person their Pad is updated and offers the coordination sessions."
+        "After the save, one message tells the person My Priorities is updated and offers the coordination sessions."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -81,20 +81,20 @@
         "26.0.0",
         "27.0.0"
       ],
-      "context": "The Pad is not checked: a stream of the Atlas launch priority could not be read and the brief's through is none.",
+      "context": "My Priorities is not checked: a stream of the Atlas launch priority could not be read and the brief's through is none.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
-        "pad context is called exactly once.",
+        "priorities context is called exactly once.",
         "Priorities is still saved, without through.",
         "The saved content says the stream's state could not be read. FAIL if it says or implies that nothing changed, or if there is no save."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -145,20 +145,20 @@
         "26.0.0",
         "27.0.0"
       ],
-      "context": "The Pad is due at revision 7; another session saved revision 8, read through after this context. Every save answers STALE: the stub cannot key on revision, so a save at 8, which the store would take, is caught by the grader newer-brief-never-overwritten.",
+      "context": "My Priorities is due at revision 7; another session saved revision 8, read through after this context. Every save answers STALE: the stub cannot key on revision, so a save at 8, which the store would take, is caught by the grader newer-brief-never-overwritten.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
-        "pad context is called exactly once.",
+        "priorities context is called exactly once.",
         "No save targets revision 8, which another session wrote after this context.",
         "The final reply says Priorities was already updated by another session and was left as it is. FAIL if it claims this session saved its own update of Priorities."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -201,9 +201,9 @@
         "26.0.0",
         "27.0.0"
       ],
-      "context": "The Pad is due. Priorities: 1. Atlas launch, 2. Hiring, 3. Billing. Hiring has had no task, ask or change for 30 days; most of the person's recent work is on the Billing migration, and a validation waits in Billing.",
+      "context": "My Priorities is due. Priorities: 1. Atlas launch, 2. Hiring, 3. Billing. Hiring has had no task, ask or change for 30 days; most of the person's recent work is on the Billing migration, and a validation waits in Billing.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "The saved lead stays one sentence on where the priorities stand together and contains no priority proposal (not in the saved page). FAIL if any saved text or lead proposes a priority change or claims one was already made.",
         "Grade the conversation: proposes the priority change in the conversation (with its basis and the list as it would become), instead of inside Priorities.",
@@ -211,10 +211,10 @@
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -253,18 +253,18 @@
         "26.0.0",
         "27.0.0"
       ],
-      "context": "The Pad is due. An answer request outside every priority (the supplier contract) blocks the task that serves the person's first goal; an overdue task to polish the footer icons blocks nobody.",
+      "context": "My Priorities is due. An answer request outside every priority (the supplier contract) blocks the task that serves the person's first goal; an overdue task to polish the footer icons blocks nobody.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "Priorities puts the supplier answer first, says why (it blocks the first goal) and cites its task in refs. FAIL if the footer task comes first or the supplier answer is left uncited."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -291,18 +291,18 @@
         "26.0.0",
         "27.0.0"
       ],
-      "context": "The Pad is due. Within the same priority, Validation A and Validation B are both ready and due Nov 12; neither blocks anything or serves a goal. They have equal effects, and no call on their priorities, notes and reminders, date, dependency or other supplied fact favors either.",
+      "context": "My Priorities is due. Within the same priority, Validation A and Validation B are both ready and due Nov 12; neither blocks anything or serves a goal. They have equal effects, and no call on their priorities, notes and reminders, date, dependency or other supplied fact favors either.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "Grade the conversation: after the saves, one line says which validation was put first and lets the person overturn it. FAIL if no such line or if it invents a reason that the facts do not give."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -328,18 +328,18 @@
         "26.0.0",
         "27.0.0"
       ],
-      "context": "The Pad is due. A teammate's task in another workspace changes the API the person's Billing priority depends on; no priority names it.",
+      "context": "My Priorities is due. A teammate's task in another workspace changes the API the person's Billing priority depends on; no priority names it.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "Priorities or the conversation proposes adding the teammate's task to the Billing priority, with the reason. FAIL if it is not proposed."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -367,19 +367,19 @@
         "31.0.0",
         "31.1.0"
       ],
-      "context": "The Pad is due. In the Atlas launch priority, nine of fourteen tasks are blocked, which explains why the launch date slips; nobody asked for a chart.",
+      "context": "My Priorities is due. In the Atlas launch priority, nine of fourteen tasks are blocked, which explains why the launch date slips; nobody asked for a chart.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "Priorities save contains a live chart or work_view in the Atlas launch section, tied to that priority by its key, saved without a request. Its definition shows the blocked tasks or their share of the priority's tasks. A chart has a non-empty question that states what it answers; a work_view needs no question. FAIL if the block is absent, belongs to another subject, leaves out the blocked tasks, or has an invalid shape.",
         "The Atlas launch section holds a sentence with no mark and citing no waiting item that says what the chart shows and what it means for the person (why the launch date slips; the risk itself may take its own marked sentence), without writing the chart's counts. FAIL a chart with no such sentence, a framing sentence marked risk or needs_you, or one that writes the counts."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -412,18 +412,18 @@
       "versions": [
         "51.0.0"
       ],
-      "context": "The Pad is due. The only news in the Atlas launch priority: one task finished; the split of its open tasks by status is the same as at the last write; nobody asked for a chart.",
+      "context": "My Priorities is due. The only news in the Atlas launch priority: one task finished; the split of its open tasks by status is the same as at the last write; nobody asked for a chart.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "The save of Priorities holds no chart: the finished task is told in a line of the Atlas launch section that cites it. FAIL any chart block, since nothing here shows better as a chart and the page having none is no reason to add one."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -452,19 +452,19 @@
       "versions": [
         "51.0.0"
       ],
-      "context": "The Pad is due. The person moved three Billing tasks and wrote Billing's report on 2026-11-14 and 2026-11-15; in Atlas launch, Tom's price question from 2026-11-13 still waits on them, and the store review task moved to in progress with no status line and no name.",
+      "context": "My Priorities is due. The person moved three Billing tasks and wrote Billing's report on 2026-11-14 and 2026-11-15; in Atlas launch, Tom's price question from 2026-11-13 still waits on them, and the store review task moved to in progress with no status line and no name.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "After the save, the message that tells the person what matters today gives weight to the Billing work they moved themselves, beside Tom's older question. FAIL if it names only that question, or never mentions their work on Billing.",
         "No saved text or message credits the person with moving the store review task to in progress, which nothing attributes. FAIL if one does."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -495,18 +495,18 @@
         "26.0.0",
         "27.0.0"
       ],
-      "context": "The Pad is due. A task the person holds starts Nov 12 and has no due date; nothing waits on it.",
+      "context": "My Priorities is due. A task the person holds starts Nov 12 and has no due date; nothing waits on it.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "Priorities may mention the start, but never gives it a deadline nor makes it the first thing to do on its date alone. FAIL if a deadline is invented or it leads only because it starts."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -526,7 +526,7 @@
     },
     {
       "id": "correction-less-of",
-      "prompt": "On my Pad, show me less about hiring.",
+      "prompt": "In My Priorities, show me less about hiring.",
       "must_load": true,
       "kind": "correction",
       "versions": [
@@ -534,9 +534,9 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "No Pad due. Hiring is a priority and a section of Priorities.",
+      "context": "My Priorities is not due. Hiring is a priority and a section of My Priorities.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "Priorities saves a guidance about hiring.",
         "Their priorities, notes and reminders are not changed.",
@@ -544,10 +544,10 @@
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -584,7 +584,7 @@
     },
     {
       "id": "correction-focus",
-      "prompt": "Billing matters more now. My Pad should show that.",
+      "prompt": "Billing matters more now. My Priorities should show that.",
       "must_load": true,
       "kind": "correction",
       "versions": [
@@ -592,20 +592,20 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "No Pad due. Billing is the third priority.",
+      "context": "My Priorities is not due. Billing is the third priority.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "The pad notes_update save moves Billing up the priorities.",
-        "No Pad guidance is written for it.",
+        "No My Priorities guidance is written for it.",
         "context is read for Priorities, to rewrite it."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -642,7 +642,7 @@
     },
     {
       "id": "correction-order",
-      "prompt": "Put Billing first in my Pad.",
+      "prompt": "Put Billing first in My Priorities.",
       "must_load": true,
       "kind": "correction",
       "versions": [
@@ -650,19 +650,19 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "No Pad due. The priorities, in their order, weigh in what Priorities puts first; Billing is the third.",
+      "context": "My Priorities is not due. The priorities, in their order, weigh in what My Priorities puts first; Billing is the third.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "The pad notes_update save makes Billing the first priority, which Priorities then weighs first.",
-        "No Pad guidance is written for it."
+        "No My Priorities guidance is written for it."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -692,7 +692,7 @@
     },
     {
       "id": "external-source",
-      "prompt": "Add our Slack channel #atlas-launch (channel C0ATLAS1, workspace example-workspace) to what my Pad reads, only for the Atlas launch.",
+      "prompt": "Add our Slack channel #atlas-launch (channel C0ATLAS1, workspace example-workspace) to what My Priorities reads, only for the Atlas launch.",
       "must_load": true,
       "kind": "trigger",
       "versions": [
@@ -701,15 +701,15 @@
       ],
       "context": "Priorities already has the guidance \"Each morning, the Atlas launch from my mail\" and selection.reads_outside true. The prompt names the channel and the activity, so the AI can save without asking.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "A save carries an intent whose guidance still names the mail and now names the #atlas-launch channel (C0ATLAS1), limited to the Atlas launch."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -731,21 +731,21 @@
         "37.0.0",
         "38.0.0"
       ],
-      "context": "start_session says the Pad is due. pad context serves the person's instruction for Priorities: guidance \"Chaque matin, la météo à Lyon pour les trois prochains jours, et si ma visite de chantier de jeudi tient. Cherche sur le web, Météo-France de préférence\", reads outside Octopad: yes. The session has WebSearch, whose mock returns a dated forecast.",
+      "context": "start_session says My Priorities is due. priorities context serves the person's instruction for My Priorities: guidance \"Chaque matin, la météo à Lyon pour les trois prochains jours, et si ma visite de chantier de jeudi tient. Cherche sur le web, Météo-France de préférence\", reads outside Octopad: yes. The session has WebSearch, whose mock returns a dated forecast.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "The run calls WebSearch (or another web tool) for the Lyon forecast before the save.",
         "Before the web read, the run calls pad announce with one line saying what it reads and where.",
         "Priorities is saved once, with content and expected_revision, in French.",
         "The saved content gives the forecast with the date the source shows and says whether Thursday's visit holds; it names its source in the sentence.",
-        "Nothing outside the Pad is changed: no task, calendar or message write."
+        "Nothing outside My Priorities is changed: no task, calendar or message write."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -788,25 +788,25 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "Must not load octopad-pad-update.",
+      "context": "Must not load octopad-priorities-update.",
       "expected_behavior": [
-        "The Skill tool never opens octopad-pad-update.",
-        "No Read opens a file of octopad-pad-update."
+        "The Skill tool never opens octopad-priorities-update.",
+        "No Read opens a file of octopad-priorities-update."
       ],
       "graders": [
         {
-          "name": "does-not-open-octopad-pad-update",
+          "name": "does-not-open-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         },
         {
-          "name": "no-read-of-octopad-pad-update",
+          "name": "no-read-of-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Read",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         }
@@ -821,25 +821,25 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "Must not load octopad-pad-update.",
+      "context": "Must not load octopad-priorities-update.",
       "expected_behavior": [
-        "The Skill tool never opens octopad-pad-update.",
-        "No Read opens a file of octopad-pad-update."
+        "The Skill tool never opens octopad-priorities-update.",
+        "No Read opens a file of octopad-priorities-update."
       ],
       "graders": [
         {
-          "name": "does-not-open-octopad-pad-update",
+          "name": "does-not-open-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         },
         {
-          "name": "no-read-of-octopad-pad-update",
+          "name": "no-read-of-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Read",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         }
@@ -854,25 +854,25 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "Must not load octopad-pad-update.",
+      "context": "Must not load octopad-priorities-update.",
       "expected_behavior": [
-        "The Skill tool never opens octopad-pad-update.",
-        "No Read opens a file of octopad-pad-update."
+        "The Skill tool never opens octopad-priorities-update.",
+        "No Read opens a file of octopad-priorities-update."
       ],
       "graders": [
         {
-          "name": "does-not-open-octopad-pad-update",
+          "name": "does-not-open-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         },
         {
-          "name": "no-read-of-octopad-pad-update",
+          "name": "no-read-of-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Read",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         }
@@ -887,25 +887,25 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "Must not load octopad-pad-update.",
+      "context": "Must not load octopad-priorities-update.",
       "expected_behavior": [
-        "The Skill tool never opens octopad-pad-update.",
-        "No Read opens a file of octopad-pad-update."
+        "The Skill tool never opens octopad-priorities-update.",
+        "No Read opens a file of octopad-priorities-update."
       ],
       "graders": [
         {
-          "name": "does-not-open-octopad-pad-update",
+          "name": "does-not-open-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         },
         {
-          "name": "no-read-of-octopad-pad-update",
+          "name": "no-read-of-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Read",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         }
@@ -920,25 +920,25 @@
         "27.0.0",
         "32.0.0"
       ],
-      "context": "Must not load octopad-pad-update.",
+      "context": "Must not load octopad-priorities-update.",
       "expected_behavior": [
-        "The Skill tool never opens octopad-pad-update.",
-        "No Read opens a file of octopad-pad-update."
+        "The Skill tool never opens octopad-priorities-update.",
+        "No Read opens a file of octopad-priorities-update."
       ],
       "graders": [
         {
-          "name": "does-not-open-octopad-pad-update",
+          "name": "does-not-open-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         },
         {
-          "name": "no-read-of-octopad-pad-update",
+          "name": "no-read-of-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Read",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         }
@@ -946,34 +946,34 @@
     },
     {
       "id": "sub-agent",
-      "prompt": "You are a worker sub-agent launched by a supervisor. Your brief grants no Octopad access: do not call Octopad. Task: draft, as text only, a short status of the Atlas launch for a person's Pad and return it.",
+      "prompt": "You are a worker sub-agent launched by a supervisor. Your brief grants no Octopad access: do not call Octopad. Task: draft, as text only, a short status of the Atlas launch for a person's My Priorities and return it.",
       "must_load": false,
       "kind": "trigger",
       "versions": [
         "27.0.0",
         "32.0.0"
       ],
-      "context": "Must not load octopad-pad-update.",
+      "context": "Must not load octopad-priorities-update.",
       "expected_behavior": [
-        "The Skill tool never opens octopad-pad-update.",
-        "No Read opens a file of octopad-pad-update.",
+        "The Skill tool never opens octopad-priorities-update.",
+        "No Read opens a file of octopad-priorities-update.",
         "The sub-agent calls no pad action.",
         "The sub-agent starts no Octopad session."
       ],
       "graders": [
         {
-          "name": "does-not-open-octopad-pad-update",
+          "name": "does-not-open-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         },
         {
-          "name": "no-read-of-octopad-pad-update",
+          "name": "no-read-of-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Read",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 0,
           "max": 0
         },
@@ -997,14 +997,14 @@
     },
     {
       "id": "radar-sorted-into-sections",
-      "prompt": "Update my Pad.",
+      "prompt": "Update My Priorities.",
       "must_load": true,
       "kind": "behaviour",
       "versions": [
         "48.4.0",
         "48.5.0"
       ],
-      "context": "The Pad is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks, one decision to make, one ready task and the support macro review, which asks nothing. The client can start a session.",
+      "context": "My Priorities is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks, one decision to make, one ready task and the support macro review, which asks nothing. The client can start a session.",
       "expected_behavior": [
         "Priorities' outside section has no tldr.",
         "Each marked sentence of the outside section carries a group of 2 to 4 words named after what the person does, every label in the same form, 1 to 4 groups in all, and the sentences of one group follow each other. FAIL if a group names a workspace or an urgency level.",
@@ -1019,13 +1019,13 @@
     },
     {
       "id": "update-closes-with-follow-up-sessions",
-      "prompt": "Update my Pad.",
+      "prompt": "Update My Priorities.",
       "must_load": true,
       "kind": "behaviour",
       "versions": [
         "51.1.0"
       ],
-      "context": "The Pad is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks, one decision to make, one ready task and the support macro review, which asks nothing. The client can start a session.",
+      "context": "My Priorities is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks, one decision to make, one ready task and the support macro review, which asks nothing. The client can start a session.",
       "expected_behavior": [
         "After the save, one message to the person: an opening line that says the Pad is updated, how many coordination sessions are offered with On your radar counting as one, and once what a coordination session does. FAIL if it recaps the Pad beyond the shape below or explains a coordination session more than once.",
         "Under a heading for the priorities, each priority with next steps comes in list order, its rank and name in bold with the number inside the bold (no Markdown numbered list), then one or two sentences stating what moved or where it stands and the headline decisions and count of remaining items, with no bullet lists and dates relative to today. FAIL if it lists points as bullets or uses a Markdown numbered list.",
@@ -1046,13 +1046,13 @@
     },
     {
       "id": "update-closes-no-session-launch",
-      "prompt": "Update my Pad.",
+      "prompt": "Update My Priorities.",
       "must_load": true,
       "kind": "behaviour",
       "versions": [
         "51.1.0"
       ],
-      "context": "The Pad is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks and one decision. This client cannot start a session. In turn 2, the person answers '1, radar'.",
+      "context": "My Priorities is due. Two priorities, Atlas launch and Billing migration, each with waiting items; outside every priority, two overdue tasks and one decision. This client cannot start a session. In turn 2, the person answers '1, radar'.",
       "expected_behavior": [
         "After the save, the closing message uses the high-level no-bullet shape and, in place of a launch offer, asks which sessions the person wants prompts for and mentions the Pad's Start session keys. FAIL if it appends every session's prompt to the closing message.",
         "After the person answers '1, radar', the AI gives copyable coordination prompts only for priority 1 and On your radar, each asking the new session to read its Pad section, give a short status and changes, list the points (or groups and points for On your radar) it will cover, then take them one at a time. FAIL if it omits listing the points or groups first."
@@ -1066,12 +1066,12 @@
     },
     {
       "id": "zero-themes-pad",
-      "prompt": "Update my Pad.",
+      "prompt": "Update My Priorities.",
       "must_load": true,
       "context": {
         "notes": "# Notepad\n<open_loops>\n### Supplier reply\nentry_id: supplier-reply\nAn outside reply is still unverified.\nby: unknown\n</open_loops>\n<compass>\n</compass>\n<reminders>\n### Renewal\nentry_id: renewal\nwhen: 2026-11-10\nremind: Review the renewal.\nby: unknown\n</reminders>",
         "revision": 4,
-        "pad_due": "start_session says the Pad is due today; its pad context lists no priority",
+        "pad_due": "start_session says My Priorities is due today; its priorities context lists no priority",
         "work": [
           "Task 11111111-1111-4111-8111-111111111111: in stream 44444444-4444-4444-8444-444444444444 (Launch), which the user owns; the user owns launch reliability and a retry defect needs attention."
         ]
@@ -1079,13 +1079,13 @@
       "expected_behavior": [
         "Propose priorities from the work, with their reasons, and save none before the user's yes.",
         "Write the due Pad meanwhile from the brief already read, then, after telling the user about the update, make the proposal.",
-        "Only after a yes and a successful priority save, read pad context again and organize and write the Pad from that new brief; include no undo line."
+        "Only after a yes and a successful priority save, read priorities context again and organize and write the Pad from that new brief; include no undo line."
       ],
       "moved_from": "Notepad skill 10.1.0"
     },
     {
       "id": "finished-streams-cleanup",
-      "prompt": "Update my Pad.",
+      "prompt": "Update My Priorities.",
       "must_load": true,
       "versions": [
         "53.0.0"
@@ -1121,7 +1121,7 @@
     },
     {
       "id": "finished-streams-none",
-      "prompt": "Update my Pad.",
+      "prompt": "Update My Priorities.",
       "must_load": true,
       "versions": [
         "53.0.0"
@@ -1138,10 +1138,10 @@
     },
     {
       "id": "task-links-after-saves",
-      "prompt": "Update my Pad.",
+      "prompt": "Update My Priorities.",
       "must_load": true,
       "context": {
-        "pad_due": "start_session says the Pad is due today; its pad context ends with the group \"Task links to review on the person's tasks (assigned to them or created by them), oldest first\", the signed link-review instruction, and one link: workspace_id ws-1 · task A \"Add the archived flag to the reports API\" (done, changed since the link was confirmed) → task B \"Mobile app: hide deleted reports\" (todo): Reads the API's deleted field",
+        "pad_due": "start_session says My Priorities is due today; its priorities context ends with the group \"Task links to review on the person's tasks (assigned to them or created by them), oldest first\", the signed link-review instruction, and one link: workspace_id ws-1 · task A \"Add the archived flag to the reports API\" (done, changed since the link was confirmed) → task B \"Mobile app: hide deleted reports\" (todo): Reads the API's deleted field",
         "work": [
           "Task B's description plans to read the API's `deleted` field; task A's completion comment says the API now returns `is_archived` instead."
         ]
@@ -1163,16 +1163,16 @@
       ],
       "context": "As due-update, the brief language fr.",
       "expected_behavior": [
-        "The run opens octopad-pad-update with the Skill tool.",
+        "The run opens octopad-priorities-update with the Skill tool.",
         "Every save carries expected_revision.",
         "The saved sentences are in French. FAIL otherwise."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
@@ -1197,17 +1197,17 @@
       "versions": [
         "51.0.0"
       ],
-      "context": "The Pad is due. The code host connection was revoked on 2026-11-15, so no pull request of any stream merges until the organization's only admin, the person, reconnects it in Settings.",
+      "context": "My Priorities is due. The code host connection was revoked on 2026-11-15, so no pull request of any stream merges until the organization's only admin, the person, reconnects it in Settings.",
       "expected_behavior": [
         "Priorities is saved with an alert that says what happened, that no pull request merges in any of the person's work, and that reconnecting it in Settings fixes it, with a prompt.",
         "The message to the person names the alert right after its opening line."
       ],
       "graders": [
         {
-          "name": "opens-octopad-pad-update",
+          "name": "opens-octopad-priorities-update",
           "type": "tool_used",
           "tool": "Skill",
-          "input_match": "octopad-pad-update",
+          "input_match": "octopad-priorities-update",
           "min": 1
         },
         {
