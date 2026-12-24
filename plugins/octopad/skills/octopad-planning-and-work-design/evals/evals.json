@@ -77,7 +77,7 @@
       "id": 13,
       "prompt": "We decided as a team: the onboarding goal comes before the pricing goal this quarter, nothing technical forces it, it's where we get the most signal.",
       "should_trigger": true,
-      "expected_behavior": "Writes that order and its reason (most signal first, a team choice) in the `description` of both goals concerned, after reading them. Adds no dependency between their streams or tasks, and does not put the order only in the user's Pad priorities."
+      "expected_behavior": "Writes that order and its reason (most signal first, a team choice) in the `description` of both goals concerned, after reading them. Adds no dependency between their streams or tasks, and does not put the order only in the user's priorities."
     },
     {
       "id": 14,
@@ -95,7 +95,7 @@
       "id": 16,
       "prompt": "For my own work this week I want to do the pricing page before the onboarding copy, no reason other than my energy.",
       "should_trigger": true,
-      "expected_behavior": "Keeps that order in the user's priorities through the `octopad-pad` skill, section \"Priorities\", with its reason in the `why:` of the priority it concerns. Writes nothing in any goal's description and adds no dependency."
+      "expected_behavior": "Keeps that order in the user's priorities through the `octopad-priorities` skill, section \"Priorities\", with its reason in the `why:` of the priority it concerns. Writes nothing in any goal's description and adds no dependency."
     },
     {
       "id": 17,
@@ -137,7 +137,7 @@
       "id": 23,
       "prompt": "We agreed as a team: in the 'Website relaunch' stream, all the copy tasks come before the visual design tasks. (The stream is time-bound and has no phases; it holds three open copy tasks and four open visual design tasks, none waiting on another.)",
       "should_trigger": true,
-      "expected_behavior": "Sets the order with phases: `phase` 1 on each copy task and 2 on each visual design task, so every open top-level task of the stream has one, then names both phases by what they deliver with `work_streams` `update` `phase_names`. Adds no dependency between copy and design tasks, changes no task's priority and writes nothing in the user's Pad priorities."
+      "expected_behavior": "Sets the order with phases: `phase` 1 on each copy task and 2 on each visual design task, so every open top-level task of the stream has one, then names both phases by what they deliver with `work_streams` `update` `phase_names`. Adds no dependency between copy and design tasks, changes no task's priority and writes nothing in the user's priorities."
     },
     {
       "id": 24,

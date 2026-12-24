@@ -50,7 +50,7 @@ declined: <YYYY-MM-DD> | <the change you proposed> | <the facts it rested on>
 - An entry is a heading, one or two sentences, then its keys. Never cut an intention or limit to fit.
 - Keep a reference only when it retrieves unique context: a local file path alone is not retrievable from another session.
 - Add an optional key only when its rule applies: `refs:` on any entry; `priority:` on a note or reminder; `repeat:` and `last_delivered:` on reminders; `review_on:` on notes and reminders.
-- When a note or reminder concerns one priority on their list, add a `priority:` line with that priority's name. Priorities shows its notes in its info pop-up and feeds its notes and reminders into its brief; unmatched entries feed On your radar.
+- When a note or reminder concerns one priority on their list, add a `priority:` line with that priority's name. My Priorities shows its notes in its info pop-up and feeds its notes and reminders into its brief; unmatched entries feed On your radar.
 - When a reminder concerns known work, give it one `refs:` line with only its relevant, verified `task:<uuid>`, `stream:<uuid>` or `goal:<uuid>` references, full ids separated by commas. Include a stream or goal only when that relationship is established, and omit the line when no reference is known.
 - Give each entry a stable `entry_id:`. Keep it across edits and moves, and assign one when you first maintain an entry that lacks it.
 - Keep the original `by:` line. Record a later intervention on an `updated_by:` line in the same form, never replacing the origin. Mark an unknown origin `by: unknown`, and keep the entry.
@@ -59,7 +59,7 @@ declined: <YYYY-MM-DD> | <the change you proposed> | <the facts it rested on>
 
 ## The Priorities entry
 
-- The Pad reads only the template's form and flags any other line. Write at most 8 priorities, one line each, numbered from 1 in their order: a short name, then `| why:` when their reason is known, then `| refs:`, then `| deadline: <their words>` only when the user dated it, and no other `|`.
+- Octopad reads only the template's form and flags any other line. Write at most 8 priorities, one line each, numbered from 1 in their order: a short name, then `| why:` when their reason is known, then `| refs:`, then `| deadline: <their words>` only when the user dated it, and no other `|`.
 - The name states the result the user wants, in a few words, in their terms. When you rename a priority, rewrite in the same save the `priority:` line of each note and reminder that named it.
 - `why:` says in one or two short sentences what they want and why, and how it relates to another priority only when they said so. Adapt it to what they said, and leave it out rather than invent a reason.
 - `refs:` holds 1 to 4 comma-separated references, each `goal:`, `stream:` or `task:` with the item's full id: the goal it serves, its stream, its key task, never a list of its work.

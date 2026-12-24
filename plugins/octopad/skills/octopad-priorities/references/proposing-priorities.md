@@ -2,7 +2,7 @@
 
 ## Propose from their work
 
-- Propose from the lines Priorities serves ("Their work, read now, to propose priorities from"): each carries the ids of the goals, streams and tasks it names, and no other read is needed.
+- Propose from the lines My Priorities serves ("Their work, read now, to propose priorities from"): each carries the ids of the goals, streams and tasks it names, and no other read is needed.
 - Read a stream's **Definition of Success** before you propose its result as a priority.
 - Without those lines, or when they say their work could not be read, read the work they do, own or wait on.
 - Propose once their open work sits in at least one stream or under a goal, or holds at least 3 tasks on one subject; with less, ask instead (Ask once).
@@ -19,9 +19,9 @@
 - The proposal holds three parts, in the shape the Priorities entry will hold, plus one line when a line says something is unknown or not read now, and nothing else (a line another rule of the skill calls for, such as Older entries or Review, follows it):
   1. one line saying you propose these from their work and nothing is saved yet;
   2. the numbered list, each line the result it names, in their terms, its one reason and the goals, streams or key task it rests on, by name, with no id or tool, field or status name;
-  3. one question: save them as they are, or change them? Omit this question where `pad`'s text says `proposal: true` asks the user, and save with `proposal: true` right after saying parts 1 and 2.
+  3. one question: save them as they are, or change them? Omit this question where `priorities`'s text says `proposal: true` asks the user, and save with `proposal: true` right after saying parts 1 and 2.
 - The reason is drawn from the facts, in plain words, and stays true while the priority holds, such as the result it serves or the team's priority mark: never a count, a wait, a date or a status. The one wait it may state is that it follows the priority whose stream its own waits on.
-- On their yes (or when `pad`'s text says `proposal: true` asks the user, passing `proposal: true`), read their document with `pad` `notes_get`, and save the lines you propose (or those they accepted), in the order shown, in the entry format:
+- On their yes (or when `priorities`'s text says `proposal: true` asks the user, passing `proposal: true`), read their document with `priorities` `notes_get`, and save the lines you propose (or those they accepted), in the order shown, in the entry format:
   - the name, and `why:` with that reason marked as your proposal from their work, not their stated reason;
   - `refs:` with the goals, streams or key task shown, each with its full id from the lines or reads you proposed from.
 - Invent neither work nor intent. Save only what they accept and as they amend it, then use the saved priorities at once.
