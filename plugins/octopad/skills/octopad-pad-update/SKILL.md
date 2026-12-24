@@ -27,7 +27,7 @@ When `start_session` has you launch a sub-agent for this update, only that sub-a
 5. After a save that wrote `content`, send the person one message as **Tell the person** below says.
 6. Then act on each goal line the result of the save gives, as it says: a missing update, a missing figure, a passed deadline. It never delays or blocks the save.
 7. Then handle each link `context` listed under "Task links to review on the person's tasks", as the signed line there says. In your final reply, name the tasks you corrected in one line. Leave out the links you only confirmed.
-8. Then archive each eligible stream listed under "Completed or cancelled streams whose goals are all closed, or with no goal, oldest close first" with `work_streams(action: "update", work_stream_id, is_archived: true)` ([Write Priorities](references/write-priorities.md#its-sections)). In your final reply, name the archived streams in one line noting they can be unarchived.
+8. Then archive each eligible stream listed under "Completed or cancelled streams whose goals are all closed, or with no goal, oldest close first" with `work_streams(action: "update", workspace_id, work_stream_id, is_archived: true)`, with the `workspace_id` its heading shows, else this workspace's ([Write Priorities](references/write-priorities.md#its-sections)). In your final reply, name the archived streams in one line noting they can be unarchived.
 
 - Attention `context` serves outside every priority belongs to the `outside` section: weigh it like the rest.
 - A `get` showing a newer `text_revision` than the brief's `revision`: another session saved first. If its `read_through` is not earlier than your `through`, leave it; otherwise call `context` and write it again.

@@ -67,7 +67,7 @@ In this order:
     - Add to that `prompt`: "For each stream the person keeps open, record in its update with `work_streams` `set_status` that they keep it, and why when they say."
     - Leave out a stream whose latest update says it is kept on purpose; for one whose update could not be read or is withheld, say so and propose nothing for it.
   - Completed or cancelled streams whose goals are all closed or absent: archive eligible streams directly after saving Priorities ("Update the Pad", step 8) instead of putting them in `outside`.
-    - Skip archiving any stream whose latest update says it is kept on purpose, and any whose update or active waiters could not be read or checked; for an unreadable update or waiter read, say so and neither archive nor propose it.
+    - Skip archiving any stream whose latest update says it is kept on purpose, and any whose update is withheld, or whose update or active waiters could not be read or checked; for an unreadable update or waiter read, say so and neither archive nor propose it.
     - For a `cancelled` stream with active or paused `depends_on` waiters, skip archiving and add a `needs_you` sentence in `outside` citing the stream and its waiters, its `detail` naming them and its `prompt` starting a session to resolve those dependencies first.
   - Completed streams under an open goal, quiet for at least 30 days: add one `needs_you` sentence citing them instead of archiving them yourself, with `detail` noting the 30-day quiet period and `prompt` confirming before calling `work_streams(action: "update", is_archived: true)`.
     - Add to that `prompt`: "For each stream the person keeps, record in its update with `work_streams` `set_status` that they keep it, and why when they say."
