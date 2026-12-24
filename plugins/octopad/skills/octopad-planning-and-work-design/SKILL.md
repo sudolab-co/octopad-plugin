@@ -77,12 +77,12 @@ For a launch laid out in phases, see [Launch example](references/plan-example.md
 
 # When an effort ends or changes shape
 
-- When an active finite stream has no open task, subtasks included, check its **Definition of Success**:
+- When an active finite stream has no open task, subtasks included, and its update does not say it is kept on purpose, check its **Definition of Success**:
   - Gaps remain: add the missing tasks and update the stream with `work_streams` `set_status`.
   - Met: draft its Closing Report (`closing_line` and `closing_note`) from `build_context(mode: "work_stream", job: "close")`, propose closing it to the user, and wait for their yes.
 - Archiving a stream is separate from `status` (`active`, `paused`, `completed`, `cancelled`): `work_streams` `update` with `is_archived: true` shelves a stream while keeping its `status`, and `is_archived: false` unarchives it.
 - At goal close or a Pad update, archive each `completed` or `cancelled` stream whose goals are all closed or absent with `work_streams(action: "update", is_archived: true)`, and name the archived streams in one line noting they can be unarchived.
-  - Skip any stream whose latest update says it is kept on purpose, and any whose update or active waiters could not be read.
+  - Skip any stream whose latest update says it is kept on purpose, and any whose update is withheld, or whose update or active waiters could not be read.
   - Skip any `cancelled` stream with an active or paused `depends_on` waiter, and surface that waiter as a blocker instead.
 - Never archive a `completed` stream under an open goal without the user's yes. Once it has been quiet for at least 30 days, propose archiving it and wait for their yes.
 - When the user keeps on purpose a stream that looks finished or idle, write that in its update, and why when they say.

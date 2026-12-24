@@ -18,8 +18,8 @@
 
 Get the user's explicit confirmation of a brief scaled to the work:
 - **When the Desktop is open** ([What the user reads](../SKILL.md#what-the-user-reads)):
-  - Post `desktop` `report` before replying with `run: { step: "brief", mode: null, state: "waiting_on_you" }` and `brief` (`objective`, `scope`, `guardrails`, optional `footer`).
-  - Omit `**Step 1 of 3: Brief**` and the full brief sheet in chat; give only a concise plain-language synthesis, the assumptions that could change the result and the known consequences.
+  - Post `desktop` `report` before replying with `run: { step: "brief", mode: null, state: "waiting_on_you" }` and `brief`: `objective` (what agents will deliver, for whom and why), `scope` (what is in and what stays out), `guardrails` (a list: what must not break, how the result will be checked), optional `footer`.
+  - Omit `**Step 1 of 3: Brief**` in chat, but still tell them in a few lines what agents will deliver, what they will have at the end and how it will be checked, the assumptions that could change the result and the known consequences.
 - **When the Desktop is closed or unavailable, or before a stream exists:** under `**Step 1 of 3: Brief**`, tell them in plain words, in a few lines:
   - what agents will deliver, for whom and why;
   - what they will have at the end, and how it will be checked;
@@ -94,7 +94,7 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
 
 - **When the Desktop is open** ([What the user reads](../SKILL.md#what-the-user-reads)):
   - Post `desktop` `report` before replying with `run: { step: "plan", mode: null, state: "waiting_on_you" }` and `recommended_mode`. Omit `recommended_mode` to leave all three mode cards neutral.
-  - Omit `**Step 2 of 3: Plan**`, the numbered task list and the three mode definitions in chat, because the Desktop shows the tasks and the three mode cards. Keep the four bold sections below.
+  - Omit `**Step 2 of 3: Plan**` and the three mode definitions in chat, because the Desktop shows the three mode cards. Keep the numbered task list and the four bold sections below.
 - **When the Desktop is closed or unavailable:** use the full template below, including one-line definitions of the three modes (Full autonomy, Checkpoints, Step-by-step) under **Autonomy**.
 
 ```markdown

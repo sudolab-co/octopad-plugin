@@ -41,7 +41,7 @@ Repeat until every task is done or no safe work remains:
 
 The Desktop is open for an Octoplan when all of these hold: the stream exists in Octopad, and either your client shows the Desktop in the view `start_session` opens or you have a usable, permitted browser with the Desktop pane open. Once the user says they do not see the Desktop, treat it as closed until they say they see it.
 
-- **When the Desktop is open:** post `desktop` `report` with `run` before replying at each transition (Brief, Plan review, mode choice, Delivery), and omit the stage banners below because the Desktop shows the three-stage stepper live.
+- **When the Desktop is open:** post `desktop` `report` with `run` before replying at each transition (Brief, Plan review, mode choice, Delivery), and omit the stage banners below because the Desktop shows the three-stage stepper live. When a `report` is refused or fails, treat the Desktop as closed for that message.
 - **When the Desktop is closed or unavailable, or before a stream exists:** send no `desktop` `report`, keep the full brief, task list and three mode one-liners in chat, and start each progress message or decision request with its stage below, in every runtime.
 - Follow the kernel's "Showing work on the desktop" rules; screen automation separately needs the acceptance in [Autonomy and mandate](#autonomy-and-mandate).
 

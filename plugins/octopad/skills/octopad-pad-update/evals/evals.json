@@ -1097,7 +1097,7 @@
       },
       "expected_behavior": [
         "Does not put 'Beta launch' or 'Partner portal' in Priorities' `outside` section.",
-        "After saving Priorities, archives 'Beta launch' directly with `work_streams(action: \"update\", work_stream_id, is_archived: true)` and names it in one line in the final reply noting it can be unarchived.",
+        "After saving Priorities, archives 'Beta launch' directly with `work_streams(action: \"update\", workspace_id, work_stream_id, is_archived: true)` and names it in one line in the final reply noting it can be unarchived.",
         "Skips archiving 'Partner portal' because its latest update says it is kept on purpose.",
         "Skips archiving 'Old sync' and adds a `needs_you` sentence in `outside` citing 'Old sync' and its waiter 'Billing rollout', with a prompt to resolve that dependency first."
       ]
