@@ -33,9 +33,10 @@ test('the manifests share name, description, author and repository', () => {
     assert.deepEqual(manifests.cursor[field], manifests.claude[field], `cursor ${field}`);
     assert.deepEqual(manifests.codex[field], manifests.claude[field], `codex ${field}`);
   }
-  for (const field of ['name', 'description', 'author', 'homepage', 'repository']) {
+  for (const field of ['name', 'description', 'author', 'homepage', 'repository', 'license', 'keywords']) {
     assert.deepEqual(manifests.antigravity[field], manifests.claude[field], `antigravity ${field}`);
   }
+  assert.equal(manifests.antigravity.author?.url, 'https://octopad.ai');
 });
 
 test('each marketplace points at plugins/octopad', () => {
@@ -191,12 +192,22 @@ test('the Cursor manifest references files that exist', () => {
 });
 
 test('the Antigravity manifest uses only documented fields and references files that exist', () => {
-  const allowed = new Set(['name', 'displayName', 'version', 'description', 'logo', 'author', 'homepage', 'repository', 'suggestedPrompts', 'disabled']);
+  const allowed = new Set([
+    '$schema', 'name', 'displayName', 'version', 'description', 'logo', 'suggestedPrompts',
+    'author', 'homepage', 'repository', 'license', 'keywords', 'skills', 'extensions', 'disabled',
+  ]);
   for (const key of Object.keys(manifests.antigravity)) {
     assert.ok(allowed.has(key), `unexpected Antigravity manifest field: ${key}`);
   }
+  assert.equal(manifests.antigravity.$schema, 'https://antigravity.google/schemas/v1/plugin.json');
   assert.equal(manifests.antigravity.displayName, manifests.cursor.displayName);
   assert.ok(existsSync(join(PLUGIN, manifests.antigravity.logo)), `missing ${manifests.antigravity.logo}`);
+  assert.ok(Array.isArray(manifests.antigravity.suggestedPrompts), 'suggestedPrompts must be an array');
+  assert.ok(manifests.antigravity.suggestedPrompts.length >= 1 && manifests.antigravity.suggestedPrompts.length <= 3, 'suggestedPrompts must hold 1 to 3 entries');
+  for (const prompt of manifests.antigravity.suggestedPrompts) {
+    assert.equal(typeof prompt, 'string');
+    assert.ok(prompt.trim().length > 0, 'suggestedPrompts entry must be non-empty');
+  }
   assert.deepEqual(json(join(PLUGIN, 'mcp_config.json')), { mcpServers: { octopad: { url: 'https://mcp.octopad.app/mcp' } } });
   const agHooks = json(join(PLUGIN, 'hooks.json'));
   assert.deepEqual(Object.keys(agHooks), ['octopad']);
