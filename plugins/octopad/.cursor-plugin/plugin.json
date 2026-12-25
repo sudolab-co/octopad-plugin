@@ -4,8 +4,7 @@
   "version": "55.1.1",
   "description": "Connect Octopad and load its skills for work, knowledge, documentation, the CRM and Octoplan, under the methodology served by the server.",
   "author": {
-    "name": "Sudolab",
-    "url": "https://octopad.ai"
+    "name": "Sudolab"
   },
   "homepage": "https://octopad.ai",
   "repository": "https://github.com/sudolab-co/octopad-plugin",

@@ -5,9 +5,9 @@ Turn your AI into a real work partner. Octopad holds your structured work and pr
 ## Key features
 
 - **One shared workspace across AIs:** connect Antigravity, Claude, Codex, Cursor, ChatGPT, or scoped agent keys to the same record. Octopad sells no AI model; it extends the AIs you already use.
-- **Structured work and knowledge:** organize goals, work streams, and tasks with dependencies alongside markdown pages and key information (decisions with reasons, facts, risks, and open questions), searchable by meaning.
+- **Structured work and knowledge:** organize goals, work streams, and tasks with dependencies alongside markdown pages and key information (decisions with reasons, key facts, risks, and open questions), searchable by meaning.
 - **Bounded task briefings:** before starting a task, your AI requests a task-scoped brief that pulls the task, its dependencies, linked pages, and relevant decisions together.
-- **Built-in skills:** 13 skills covering session setup, work planning, knowledge capture, product documentation and delivery, technical writing, market intelligence, product marketing, priorities, CRM (for enabled workspaces), and Octoplan Autopilot for agent-delivered streams.
+- **Built-in skills:** 13 skills covering session setup, work planning, knowledge capture, product documentation and delivery, technical writing, market intelligence, product marketing, priorities, CRM (for enabled workspaces), and Octoplan for agent-delivered streams.
 - **GitHub integration:** connect a repository so your AI links tasks to GitHub issues and pull requests. Merging a linked pull request into the default branch closes its task.
 - **You stay in control:** your AI works within your workspace access, and you can ask it to review, update, or delete any item.
 
@@ -35,17 +35,19 @@ Octopad's tools act within your own access:
 - Upload a file: your AI runs a `curl` command on your machine that sends the file to Octopad's file storage, a host other than `mcp.octopad.app`.
 - Sign this AI out of Octopad.
 
-Your AI records in Octopad, without asking each time, what your work establishes (a customer's quoted words included), as Octopad's method sets. No hook sends what you type to your AI. The activity feed below sends local tool activity only while your Octopad Desktop is open in Detailed mode.
+Your AI records in Octopad, without asking each time, what your work establishes (a customer's quoted words included), as Octopad's method sets. No hook sends what you type to your AI. In Detailed mode (the default), the activity feed below sends what your AI passes to its tools and command output excerpts while your Octopad Desktop is open; in Simple mode, local tool contents stay on your machine.
 
 ## What runs on your machine
 
+Each AI client runs only its own hooks: Claude Code never runs Antigravity's or Codex's hooks, Antigravity never runs Claude Code's or Codex's hooks, and Cursor runs none.
+
 ### Antigravity
 
-In Antigravity, the plugin registers two local Node.js command hooks (`hooks.json`, calling `hooks/antigravity-hooks.mjs`). Neither downloads or installs anything, and neither edits local files, user settings, or other plugins.
+In Antigravity, the plugin registers two local Node.js command hooks (`hooks.json`, calling `hooks/antigravity-hooks.mjs`). Neither downloads or installs anything, and neither edits your project files, user settings, or other plugins. On Octopad conversations, the hook keeps a small per-conversation state file under `PLUGIN_DATA` (or `~/.gemini/antigravity/plugin-data/<plugin>/antigravity-hooks` when `PLUGIN_DATA` is unset) and deletes it after 24 hours.
 
 - **Sub-agent rules (`SessionStart`):** inside a sub-agent, once the root conversation has called this plugin's Octopad server, injects Octopad's sub-agent rules locally. Sends nothing over the network.
 - **Pull request reminder (`PostToolUse`):** in the main conversation, after a successful `gh pr create` shell command in an Octopad conversation, appends a non-blocking reminder about `Octopad-Task:` and `pending_review` locally. Sends nothing over the network.
-- **Desktop activity feed (`PostToolUse`, gated):** for main-conversation local tools (`run_command`, `write_file`, `edit_file`, `read_file`, `search_web`), sends nothing by default and nothing until your AI opens your Octopad Desktop in that conversation. Once open, a detached background worker asks the plugin's configured Octopad server (on its `/activity/antigravity` endpoint) with no payload whether your Desktop is open in Detailed mode, and sends masked action summaries only on an affirmative answer. For `read_file`, file contents are omitted and only line counts are sent. Masking works from patterns (best effort); choose **Simple mode** in Desktop Settings to disable local tool reporting completely. Requires Node 22.18 or later; stores per-conversation state under `PLUGIN_DATA` (or `~/.gemini/antigravity/plugin-data/<plugin>/antigravity-hooks`) and deletes it after 24 hours.
+- **Desktop activity feed (`PostToolUse`, gated):** for main-conversation local tools (`run_command`, `write_file`, `edit_file`, `read_file`, `search_web`), sends nothing by default and nothing until your AI opens your Octopad Desktop in that conversation. Once open, a detached background worker probes the plugin's configured Octopad server (on its `/activity/antigravity` endpoint) with only a SHA-256 digest of Antigravity's conversation id and the Desktop conversation key (no tool content) to check whether your Desktop is open in Detailed mode (the default). On an affirmative answer (cached for 30 seconds), it sends masked, length-capped tool inputs and output excerpts: commands and start/end of output for `run_command`, written or edited text for `write_file` and `edit_file`, and search queries for `search_web`. For `read_file`, file contents are omitted and only path, line range, and line counts are sent. Masking works from patterns (best effort), so a secret in an unknown form can still leave; choose **Simple mode** in Desktop Settings to disable local tool reporting completely. Activity reporting requires Node 22.18 or later (on older Node, sub-agent rules and pull request reminders still run locally).
 
 ### Claude Code (and Cowork where plugin hooks run)
 
@@ -58,11 +60,13 @@ In Claude Code, and in Cowork where it runs plugin hooks, the plugin runs two sh
 - **Activity feed** (`hooks/register.ts`): the mod lets your Octopad Desktop show what your AI does: the files it reads and edits, the commands it runs, the pages it reads, and the sub-agents it starts. Where your AI has a browser tool, it opens your Octopad Desktop on its own at the start of an Octopad conversation and names the conversation in a few words; Octopad keeps that title for 7 days. The Desktop is a page on octopad.app. While it is open for that conversation, and only then, the mod sends your AI's activity. In Detailed mode, the default, it sends each tool call's input and the start and end of its result, after masking what it recognizes as a secret; masking works from patterns, so a secret in an unknown form can still leave. In Simple mode it sends only which agent made each Octopad call and when each sub-agent starts and ends. You choose the mode in the Desktop's Settings.
 - **What the mod calls and reads** (`hooks/register.ts`): the mod calls one tool itself, without your AI asking: Octopad's `turn_reminder`, on the plugin's own Octopad connection, for the pull request check and the activity feed above. It calls no other tool and reaches no other address. It reads two environment variables, `HOME` and `USERPROFILE`, only to replace your home folder's path with `~` in what it sends; it sends neither. It is told when each turn ends, only to note when a sub-agent finished; it reads no conversation text there. It sees each tool's name and the server it comes from, only to tell Octopad's tools apart; it changes no tool, description, or setting.
 
-Octopad keeps the activity feed in memory and forgets it after two idle hours or a restart. A report can still leave for up to two minutes after you close the Desktop. In Detailed mode, the summary kept with each task also holds the paths of the files your AI changed with their line counts, the kinds of checks it ran and whether they failed, the pull request, commit, or release it published, and counts of what it read and of the messages it sent, never their text. Everyone who can read the task can read that summary.
-
 ### Codex and Cursor
 
-The folder also holds Codex's hooks (`hooks.codex.json` and `hooks/codex-*.mjs` / `hooks/codex-pr-create.sh`), which report to the same server once trusted. Cursor runs no hooks. The [repository README](https://github.com/sudolab-co/octopad-plugin#what-runs-on-your-machine) describes each hook in full, client by client.
+The folder also holds Codex's hooks (`hooks.codex.json`, `hooks/codex-activity.mjs` using `hooks/activity-report.mjs`, and `hooks/codex-pr-create.sh`). Once trusted in Codex, `codex-pr-create.sh` runs locally with no network traffic, while Codex's event hooks and `codex-activity.mjs` report to the same Octopad server. Cursor runs no hooks. The [repository README](https://github.com/sudolab-co/octopad-plugin#what-runs-on-your-machine) describes each hook in full, client by client.
+
+### Activity feed retention (Antigravity, Claude Code, and Codex)
+
+Octopad keeps the live activity feed in memory and forgets it after two idle hours or a restart. A report can still leave for up to two minutes after you close the Desktop. In Detailed mode, the summary kept with each task also holds the paths of the files your AI changed with their line counts, the kinds of checks it ran and whether they failed, the pull request, commit, or release it published, and counts of what it read and of the messages it sent, never their text. Everyone who can read the task can read that summary.
 
 ## Documentation, support, and privacy
 

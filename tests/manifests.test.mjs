@@ -29,14 +29,18 @@ test('every manifest and octopad-session carry one version', () => {
 });
 
 test('the manifests share name, description, author and repository', () => {
-  for (const field of ['name', 'description', 'author', 'repository', 'license']) {
+  for (const field of ['name', 'description', 'repository', 'license']) {
     assert.deepEqual(manifests.cursor[field], manifests.claude[field], `cursor ${field}`);
     assert.deepEqual(manifests.codex[field], manifests.claude[field], `codex ${field}`);
   }
   for (const field of ['name', 'description', 'author', 'homepage', 'repository', 'license', 'keywords']) {
     assert.deepEqual(manifests.antigravity[field], manifests.claude[field], `antigravity ${field}`);
   }
+  assert.deepEqual(manifests.codex.author, manifests.claude.author, 'codex author');
   assert.equal(manifests.antigravity.author?.url, 'https://octopad.ai');
+  // Cursor's manifest schema sets additionalProperties: false on author (allowing only name and email).
+  assert.equal(manifests.cursor.author?.name, manifests.claude.author.name, 'cursor author.name');
+  assert.equal(manifests.cursor.author?.url, undefined, 'cursor author.url must be omitted');
 });
 
 test('each marketplace points at plugins/octopad', () => {
