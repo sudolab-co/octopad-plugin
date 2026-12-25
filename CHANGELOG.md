@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.1.0 - Unreleased
+
+- `antigravity-hooks.mjs`, `octoplan` 14.0.1, `octopad-session` 55.1.0: align the served working principles with kernel 4.70.0's 4 MECE principles (Scope and fidelity, Root cause and single system, Autonomy without friction, Grounded claims only). Updates the Antigravity sub-agent hook's `SUBAGENT_START_TEXT` verbatim to match `turn-reminder.ts` (`subagentStartText()`), and rewords `octoplan`'s proposal-check bullet to drop the retired `Efficient` label while keeping checks against the working principles, the stakes, unnecessary cost and repeated runs. Minor bump: sub-agent working principles change. All four distributions move to 55.1.0.
+
 ## 55.0.0 - Unreleased
 
 - `octopad-priorities` 18.0.0 (renamed from `octopad-pad`), `octopad-priorities-update` 5.0.0 (renamed from `octopad-pad-update`), `octopad-planning-and-work-design` 12.0.1, `octopad-session` 55.0.0: retire the "Pad" and "Today's brief" names in favor of **My Priorities** inside Work (kernel 4.68.0). Rename skills (`octopad-pad` to `octopad-priorities`, `octopad-pad-update` to `octopad-priorities-update`), update their headings (`# Priorities, notes and reminders`, `# My Priorities`, `# When to write My Priorities`, `# Update My Priorities`, `# Write My Priorities`), switch tool calls from `pad` / `pad_notes_purge` to `priorities` / `priorities_notes_purge`, update `octopad-planning-and-work-design` references, and add `priorities` and `priorities_notes_purge` to `hooks/register.ts` (`OCTOPAD_TOOLS`) while keeping legacy names for historical traces. Major bump: skill renames and renamed MCP tools rely on companion server changes not yet in production. All four distributions move to 55.0.0.
