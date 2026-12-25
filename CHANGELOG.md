@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.2.0 - Unreleased
+
+- `octopad-priorities-update` 5.1.0, `octopad-session` 55.2.0: retire optional section live blocks, live charts and data charts from My Priorities (`SKILL.md`, `references/write-priorities.md`, `references/content-shapes.md`, `evals/evals.json`), keeping outside `sources`, `references` and Markdown tables in sentences. Minor bump: removes retired block and chart rules from `octopad-priorities-update`. All four distributions move to 55.2.0.
+
 ## 55.0.0 - Unreleased
 
 - `octopad-priorities` 18.0.0 (renamed from `octopad-pad`), `octopad-priorities-update` 5.0.0 (renamed from `octopad-pad-update`), `octopad-planning-and-work-design` 12.0.1, `octopad-session` 55.0.0: retire the "Pad" and "Today's brief" names in favor of **My Priorities** inside Work (kernel 4.68.0). Rename skills (`octopad-pad` to `octopad-priorities`, `octopad-pad-update` to `octopad-priorities-update`), update their headings (`# Priorities, notes and reminders`, `# My Priorities`, `# When to write My Priorities`, `# Update My Priorities`, `# Write My Priorities`), switch tool calls from `pad` / `pad_notes_purge` to `priorities` / `priorities_notes_purge`, update `octopad-planning-and-work-design` references, and add `priorities` and `priorities_notes_purge` to `hooks/register.ts` (`OCTOPAD_TOOLS`) while keeping legacy names for historical traces. Major bump: skill renames and renamed MCP tools rely on companion server changes not yet in production. All four distributions move to 55.0.0.
