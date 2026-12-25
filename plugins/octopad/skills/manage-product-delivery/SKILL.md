@@ -2,7 +2,7 @@
 name: manage-product-delivery
 description: "Use when drafting or updating a pull request body or syncing documentation with a pull request; before saying a change needs no documentation update; when a system ships, rolls back or retires; or when release notes, user documentation, a Product Fact or a marketing claim resting on one is drafted or revised. Owns PR documentation-impact receipts, Octopad-Task sync, release sync, rollbacks and Product Facts. Not for Product Specs, ideas or system limits (manage-product-documentation), prose craft (technical-writing) or marketing choices and copy (manage-product-marketing)."
 ---
-Version: 1.0.0
+Version: 1.1.0
 
 # Manage Product Delivery
 
@@ -31,6 +31,7 @@ When a system ships, rolls back or retires (the delivery rule below decides whet
 For every delivery, a pull request, a merge or a release:
 - Record progress, pull requests, heads, tests, reviews, releases and implementation, merge and release states on Tasks, pull requests, release records and Product Facts; none changes a spec.
 - Change a spec only when a need, the outcome, a direction, a choice, a promise or a non-goal changes, or a known limit is established or lifted, including when building reveals one. A version bump alone changes no spec.
+- Before you edit a Product Spec, open the `manage-product-documentation` skill, section "Write for the reader".
 - When a change needs no spec edit, still name the spec in the repository's documentation-impact mark.
 - When a needed spec edit is blocked or must wait for a later event, such as a release reaching production, name there the spec, what it waits for and the task that makes the edit: create or reuse that task first, as the `octopad-planning-and-work-design` skill (section "Shaping the work") says. When the edit is blocked, that task is documentation-debt work.
 
