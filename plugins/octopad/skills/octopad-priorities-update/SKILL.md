@@ -2,7 +2,7 @@
 name: octopad-priorities-update
 description: "Use when start_session says My Priorities is due or not checked; the user asks to update My Priorities; the user wants My Priorities to show something else or less of something; or you are about to write My Priorities or add a source outside Octopad to it. Not for their list of priorities, notes or reminders (octopad-priorities), a shared page, or a one-off desktop view. Only where priorities is offered."
 ---
-Version: 5.0.0
+Version: 5.1.0
 
 # My Priorities
 
@@ -85,10 +85,10 @@ When the person wants My Priorities to show something else, or less of something
 - To add a read, write it into `intent.guidance` in their words. Set `selection.reads_outside` true while the instruction reads outside Octopad: My Priorities is then due each day.
 - A source they refuse: drop it from the instruction, and keep the refusal as a note (the `octopad-priorities` skill, section "What to write").
 - List in `sources` each source outside Octopad that My Priorities' facts come from, shown on one line under the person's priorities: its `name` as the person knows it, such as Gmail or the OpenAI console, its `kind`, what you read there in a few words (`read`) and the day you read it (`date`).
-- Cite a Gmail, Slack or Drive item in `references`, at the address the tool that read it gave (never invent a URL), and link it inline on the item's words as `[label](ref:external:<id>)` in a sentence or table cell rather than stacking external ref chips under the sentence. Name any other source, with the date it shows, beside each fact or figure you take from it: in the sentence, a table column or a data chart's `source`.
+- Cite a Gmail, Slack or Drive item in `references`, at the address the tool that read it gave (never invent a URL), and link it inline on the item's words as `[label](ref:external:<id>)` in a sentence or table cell rather than stacking external ref chips under the sentence. Name any other source, with the date it shows, beside each fact or figure you take from it: in the sentence or a table column.
 - An item already in My Priorities (same provider and native id) is not news; repeated matches are one item. Earlier facts keep their dates.
 - A read that fails, or that no tool of yours reaches: say in My Priorities what stayed unread, and write the rest.
 
 # Write My Priorities
 
-Before you write My Priorities, and again after a compaction, read [Write My Priorities](references/write-priorities.md#write-my-priorities) for its weighing, citations, marks, charts and sections, and [Content shapes](references/content-shapes.md#content-shapes) for the calls. Read what the instruction asks (External sources).
+Before you write My Priorities, and again after a compaction, read [Write My Priorities](references/write-priorities.md#write-my-priorities) for its weighing, citations, marks and sections, and [Content shapes](references/content-shapes.md#content-shapes) for the calls. Read what the instruction asks (External sources).

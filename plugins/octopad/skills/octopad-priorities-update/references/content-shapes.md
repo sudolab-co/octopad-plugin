@@ -4,9 +4,7 @@
 
 - A save
 - The content
-- A chart in a section
-- Other live blocks
-- A data chart from figures read outside Octopad
+- Sources
 - A reference
 
 Illustrative shapes, not defaults: take ids and choices from the person's request and the work you read.
@@ -89,35 +87,9 @@ An instruction the person sets, here with a read outside Octopad:
 
 - `alert` is {text, refs, prompt}.
 
-## A chart in a section
+## Sources
 
-It counts what its section's priority follows, so its stream, goal and tag filters stay empty.
-
-```json
-{ "kind": "chart", "question": "How do the launch's open tasks split by status?", "form": "donut", "group_by": "status",
-  "definition": { "app": "work", "scope": "all", "layout": "list", "filter": {},
-    "work": { "version": 1, "itemType": "tasks", "groupBy": "none",
-      "filters": { "workspace": { "include": [], "exclude": [] }, "goal": { "include": [], "exclude": [] },
-        "stream": { "include": [], "exclude": [] },
-        "assignee": { "include": [], "exclude": [] }, "tags": { "include": [], "exclude": [] }, "subStatus": { "include": [], "exclude": [] },
-        "statuses": ["todo", "in_progress", "blocked", "on_hold", "pending_review"], "finishedWindow": "never", "waitingOnMe": false },
-      "columns": { "order": ["title"], "visible": ["title"], "widths": {} }, "sort": null, "direction": "asc" } } }
-```
-
-## Other live blocks
-
-- `{ "kind": "work_view", "definition": {…} }` takes a `definition` of the chart's form; its tag filters take tag ids.
-- `{ "kind": "progress_report", "streams": [...] }`, `{ "kind": "needs_you", "kinds": [] }`, `{ "kind": "goals", "states": [] }`, `{ "kind": "reminders", "scope": "all" }` (or `"unclassified"`, or `{ "refs": [{ "kind": "task", "id": "…" }] }`). An empty `kinds` or `states` means all.
-
-## A data chart from figures read outside Octopad
-
-In a section's `blocks`, with the source also listed in the content's `sources`:
-
-```json
-{ "kind": "data_chart", "question": "What each item cost in November", "form": "bars", "unit": "USD",
-  "source": "Receipts in Gmail, read on 7 December 2026",
-  "rows": [ { "label": "Hosting", "value": 620, "color": "orange" }, { "label": "Design tools", "value": 280 }, { "label": "Domains", "value": 48 } ] }
-```
+Outside sources read for this update, listed in `sources`:
 
 ```json
 "sources": [ { "name": "Gmail", "kind": "mail", "read": "Receipts and invoices since January", "date": "2026-12-07" } ]

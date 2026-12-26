@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.3.0 - Unreleased
+
+- `octopad-priorities-update` 5.1.0, `octopad-session` 55.3.0: retire optional section live blocks, live charts and data charts from My Priorities (`SKILL.md`, `references/write-priorities.md`, `references/content-shapes.md`, `evals/evals.json`), keeping outside `sources`, `references` and Markdown tables in sentences. Minor bump: removes retired block and chart rules from `octopad-priorities-update`. All four distributions move to 55.3.0.
+
 ## 55.2.0 - Unreleased
 
 - `manage-product-delivery` 1.1.0, `octopad-session` 55.2.0: route Product Spec edits from delivery and release sync to `manage-product-documentation`, section "Write for the reader" (in `SKILL.md` under `The delivery rule`, and recalled in `references/release-sync.md` step 5). Minor bump: new cross-skill routing step before editing a Product Spec. All four distributions move to 55.2.0.
