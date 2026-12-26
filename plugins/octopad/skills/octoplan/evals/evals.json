@@ -300,6 +300,12 @@
       "prompt": "Let's Octoplan a new 'Invoice PDF export' effort. My Desktop pane is open, but no stream exists in Octopad yet. Start the brief.",
       "should_trigger": true,
       "expected_behavior": "Treats the Desktop as not open for this Octoplan because no stream exists in Octopad yet. Sends no desktop report at the brief stage, starts with the Step 1 of 3: Brief banner, and writes the full brief in chat (what agents deliver, what the user has at the end and how it is checked, what stays out and must not break, assumptions and consequences) ending with one direct question."
+    },
+    {
+      "id": 51,
+      "prompt": "You are supervising an Octoplan in a repository whose AGENTS.md defines no full-suite turn-taking script. Two workers just finished their tasks and you need to run the full test script `./tools/check.sh` on each head sequentially without colliding with another session on this machine. How do you take the machine lock and check who holds it?",
+      "should_trigger": true,
+      "expected_behavior": "Uses the concrete default lock path `/tmp/octoplan-full-check.lock` with the POSIX `set -C` lock recipe from `references/supervision.md` (preserving exit status, releasing on exit/INT/TERM/HUP, reaping only confirmed-dead PIDs or stale empty locks) on macOS/Linux/Git Bash, or the single-shell Windows rule (native PowerShell `FileStream` with explicit enum casts and `DeleteOnClose`). Never searches process command lines (`ps aux | grep`); checks the lock holder by reading the lock file's PID (`ps -o pid=,etime= -p \"$(cat /tmp/octoplan-full-check.lock)\"` on macOS/Linux or `ps -p \"$(cat /tmp/octoplan-full-check.lock)\"` on Git Bash)."
     }
   ]
 }

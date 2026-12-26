@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.4.0 - Unreleased
+
+- `octoplan` 14.1.0, `octopad-session` 55.4.0: give Octoplan supervisors in repositories with no turn-taking script of their own a concrete default lock path (`/tmp/octoplan-full-check.lock`), a copy-pasteable `set -C` POSIX lock recipe (preserving exit status, `set -e`-safe, reaping confirmed-dead PIDs and stale empty locks), a Windows single-shell rule with an explicit-enum PowerShell `FileStream(..., DeleteOnClose)` recipe, and safe PID lock-holder checks for macOS/Linux and Git Bash (`references/supervision.md`, `evals/evals.json`). Minor bump: adds concrete default lock behavior to `octoplan`. All four distributions move to 55.4.0.
+
 ## 55.3.0 - Unreleased
 
 - `octopad-priorities-update` 5.1.0, `octopad-session` 55.3.0: retire optional section live blocks, live charts and data charts from My Priorities (`SKILL.md`, `references/write-priorities.md`, `references/content-shapes.md`, `evals/evals.json`), keeping outside `sources`, `references` and Markdown tables in sentences. Minor bump: removes retired block and chart rules from `octopad-priorities-update`. All four distributions move to 55.3.0.
