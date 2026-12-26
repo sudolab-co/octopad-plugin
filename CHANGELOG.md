@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.2.0 - Unreleased
+
+- `manage-product-delivery` 1.1.0, `octopad-session` 55.2.0: route Product Spec edits from delivery and release sync to `manage-product-documentation`, section "Write for the reader" (in `SKILL.md` under `The delivery rule`, and recalled in `references/release-sync.md` step 5). Minor bump: new cross-skill routing step before editing a Product Spec. All four distributions move to 55.2.0.
+
 ## 55.1.1 - Unreleased
 
 - `.antigravity-plugin/plugin.json`, `plugins/octopad/README.md`, manifests, `octopad-session` 55.1.1: prepare the plugin package for the Antigravity Partner Marketplace. Adds `$schema`, `suggestedPrompts` (3 starter prompts), `license` (`MIT`), `keywords`, and `author.url` (`https://octopad.ai`, aligned across Antigravity, Claude, and Codex; omitted on Cursor where `author` disallows `url`) to `.antigravity-plugin/plugin.json`; switches the Antigravity icon to the transparent `assets/mascot.png` for legibility on both Light and Dark themes; polishes `plugins/octopad/README.md` for pre-install marketplace readers with multi-client setup, full Antigravity hook disclosures, and documentation/support links; extends `tests/manifests.test.mjs`. Patch bump: packaging, manifest metadata, and README updates with no skill or hook behavior change. All four distributions move to 55.1.1.
