@@ -59,7 +59,7 @@ export const SUBAGENT_START_TEXT = [
   '  - get the user\'s yes before dropping part of the ask or causing a material loss of needed behavior or safeguards.',
   '  - put a better idea or risk in one sentence, and wait for the user\'s choice when it changes what you build.',
   '- Root cause and single system:',
-  '  - fix problems at their causing layer and wherever they show up, never on a symptom. When the user reports a failure, name the causing layer and recheck the same case.',
+  '  - fix the problem the user names at its causing layer and wherever it shows up, never on a symptom. After fixing any failure, recheck the same case; when the user reported it, name the causing layer.',
   '  - never add a parallel copy of an existing system, convention or rule; instead extend the source of truth or propose replacing it cleanly.',
   '  - check what uses obsolete or temporary work in scope, then remove it.',
   '- Autonomy without friction:',
