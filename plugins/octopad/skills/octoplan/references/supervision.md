@@ -23,9 +23,42 @@ Follow the four-step loop in [Run the tasks](../SKILL.md#run-the-tasks), plus th
 - When a defect or finding can recur in other open tasks, add the rule and the failing case to their briefs before dispatch, and send it to the running executors it reaches. When the plan lacks the rule itself, first [fix the plan](#fix-the-plan) for all affected tasks at once.
 - Run tasks in parallel only when their writes are proved independent: different files and outputs, separate workspaces. Never parallelize migrations, shared generated files, or tasks where one shapes the other.
 - When parallel full test suites or builds could saturate one machine, executors run only their targeted checks and you run the full checks on each head, brought up to date with its base, in turn before its pull request.
-- Where the target's rules set no way to take turns for full checks, take the machine's turn through one lock that every session finds at the same place, and run each full check only while you hold it:
-  - Give the turn back when the check ends, fails or is interrupted. Take it over only once the system confirms that its holder's process no longer exists.
-  - Never look for a running check among process command lines: a session waiting for its turn holds the same words.
+- Where the target's rules set no way to take turns for full checks, take the machine's turn through one shared lock file and run each full check only while you hold it:
+  - Give the turn back when the check ends, fails or is interrupted, keeping the check's exit status. Take it over only once the system confirms that its holder's process no longer exists.
+  - On macOS, Linux or Git Bash, use `/tmp/octoplan-full-check.lock` and wrap each full check with this POSIX recipe (atomic `set -C` file creation, safe on Ubuntu `uutils` where `mkdir` can race):
+    ```sh
+    LOCK=/tmp/octoplan-full-check.lock
+    took=""
+    trap '[ -n "$took" ] && [ "$(cat "$LOCK" 2>/dev/null || true)" = "$$" ] && rm -f "$LOCK"' EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    until (umask 077 && set -C && printf '%s\n' "$$" > "$LOCK") 2>/dev/null; do
+      pid=$(cat "$LOCK" 2>/dev/null || true)
+      reap=""
+      case "$pid" in
+        ''|*[!0-9]*) [ -n "$(find "$LOCK" -maxdepth 0 -mmin +1 2>/dev/null || true)" ] && reap=empty || true ;;
+        *) case "$(LC_ALL=C; export LC_ALL; kill -0 "$pid" 2>&1)" in *[Nn]'o such process'*) reap=dead ;; esac ;;
+      esac
+      if [ -n "$reap" ]; then
+        if (umask 077 && set -C && printf '%s\n' "$$" > "$LOCK.reap") 2>/dev/null; then
+          cur=$(cat "$LOCK" 2>/dev/null || true)
+          if [ "$reap" = dead ] && [ "$cur" = "$pid" ]; then rm -f "$LOCK"
+          elif [ "$reap" = empty ]; then case "$cur" in ''|*[!0-9]*) rm -f "$LOCK" ;; esac
+          fi
+          rm -f "$LOCK.reap"
+          continue
+        else
+          find "$LOCK.reap" -maxdepth 0 -mmin +1 -exec rm -f {} + 2>/dev/null || true
+        fi
+      fi
+      sleep 5
+    done
+    took=1
+    <full check command>
+    ```
+  - On Windows, use one shell across all sessions (never mix Git Bash and PowerShell PIDs on the same lock): in Git Bash use the recipe above; in native PowerShell loop until `$f = [IO.FileStream]::new("$env:TEMP\octoplan-full-check.lock", [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None, 1, [IO.FileOptions]::DeleteOnClose)` succeeds (sleeping 5 s on `IOException` or `UnauthorizedAccessException`), then run the check in `try { ... } finally { $f.Dispose() }`.
+  - Never look for a running check among process command lines: a session waiting for its turn holds the same words. To check who holds the lock, read its PID and run `ps -o pid=,etime= -p "$(cat /tmp/octoplan-full-check.lock)"` on macOS or Linux, or `ps -p "$(cat /tmp/octoplan-full-check.lock)"` on Git Bash (native PowerShell needs no check: `DeleteOnClose` frees the lock on exit).
 - To wait for an agent or a check, end your turn only where your runtime wakes you; otherwise wait in the foreground. A message that says "in progress" and stops is a stall.
 
 ## Fix problems
