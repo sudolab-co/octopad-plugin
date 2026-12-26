@@ -1,12 +1,27 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "octopad",
   "displayName": "Octopad",
-  "version": "55.1.0",
+  "version": "55.1.1",
   "description": "Connect Octopad and load its skills for work, knowledge, documentation, the CRM and Octoplan, under the methodology served by the server.",
-  "logo": "assets/cursor-logo.png",
+  "logo": "assets/mascot.png",
+  "suggestedPrompts": [
+    "Open my Octopad workspace and show me what to work on next",
+    "Turn this goal into a structured work stream with tasks and dependencies in Octopad",
+    "Brief me from Octopad on my next task, including prior decisions and related pages"
+  ],
   "author": {
-    "name": "Sudolab"
+    "name": "Sudolab",
+    "url": "https://octopad.ai"
   },
   "homepage": "https://octopad.ai",
-  "repository": "https://github.com/sudolab-co/octopad-plugin"
+  "repository": "https://github.com/sudolab-co/octopad-plugin",
+  "license": "MIT",
+  "keywords": [
+    "octopad",
+    "knowledge",
+    "documentation",
+    "planning",
+    "crm"
+  ]
 }
