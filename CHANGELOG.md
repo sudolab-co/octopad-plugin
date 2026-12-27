@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.5.0 - Unreleased
+
+- `octopad-priorities` 18.1.0, `octopad-session` 55.5.0: say what a priority's `refs:` cover (`references/entry-format.md`). The streams and key tasks a priority names are its work; a goal named beside them is only its reason; a goal named alone covers all its work, so name the goal's streams that still belong before adding a stream or a task beside it. Two evals (`evals/evals.json`) now start from a priority that names a stream, since they add a task to it. Minor bump: a new step before adding a reference. The matching My Priorities display ships with the companion server release. All four distributions move to 55.5.0.
+
 ## 55.4.0 - Unreleased
 
 - `octoplan` 14.1.0, `octopad-session` 55.4.0: give Octoplan supervisors in repositories with no turn-taking script of their own a concrete default lock path (`/tmp/octoplan-full-check.lock`), a copy-pasteable `set -C` POSIX lock recipe (preserving exit status, `set -e`-safe, reaping confirmed-dead PIDs and stale empty locks), a Windows single-shell rule with an explicit-enum PowerShell `FileStream(..., DeleteOnClose)` recipe, and safe PID lock-holder checks for macOS/Linux and Git Bash (`references/supervision.md`, `evals/evals.json`). Minor bump: adds concrete default lock behavior to `octoplan`. All four distributions move to 55.4.0.

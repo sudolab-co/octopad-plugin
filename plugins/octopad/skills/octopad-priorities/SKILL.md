@@ -2,7 +2,7 @@
 name: octopad-priorities
 description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; you agree new work with them that none of their priorities serves; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a session opens with no precise ask; orientation shows partial priorities data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for writing My Priorities (octopad-priorities-update), shared pages or one-off desktop views. Only where priorities is offered."
 ---
-Version: 18.0.0
+Version: 18.1.0
 
 # Priorities, notes and reminders
 

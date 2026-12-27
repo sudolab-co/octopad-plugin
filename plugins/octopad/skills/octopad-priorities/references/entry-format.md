@@ -62,5 +62,8 @@ declined: <YYYY-MM-DD> | <the change you proposed> | <the facts it rested on>
 - Octopad reads only the template's form and flags any other line. Write at most 8 priorities, one line each, numbered from 1 in their order: a short name, then `| why:` when their reason is known, then `| refs:`, then `| deadline: <their words>` only when the user dated it, and no other `|`.
 - The name states the result the user wants, in a few words, in their terms. When you rename a priority, rewrite in the same save the `priority:` line of each note and reminder that named it.
 - `why:` says in one or two short sentences what they want and why, and how it relates to another priority only when they said so. Adapt it to what they said, and leave it out rather than invent a reason.
-- `refs:` holds 1 to 4 comma-separated references, each `goal:`, `stream:` or `task:` with the item's full id: the goal it serves, its stream, its key task, never a list of its work.
+- `refs:` holds 1 to 4 comma-separated references, each `goal:`, `stream:` or `task:` with the item's full id, never a list of its work.
+  - Name its streams or key tasks: My Priorities lists them as the priority's work. A goal named beside them is only its reason.
+  - Name a goal alone only when all its work belongs to the priority: My Priorities then lists all of it.
+  - Before you add a stream or a task beside a goal named alone, name the goal's streams that still belong to the priority: the goal's other work leaves the list.
 - Besides its lines, the entry holds only its `entry_id:`, `by:` and `updated_by:` lines. Keep the heading and the labels in English, whatever the user's language.
