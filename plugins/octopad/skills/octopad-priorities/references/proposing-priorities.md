@@ -43,7 +43,9 @@
 
 ## Changes to their priorities
 
-- A blocked priority, a defect hurting users, a High task or a deadline coming near are facts that can change what deserves their attention first.
+- A blocked priority, a defect hurting users or a deadline coming near are facts that can change what deserves their attention first.
+- Alone, a High task never moves a priority: it supports only adding its stream or goal to a priority's `refs`.
+- Work they have in progress never moves a priority on its own: keep their order as it is.
 - A goal that closes as achieved, partial, missed or dropped counts as closed.
 - Propose the change each case names:
   - A stream or goal of theirs is created while they have priorities, and no priority names it, nor names a goal it serves with no stream or task beside that goal: propose adding it to the refs of the priority whose result it serves. When it serves none, propose it as a new priority at its place in the order.
@@ -61,6 +63,15 @@
     - A capture, an idea for later or work you found on the way gets no such line.
     - Once you have asked, say and propose nothing more about priorities for the stream or goal you create for that work.
     - After a no to that question, or no answer, add the `declined:` line as for a change you proposed.
+  - A task someone else handed the user (`handoffs`) is still to do and sits outside every priority: ask where it goes, naming the sender and their note, if any.
+    - Under a priority: propose adding its stream to that priority's `refs`. When the task has no stream, add the task instead.
+    - Later: propose a `due_date` for it.
+    - Back: propose assigning it back to the sender, with an `assignment_note` giving the user's reason.
+  - An open task of theirs that is High or due within 7 days sits in a stream or goal no priority names: propose adding that stream or goal to the `refs` of the priority whose result it serves.
+    - Propose moving or adding a priority for it only for a lasting reason: someone waits on it, its date, or their word.
+    - When someone else handed them that task and it is still to do, follow the `handoffs` case above instead.
+  - A priority has no `why:`: propose one drawn from the work it names, saved marked as your proposal.
+  - Two priorities name the same stream or goal: propose merging them, or a `why:` for each that tells them apart. When their `why:` lines already tell them apart, propose nothing.
 - A task on hold because its stream paused is no reason to change a priority.
 - Keep any mark that a `why:` is your proposal.
 - Example: "Invoice payment is due on 2026-11-20: shall I move it first? Your list would be 1. Let customers pay by invoice, 2. Halve first-week drop-off, 3. Hire two support agents."

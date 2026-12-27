@@ -2,7 +2,7 @@
 name: octopad-priorities
 description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; you agree new work with them that none of their priorities serves; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a session opens with no precise ask; orientation shows partial priorities data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for writing My Priorities (octopad-priorities-update), shared pages or one-off desktop views. Only where priorities is offered."
 ---
-Version: 18.2.0
+Version: 18.3.0
 
 # Priorities, notes and reminders
 
@@ -123,8 +123,9 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 - Keep their priorities in step with their work. In each case below, read [Changes to their priorities](references/proposing-priorities.md#changes-to-their-priorities), then propose the change it names:
   - a stream or goal of theirs is created, ends or pauses, or one of their streams comes after another;
   - they finish work, or have work in progress, in a stream or goal no priority names;
+  - an open task of theirs that is High or due within 7 days sits in a stream or goal no priority names, or someone else handed them a task outside every priority that is still to do;
   - a fact changes what deserves their attention first, or another person's work can affect theirs;
-  - a priority's result is reached or dropped, or its name states no result;
+  - a priority's result is reached or dropped, its name states no result, it lacks a `why:`, or two priorities name the same stream or goal;
   - you agree new work with them that none of their priorities serves.
 - Propose a change that a `declined:` line of `last_briefing` names only on a new fact.
 - Say each proposal in the conversation, with its basis and their list as it would become, and save it only on their yes.
@@ -134,7 +135,9 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 
 # Maintain
 
-- In a main session, when your work changes a task, stream or goal an entry names, repair its stale references in the same turn, without asking, keeping unique context and the reminder's commitment.
+- In a main session, repair an entry's stale references in the same turn, without asking, keeping unique context and the reminder's commitment:
+  - when your work changes a task, stream or goal the entry names;
+  - when `priorities` `context`, or a My Priorities update sub-agent, reports that a priority refers to a deleted or archived task.
 - Before each write, repair verified stale pointers and duplicates on the subject, whoever wrote them. Other entries wait for Review.
 - You may condense any entry if every intention, limit and exit survives.
 - Keep each duplicate's unique context and origin before merging.

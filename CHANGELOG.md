@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.7.0 - Unreleased
+
+- `octopad-priorities` 18.3.0, `octopad-priorities-update` 5.2.0, `octopad-session` 55.7.0: add the five remaining priority-upkeep rules and wire stale priority task reference repair across every My Priorities update sub-agent path (`octopad-priorities/SKILL.md`, `references/proposing-priorities.md`, `references/entry-format.md`, `octopad-priorities-update/SKILL.md`): proposing a missing `why:`, merging or telling apart two priorities naming the same stream or goal, asking where a `handoffs` task outside every priority goes (under a priority, later with `due_date`, or back with `assignment_note`), handling an open High or due-within-7-days task outside every priority without letting a High task or in-progress work alone move a priority, and repairing deleted or archived priority task references reported by `priorities` `context` or a My Priorities update sub-agent without asking. Also updates the `no-priorities-from-brief-lines` eval to match current `noPriorityLines` and My Priorities output (dropping retired `view: "focus"` references). Minor bump: adds priority-upkeep rules, sub-agent return item, and manual-request repair recall. All four distributions move to 55.7.0.
+
 ## 55.6.0 - Unreleased
 
 - `octopad-priorities` 18.2.0, `octopad-session` 55.6.0: a goal named beside a stream or a task is only the priority's reason, so a new stream under that goal is not covered by the priority: propose where it belongs (`SKILL.md`, "Priorities"; `references/proposing-priorities.md`, "Changes to their priorities"). One eval quotes the server's new receipt line. Minor bump: the AI now proposes a change in a case where it stayed silent. The companion server release reads a priority's references the same way. All four distributions move to 55.6.0.

@@ -2,7 +2,7 @@
 name: octopad-priorities-update
 description: "Use when start_session says My Priorities is due or not checked; the user asks to update My Priorities; the user wants My Priorities to show something else or less of something; or you are about to write My Priorities or add a source outside Octopad to it. Not for their list of priorities, notes or reminders (octopad-priorities), a shared page, or a one-off desktop view. Only where priorities is offered."
 ---
-Version: 5.1.0
+Version: 5.2.0
 
 # My Priorities
 
@@ -22,6 +22,7 @@ When `start_session` has you launch a sub-agent for this update, or the user ask
 - Brief it that `start_session` or the user asked for this My Priorities update in this workspace, with their language.
   - Claude Code: Opus at medium effort with `run_in_background: true`. Antigravity: `invoke_subagent` (`TypeName: "self"`, `Model: "inherit"`, or a stronger exact model name if this session uses a weak model) and tell it to return its result with `send_message`.
 - On a manual request, show the Desktop first (`desktop` `open`) when you have a browser tool or browser sub-agent, tell the person in one warm line that you are updating My Priorities, then relay what it returns. On a `start_session` update, tell them only what `start_session`'s line says.
+  - When the sub-agent returns a stale priority task reference, repair it without asking, as the `octopad-priorities` skill, section "Maintain", says.
 - Only that sub-agent follows steps 1 to 8; it calls no `start_session` or `desktop`, asks nothing, saves no priority, note or reminder change, and returns only what **Tell the person** names for a sub-agent run.
 
 1. Call `priorities` `context`.
@@ -66,7 +67,7 @@ After a save that wrote My Priorities' content, send the person one message, in 
   - For On your radar, the prompt says "everything under On your radar" for "my priority "<title>"", "it is all in the section `outside`" for "this priority is the section <key>", and "list its groups and points. Take its groups in order with me, one point at a time" for "list the points we will cover. Take them with me one at a time, starting with what needs my decision".
 - Say which came first in one line when no fact settled competing items, or `context` left a weighed move unattributed. Then resume their request.
 - **Sub-agent run:** send the person no message, and draft the message this section describes in their language. Finish steps 7 and 8 after the save.
-  - Return only: whether My Priorities was saved, that drafted message, each offered session's section key, any priority proposal, any goal figure or passed deadline ask, task-link notes, and any archived-stream note.
+  - Return only: whether My Priorities was saved, that drafted message, each offered session's section key, any priority proposal, stale priority task refs from `context`, goal figure or passed-deadline asks, task-link notes, and archived-stream notes.
 
 # Route a correction
 
