@@ -46,7 +46,7 @@
 - A blocked priority, a defect hurting users, a High task or a deadline coming near are facts that can change what deserves their attention first.
 - A goal that closes as achieved, partial, missed or dropped counts as closed.
 - Propose the change each case names:
-  - A stream or goal of theirs is created that no priority names, nor any goal the stream serves, while they have priorities: propose adding it to the refs of the priority whose result it serves. When it serves none, propose it as a new priority at its place in the order.
+  - A stream or goal of theirs is created while they have priorities, and no priority names it, nor names a goal it serves with no stream or task beside that goal: propose adding it to the refs of the priority whose result it serves. When it serves none, propose it as a new priority at its place in the order.
   - A stream a priority names completes, pauses, is cancelled, archived or deleted, or a goal it names pauses, closes, is archived or deleted: propose changing or retiring that priority.
   - A priority's result is reached or dropped: propose retiring it.
     - Its result also counts as reached when what its name states is delivered and only checks stay open under it.

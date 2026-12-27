@@ -2,7 +2,7 @@
 name: octopad-priorities
 description: "Use when the user states wants, preferences, judgments or decisions no Octopad object holds; asks to be reminded, for priorities, what was in progress, what to work on, or where notes are; names a priority, reorders priorities or sets focus. Also when you create, close, pause or delete a stream or goal, or make one wait on another; you agree new work with them that none of their priorities serves; another person's work can affect theirs; a reminder's subject comes up; work changes what a note or reminder names; a session opens with no precise ask; orientation shows partial priorities data, no priorities, entries to review or older-form blocks; you read a date/event reminder; work was imported; or before writing priorities, notes or reminders. Not for writing My Priorities (octopad-priorities-update), shared pages or one-off desktop views. Only where priorities is offered."
 ---
-Version: 18.1.0
+Version: 18.2.0
 
 # Priorities, notes and reminders
 
@@ -129,7 +129,7 @@ The `compass` holds at most one `### Priorities` entry: their intent, why and an
 - Propose a change that a `declined:` line of `last_briefing` names only on a new fact.
 - Say each proposal in the conversation, with its basis and their list as it would become, and save it only on their yes.
   - While they have priorities, after a no or a "not now", or when they go on without answering, add `declined: <YYYY-MM-DD> | <the change you proposed> | <the facts it rested on>` to `last_briefing`, keeping its other lines. Remove it once a new fact changes them.
-- Say in one line which priority a stream or goal you create serves, and propose nothing, when a priority names it or a goal it serves.
+- Say in one line which priority a stream or goal you create serves, and propose nothing, when a priority names it, or names a goal it serves with no stream or task beside that goal.
 
 
 # Maintain
