@@ -633,6 +633,51 @@ test('a desktop loaded from www.octopad.app is recognized on octopad.app, where 
   }
 });
 
+test('a blank tab in front is another page, alone or in a batch, and for an older note', () => {
+  const blank = tabsOf('tab-1', ['seed', HOME], ['tab-1', '']);
+  for (const [name, list] of [['alone', tabs(blank)], ['in a batch', batchOf(['tabs_context', {}, blank])]]) {
+    for (const older of [false, true]) {
+      const [tmp, note] = loaded();
+      if (older) writeFileSync(note, `${nowSeconds()}\n120\n0\n\n0\n\n`);
+      assert.equal(runIn(tmp, list), '');
+      assert.equal(frontOf(note), 'other', `${name}, ${older ? 'older' : 'new'} note`);
+      runIn(tmp, showPane('preview', SHOWN));
+      selects(runIn(tmp, prompt()), 'UserPromptSubmit');
+    }
+  }
+});
+
+test('a batch that loads the desktop and shows it prints the steps once for two plugin copies, and leaves no reminder', async () => {
+  const steps = [['navigate', { url: DESKTOP }, ranIn(DESKTOP, 'seed')], listed('seed', ['seed', HOME])];
+  const { tool_use_id: _, ...noId } = batchOf(...steps);
+  for (const [name, ev] of [['with an id', batchOf(...steps)], ['without', noId]]) {
+    const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+    const outs = await Promise.all([runInAsync(tmp, ev), runInAsync(tmp, ev)]);
+    assert.equal(outs.filter(Boolean).length, 1, name);
+    reminds(outs.find(Boolean));
+    assert.ok(!existsSync(noteOf(tmp)), name);
+    assert.equal(runIn(tmp, prompt()), '', name);
+    assert.equal(runIn(tmp, octopadCall('mcp__plugin_octopad_octopad__tasks')), '', name);
+  }
+  // A later load reminds again, and its reminders go on.
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  reminds(runIn(tmp, batchOf(...steps)));
+  reminds(runIn(tmp, batchOf(...steps)));
+  reminds(runIn(tmp, go(DESKTOP)));
+  recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
+});
+
+test('a local file in front whose path holds a brace is another page', () => {
+  for (const path of ['file:///C:/a}b/c.html', 'file:///C:/{a}/}b}.html']) {
+    const [tmp, note] = loaded();
+    runIn(tmp, tabs(tabsOf('tab-1', ['seed', HOME], ['tab-1', path])));
+    assert.equal(frontOf(note), 'other', path);
+    // Behind the desktop, it hides nothing.
+    runIn(tmp, tabs(tabsOf('seed', ['tab-1', path], ['seed', HOME])));
+    assert.ok(!existsSync(note), path);
+  }
+});
+
 test('a note an older plugin wrote, with no site or tab, is still cleared by a desktop in front', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
   const note = noteOf(tmp);

@@ -104,12 +104,16 @@ fi
 # of home's own origin took it, line 8 is `-` alone: a tab list cannot tell the two apart. Lines 7
 # and 8 are empty when not known, as in an older plugin's note. A folder of that name that another
 # user owns, or a link, is never used.
+# When the call that loads the desktop also shows it on screen, no note stays, only `<session>.shown`
+# with that call's last_event: a second plugin copy then stays silent, and nothing recalls the AI.
 folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
 note=
 lock=
+seen=
 if [ -n "$session" ]; then
   note="$folder/$session"
   lock="$note.lock"
+  seen="$note.shown"
 fi
 
 private() { [ -d "$folder" ] && [ ! -L "$folder" ] && [ -O "$folder" ]; }
@@ -225,8 +229,9 @@ value() {
 # - navigate (preview_start too): the address asked for, the tab it ran in, the address it ended on.
 # - tabs_context: the active tab's id, its origin, and `yes` when the pane is displayed.
 # In a batch, an item's result starts a line with its label, "[navigate] ", and ends at the next
-# label; a label followed by other words than that tool's is a page's own text. With no label at
-# all, or in a single call, the whole response is one result.
+# label; a label followed by other words than that tool's is a page's own text, but a page that
+# copies a whole result line passes for one. With no label at all, or in a single call, the whole
+# response is one result.
 results() {
   case "$input" in *'"tool_response"'*) ;; *) return ;; esac
   batch=0
@@ -239,6 +244,8 @@ results() {
       id = ""; origin = ""
       k = text
       gsub(/[ \t]/, "", k)
+      # The path of a local file may hold a brace, which would end the tab too early.
+      while (match(k, /"origin":"[^"]*[}]/)) k = substr(k, 1, RSTART + RLENGTH - 2) "%7D" substr(k, RSTART + RLENGTH)
       n = split(k, part, "}")
       for (k = 1; k <= n; k++) if (part[k] ~ /"isActive":true/) {
         id = ""; origin = ""
@@ -393,10 +400,11 @@ step() {
       if [ -z "$tab" ] || [ "$v" = "$tab" ]; then mark= ; else mark=other; fi ;;
     tabs_context)
       # The active tab holds the desktop when it is the desktop's tab, on the origin it was loaded
-      # from. An older note without them takes any octopad.app or local page for the desktop.
+      # from. An older note without them takes any octopad.app or local page for the desktop. A
+      # blank tab has an empty origin: it is another page.
       words "${lists%%"$nl"*}"
       after_first "$lists"; lists=$v
-      if [ -n "$two" ]; then
+      if [ -n "$one$two" ]; then
         mark=other
         if [ -n "$home" ]; then
           [ "$two" != "$home" ] || mark=
@@ -454,6 +462,9 @@ if [ "$loader" = yes ] && has "$desktop"; then
       acquire_lock || exit 0
       now=$(date +%s 2>/dev/null)
       read_note
+      if [ ! -f "$note" ] && [ -f "$seen" ] && [ ! -L "$seen" ]; then
+        IFS= read -r last_event 2>/dev/null < "$seen"
+      fi
       if [ -n "$call_id" ]; then
         [ "$last_event" = "tool:$call_id" ] && exit 0
         event_id="tool:$call_id"
@@ -486,8 +497,12 @@ if [ "$loader" = yes ] && has "$desktop"; then
           mark=$front
           [ -f "$note" ] || { mark=other; tab=-; }
           follow
-          if [ "$shown" = yes ]; then rm -f "$note" 2>/dev/null
-          else remember "$now" "$FIRST_GAP" 0 "$event_id" 0 "$mark" new
+          if [ "$shown" = yes ]; then
+            rm -f "$note" 2>/dev/null
+            [ -L "$seen" ] || (umask 077 && printf '%s\n' "$event_id" > "$seen") 2>/dev/null
+          else
+            rm -f "$seen" 2>/dev/null
+            remember "$now" "$FIRST_GAP" 0 "$event_id" 0 "$mark" new
           fi ;;
       esac
       exit 0
