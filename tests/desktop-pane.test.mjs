@@ -199,18 +199,18 @@ test('a tab list that shows the pane with the desktop in front ends the recalls;
   assert.ok(!existsSync(note));
   assert.equal(runIn(tmp, prompt()), '');
   assert.equal(runIn(tmp, octopadCall()), '');
-  // Loaded again later: recalled again.
-  runIn(tmp, load());
+  // Loaded again later, here from a local server: recalled again.
+  runIn(tmp, load({ tool_input: { url: `http://localhost:3000/org/${ORG}/desktop` } }));
   recalls(runIn(tmp, prompt()), 'UserPromptSubmit');
   assert.equal(runIn(tmp, tabs(tabList('http://localhost:3000', true, true))), '');
   assert.ok(!existsSync(note));
   // Whatever the order of a tab's keys, compact or with more keys, and in a batch.
   const reorder = (tab) => `${JSON.stringify({ tabs: [{ isActive: false, origin: 'http://127.0.0.1:4733' }, tab] })}\nThe Browser pane is currently displayed.`;
-  for (const text of [
-    reorder({ isActive: true, tabId: 'seed', origin: 'https://staging.octopad.app' }),
-    reorder({ tabId: 'seed', origin: 'https://octopad.app', title: 'Octopad', isActive: true }),
+  for (const [origin, text] of [
+    ['https://staging.octopad.app', reorder({ isActive: true, tabId: 'seed', origin: 'https://staging.octopad.app' })],
+    ['https://octopad.app', reorder({ tabId: 'seed', origin: 'https://octopad.app', title: 'Octopad', isActive: true })],
   ]) {
-    runIn(tmp, load());
+    runIn(tmp, load({ tool_input: { url: `${origin}/org/${ORG}/desktop` } }));
     assert.equal(runIn(tmp, tabs(text)), '');
     assert.ok(!existsSync(note), text);
   }
@@ -394,6 +394,261 @@ test('the front tab mark: batch items count in order, a load into a named tab ke
   // A note written before the mark existed (five lines) reads as no mark: show_pane clears it.
   writeFileSync(note, `${nowSeconds()}\n120\n0\n\n0\n`);
   assert.equal(shows('toolu_c'), '');
+  assert.ok(!existsSync(note));
+});
+
+// What the desktop app answers to a page load: the address asked for, the tab it ran in and the address it ended on.
+const DESKTOP = `https://staging.octopad.app/org/${ORG}/desktop`;
+const ranIn = (url, tabId, end = url) => `navigated to ${url}\n\n\nTab Context:\n- Executed on tabId: ${tabId}\n- Available tabs:\n  • tabId ${tabId}: "Page (1)" ("${end}")`;
+const go = (url, input = {}, end = url) => ({ ...browser('navigate', { url, ...input }, ranIn(url, input.tabId ?? 'seed', end)), tool_use_id: `toolu_${randomUUID()}` });
+const batch = (...actions) => browser('browser_batch', { actions: actions.map(([name, input]) => ({ name, input })) },
+  actions.map(([name, input]) => `[${name}] ${name === 'navigate' ? ranIn(input.url, input.tabId ?? 'seed') : 'ok'}`).join('\n'));
+const tabsOf = (active, ...all) => `${JSON.stringify({ browserOpen: true, tabs: all.map(([tabId, origin]) => ({ tabId, origin, isActive: tabId === active })) }, null, 2)}\nThe Browser pane is currently displayed.`;
+const HOME = 'https://staging.octopad.app';
+
+for (const [name, away, front] of [
+  ['another octopad.app site', go('https://octopad.app/'), tabsOf('seed', ['seed', 'https://octopad.app'])],
+  ['a local app', browser('preview_start', { name: 'web' }, '{"tabId": "tab-1", "port": 3000}\nServer started.'), tabsOf('tab-1', ['seed', HOME], ['tab-1', 'http://localhost:3000'])],
+  ['the same site, in another tab', browser('preview_start', { url: `${HOME}/workspace/1` }, '{"tabId": "tab-1", "navOk": true}'), tabsOf('tab-1', ['seed', HOME], ['tab-1', HOME])],
+  ['the same site, in the desktop\'s tab', go(`${HOME}/workspace/1`), tabsOf('seed', ['seed', HOME])],
+  ['the same site, in the desktop\'s tab by its id', go(`${HOME}/workspace/1`, { tabId: 'seed' }), tabsOf('seed', ['seed', HOME])],
+]) test(`another page in front keeps the note: ${name}`, () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  reminds(runIn(tmp, go(DESKTOP)));
+  assert.equal(frontOf(note), '', name);
+  assert.equal(runIn(tmp, away), '');
+  assert.equal(frontOf(note), 'other', name);
+  for (const ev of [browser('tabs_context', {}, front), browser('browser_batch', { actions: [{ name: 'tabs_context', input: {} }] }, `[tabs_context] ${front}`), showPane('preview', SHOWN)]) {
+    assert.equal(runIn(tmp, ev), '');
+    assert.ok(existsSync(note), `${name}: ${ev.tool_name}`);
+    assert.equal(frontOf(note), 'other', name);
+  }
+  selects(runIn(tmp, prompt()), 'UserPromptSubmit');
+  // Loaded again and seen in front: forgotten.
+  runIn(tmp, go(DESKTOP));
+  assert.equal(runIn(tmp, tabs(tabsOf('seed', ['seed', HOME]))), '');
+  assert.ok(!existsSync(note), name);
+});
+
+test('a tab list alone tells another site in front from the desktop\'s, in production, staging and local', () => {
+  const sites = ['https://octopad.app', HOME, 'http://localhost:3000', 'http://localhost:5173', 'http://localhost'];
+  for (const site of sites) {
+    const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+    const note = noteOf(tmp);
+    // No tab id in the answer: the site alone decides.
+    runIn(tmp, load({ tool_input: { url: `${site}/org/${ORG}/desktop?session=1` } }));
+    for (const other of sites.filter((s) => s !== site)) {
+      runIn(tmp, tabs(tabsOf('seed', ['seed', other])));
+      assert.ok(existsSync(note), `${other} in front of ${site}`);
+      assert.equal(frontOf(note), 'other');
+    }
+    runIn(tmp, tabs(tabsOf('seed', ['seed', site])));
+    assert.ok(!existsSync(note), site);
+  }
+});
+
+test('a batched desktop load marks the front tab as the same single calls do', () => {
+  const other = ['navigate', { url: 'https://github.com/x' }];
+  const desktop = ['navigate', { url: DESKTOP }];
+  const named = (tabId, url = DESKTOP) => ['navigate', { url, tabId }];
+  for (const [before, actions, front] of [
+    [[], [desktop], ''],
+    [[], [desktop, other], 'other'],
+    [[], [desktop, ['read_page', {}], named('seed', 'https://github.com/x')], 'other'],
+    [[], [desktop, named('tab-1', 'https://github.com/x')], ''],
+    [[], [desktop, ['tabs_create', { foreground: true }]], 'other'],
+    [[], [desktop, ['tabs_create', { foreground: true }], ['tabs_select', { tabId: 'seed' }]], ''],
+    [[], [other, desktop], ''],
+    [[], [named('tab-1')], 'other'],
+    [[], [named('tab-1'), ['tabs_select', { tabId: 'tab-1' }]], ''],
+    [[desktop, other], [named('tab-1')], 'other'],
+    [[desktop], [named('seed')], ''],
+    [[desktop], [named('tab-1')], 'other'],
+  ]) {
+    const label = JSON.stringify([before, actions]);
+    const single = mkdtempSync(join(tmpdir(), 'pane-'));
+    const batched = mkdtempSync(join(tmpdir(), 'pane-'));
+    for (const [name, input] of before) for (const tmp of [single, batched]) runIn(tmp, name === 'navigate' ? go(input.url, input) : browser(name, input));
+    for (const [name, input] of actions) runIn(single, name === 'navigate' ? go(input.url, input) : browser(name, input));
+    reminds(runIn(batched, { ...batch(...actions), tool_use_id: 'toolu_batch' }));
+    const state = (tmp) => readFileSync(noteOf(tmp), 'utf8').split('\n').slice(5);
+    assert.equal(frontOf(noteOf(batched)), front, label);
+    assert.deepEqual(state(batched), state(single), label);
+    runIn(batched, showPane('preview', SHOWN));
+    assert.equal(existsSync(noteOf(batched)), front === 'other', label);
+  }
+});
+
+test('selecting a tab brings the desktop back only when it is the desktop\'s', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  runIn(tmp, load({ tool_response: [{ type: 'text', text: '{\n  "tabId": "tab-2",\n  "navOk": true\n}\nBrowser pane opened.' }] }));
+  runIn(tmp, browser('tabs_select', { tabId: 'seed' }));
+  assert.equal(frontOf(note), 'other');
+  runIn(tmp, showPane('preview', SHOWN));
+  assert.ok(existsSync(note));
+  runIn(tmp, browser('tabs_select', { tabId: 'tab-2' }));
+  assert.equal(frontOf(note), '');
+  // Another page took the desktop's tab: selecting it no longer shows the desktop, unless the AI went back in it.
+  runIn(tmp, go('https://github.com/x', { tabId: 'tab-2' }));
+  runIn(tmp, browser('tabs_select', { tabId: 'tab-2' }));
+  assert.equal(frontOf(note), 'other');
+  runIn(tmp, go('back', { tabId: 'tab-2' }));
+  assert.equal(frontOf(note), 'other');
+  runIn(tmp, tabs(tabsOf('tab-2', ['tab-2', HOME])));
+  assert.ok(!existsSync(note));
+});
+
+const loaded = () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  reminds(runIn(tmp, go(DESKTOP)));
+  return [tmp, noteOf(tmp)];
+};
+// A batch and its results, one content part per item, each starting with its label as the desktop app writes it.
+const batchOf = (...items) => ({ ...browser('browser_batch', { actions: items.map(([name, input]) => ({ name, input })) }),
+  tool_response: items.map(([name, , text]) => ({ type: 'text', text: `[${name}] ${text}` })), tool_use_id: `toolu_${randomUUID()}` });
+const listed = (...args) => ['tabs_context', {}, tabsOf(...args)];
+const GITHUB = 'https://github.com';
+const signedIn = `${DESKTOP}?session=45b25633-fcf7-8c69-bd27-f038eb200e6a`;
+
+test('an address that ends on the desktop counts as a desktop load, alone or in a batch', () => {
+  const root = `${HOME}/`;
+  for (const [name, back] of [
+    ['alone', go(root, {}, signedIn)],
+    ['by its tab', go(root, { tabId: 'seed' }, signedIn)],
+    ['in a batch', batchOf(['navigate', { url: root }, ranIn(root, 'seed', signedIn)], ['read_page', {}, 'ok'])],
+    ['going back', { ...browser('navigate', { url: 'back' }, ranIn(root, 'seed', signedIn).replace(`navigated to ${root}`, 'navigated back')) }],
+  ]) {
+    const [tmp, note] = loaded();
+    // Another page of the desktop's own site took its tab first.
+    runIn(tmp, go(`${HOME}/workspace/1`));
+    assert.equal(frontOf(note), 'other', name);
+    assert.equal(runIn(tmp, back), '', name);
+    assert.equal(runIn(tmp, browser('tabs_select', { tabId: 'seed' })), '');
+    assert.equal(frontOf(note), '', name);
+    runIn(tmp, tabs(tabsOf('seed', ['seed', HOME])));
+    assert.ok(!existsSync(note), name);
+  }
+  // In a tab beside the desktop's, it moves nothing: the desktop in front still clears the note.
+  const [beside, kept] = loaded();
+  runIn(beside, go(root, { tabId: 'tab-1' }, signedIn));
+  runIn(beside, go(`${HOME}/workspace/1`, { tabId: 'tab-1' }));
+  assert.equal(frontOf(kept), '');
+  runIn(beside, tabs(tabsOf('seed', ['seed', HOME], ['tab-1', HOME])));
+  assert.ok(!existsSync(kept));
+  // A page that stays where it is, or ends on another page, is not one.
+  for (const end of [root, `${HOME}/workspace/1`, `${GITHUB}/?next=${DESKTOP}`]) {
+    const [tmp, note] = loaded();
+    runIn(tmp, go(root, {}, end));
+    assert.equal(frontOf(note), 'other', end);
+    runIn(tmp, browser('tabs_select', { tabId: 'seed' }));
+    runIn(tmp, showPane('preview', SHOWN));
+    assert.ok(existsSync(note), end);
+  }
+});
+
+test('a page of another site in the desktop\'s tab, then the person back on the desktop by hand, clears the note at the tab list', () => {
+  for (const away of [go(`${GITHUB}/x`), go(`${GITHUB}/x`, { tabId: 'seed' })]) {
+    const [tmp, note] = loaded();
+    runIn(tmp, away);
+    // Not back yet: neither the select nor a list of the other site clears it.
+    runIn(tmp, browser('tabs_select', { tabId: 'seed' }));
+    runIn(tmp, showPane('preview', SHOWN));
+    runIn(tmp, tabs(tabsOf('seed', ['seed', GITHUB])));
+    assert.ok(existsSync(note));
+    assert.equal(frontOf(note), 'other');
+    runIn(tmp, tabs(tabsOf('seed', ['seed', HOME])));
+    assert.ok(!existsSync(note));
+  }
+  // Once a page of the desktop's own site took the tab, the list cannot tell the two apart.
+  const [tmp, note] = loaded();
+  runIn(tmp, go(`${GITHUB}/x`));
+  runIn(tmp, go(`${HOME}/workspace/1`));
+  runIn(tmp, go(`${GITHUB}/x`));
+  runIn(tmp, tabs(tabsOf('seed', ['seed', HOME])));
+  assert.ok(existsSync(note));
+});
+
+test('a tab list in a batch says which page is in front at its place, each list by its own result', () => {
+  const desktopFront = (shown = true) => { const l = listed('seed', ['seed', HOME], ['tab-1', GITHUB]); return shown ? l : [l[0], l[1], l[2].replace('currently displayed', 'currently hidden')]; };
+  const otherFront = listed('tab-1', ['seed', HOME], ['tab-1', GITHUB]);
+  const select = (tabId) => ['tabs_select', { tabId }, `Fronted tab ${tabId}.`];
+  for (const [name, items, front] of [
+    ['another page', [otherFront], 'other'],
+    ['another page, then the desktop selected', [otherFront, select('seed')], ''],
+    ['the desktop selected, then another page listed', [select('seed'), otherFront], 'other'],
+    ['the desktop hidden, then another page', [desktopFront(false), select('tab-1'), otherFront], 'other'],
+    ['another page, then the desktop hidden', [otherFront, select('seed'), desktopFront(false)], ''],
+    ['another page, then the desktop on screen', [otherFront, select('seed'), desktopFront()], null],
+  ]) {
+    const [tmp, note] = loaded();
+    assert.equal(runIn(tmp, batchOf(...items)), '');
+    assert.equal(existsSync(note) ? frontOf(note) : null, front, name);
+    if (front !== 'other') continue;
+    runIn(tmp, showPane('preview', SHOWN));
+    selects(runIn(tmp, prompt()), 'UserPromptSubmit');
+  }
+  // Results that cannot be told apart: the last list counts, never the first.
+  const [tmp, note] = loaded();
+  const merged = batchOf(desktopFront(), otherFront);
+  merged.tool_response = [{ type: 'text', text: `${desktopFront()[2]}\n${otherFront[2]}` }];
+  runIn(tmp, merged);
+  assert.equal(frontOf(note), 'other');
+});
+
+test('a batch that loads the desktop, then lists it on screen, leaves no note', () => {
+  const load1 = ['navigate', { url: DESKTOP }, ranIn(DESKTOP, 'seed')];
+  const seen = listed('seed', ['seed', HOME]);
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  reminds(runIn(tmp, batchOf(load1, seen)));
+  assert.ok(!existsSync(noteOf(tmp)));
+  // Listed before the load, it says nothing of the page loaded after.
+  reminds(runIn(tmp, batchOf(load1, seen, load1)));
+  assert.ok(existsSync(noteOf(tmp)));
+  reminds(runIn(tmp, batchOf(load1, ['tabs_context', {}, seen[2].replace('currently displayed', 'currently hidden')])));
+  assert.ok(existsSync(noteOf(tmp)));
+});
+
+test('a page\'s own text in a batch never passes for the tab a load ran in', () => {
+  const load1 = ['navigate', { url: DESKTOP }, ranIn(DESKTOP, 'seed')];
+  for (const text of ['Notes\n[navigate] tabId: zzz', '[navigate] tabId: zzz', '[navigate] navigated to https://example.com/\n- Executed on tabId: zzz', '{"tabId": "zzz"}\n- Executed on tabId: zzz']) {
+    const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+    reminds(runIn(tmp, batchOf(['get_page_text', {}, text], load1)));
+    const note = noteOf(tmp);
+    assert.ok(['', 'seed'].includes(readFileSync(note, 'utf8').split('\n')[7]), text);
+    runIn(tmp, browser('tabs_select', { tabId: 'seed' }));
+    runIn(tmp, showPane('preview', SHOWN));
+    assert.ok(!existsSync(note), text);
+  }
+});
+
+test('a desktop loaded from www.octopad.app is recognized on octopad.app, where that address sends', () => {
+  const www = `https://www.octopad.app/org/${ORG}/desktop`;
+  for (const ev of [load({ tool_input: { url: www } }), go(www), go(www, {}, www.replace('www.', ''))]) {
+    const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+    reminds(runIn(tmp, ev));
+    runIn(tmp, tabs(tabsOf('seed', ['seed', 'https://octopad.app'])));
+    assert.ok(!existsSync(noteOf(tmp)));
+  }
+});
+
+test('a note an older plugin wrote, with no site or tab, is still cleared by a desktop in front', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pane-'));
+  const note = noteOf(tmp);
+  const old = (front) => `${nowSeconds()}\n120\n0\n\n0\n${front}\n`;
+  for (const site of ['https://octopad.app', HOME, 'http://localhost:3000']) {
+    runIn(tmp, load());
+    writeFileSync(note, old('other'));
+    runIn(tmp, tabs(tabsOf('seed', ['seed', site])));
+    assert.ok(!existsSync(note), site);
+  }
+  runIn(tmp, load());
+  writeFileSync(note, old('other'));
+  runIn(tmp, showPane('preview', SHOWN));
+  assert.ok(existsSync(note));
+  runIn(tmp, browser('tabs_select', { tabId: 'seed' }));
+  runIn(tmp, showPane('preview', SHOWN));
   assert.ok(!existsSync(note));
 });
 

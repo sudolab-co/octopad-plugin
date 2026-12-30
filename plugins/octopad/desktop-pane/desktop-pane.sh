@@ -15,7 +15,7 @@
 #   show steps, and notes this session's desktop as not yet on screen;
 # - after show_pane puts the preview pane on screen while no other page is known to be in its
 #   front tab, reports that the built-in browser has no page open, or a tab list (alone or in a
-#   batch) shows the pane displayed with an Octopad tab active: forgets that note;
+#   batch) shows the pane displayed with the desktop's tab active: forgets that note;
 # - while the note stands, after a call that puts another page in the pane's front tab (a page
 #   loaded there, a tab opened in front) or one that may put the desktop back (a tab selected, a
 #   tab list): notes which, so show_pane on another page leaves the note as it is;
@@ -98,7 +98,11 @@ fi
 # Octopad call; line 3: how many recalls it has had; line 4: last_event for deduplication
 # (tool:<tool_use_id>, load:<epoch>, or prompt:<epoch>); line 5: in_no_window (1 while show_pane reported no
 # window, cleared on UserPromptSubmit); line 6: front, `other` while a page other than the
-# desktop is in the Browser pane's front tab, else empty. A folder of that name that another
+# desktop is in the Browser pane's front tab, else empty; line 7: home, the origin the desktop was
+# loaded from; line 8: tab, the id of the tab that holds it. Once a page of another origin took that
+# tab, line 8 is `-` and its id: the tab back on home's origin means the desktop is back. Once a page
+# of home's own origin took it, line 8 is `-` alone: a tab list cannot tell the two apart. Lines 7
+# and 8 are empty when not known, as in an older plugin's note. A folder of that name that another
 # user owns, or a link, is never used.
 folder="${TMPDIR:-/tmp}/octopad-desktop-pane-$(id -u 2>/dev/null)"
 note=
@@ -155,7 +159,7 @@ acquire_lock() {
 }
 
 read_note() {
-  last= ; gap= ; count= ; last_event= ; in_no_window= ; front=
+  last= ; gap= ; count= ; last_event= ; in_no_window= ; front= ; home= ; tab=
   if [ -f "$note" ] && [ ! -L "$note" ]; then
     {
       IFS= read -r last
@@ -164,6 +168,8 @@ read_note() {
       IFS= read -r last_event
       IFS= read -r in_no_window
       IFS= read -r front
+      IFS= read -r home
+      IFS= read -r tab
     } < "$note" 2>/dev/null
   fi
   case "$last" in ''|*[!0-9]*) last=0 ;; esac
@@ -171,17 +177,20 @@ read_note() {
   case "$count" in ''|*[!0-9]*) count=0 ;; esac
   case "$in_no_window" in 1) ;; *) in_no_window=0 ;; esac
   case "$front" in other) ;; *) front= ;; esac
+  case "$home" in *[!a-z0-9.:/-]*) home= ;; esac
+  case "$tab" in *[!A-Za-z0-9_-]*) tab= ;; esac
 }
 
-# remember <now> <gap> <recalls> <last_event> <in_no_window> <front> [new]: writes the note;
-# without `new`, only while it still exists. Past MAX_RECALLS recalls, forgets it instead.
+# remember <now> <gap> <recalls> <last_event> <in_no_window> <front> [new]: writes the note, with
+# home and tab as they stand; without `new`, only while it still exists. Past MAX_RECALLS recalls,
+# forgets it instead.
 remember() {
   [ -n "$note" ] || return 0
   if [ "$7" = new ] && [ ! -e "$folder" ]; then (umask 077 && mkdir "$folder") 2>/dev/null; fi
   private && [ ! -L "$note" ] || return 0
   [ "$7" = new ] || [ -f "$note" ] || return 0
   if [ "$3" -ge "$MAX_RECALLS" ]; then rm -f "$note" 2>/dev/null; return 0; fi
-  printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$1" "$2" "$3" "$4" "$5" "$6" > "$note" 2>/dev/null
+  printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$1" "$2" "$3" "$4" "$5" "$6" "$home" "$tab" > "$note" 2>/dev/null
   return 0
 }
 
@@ -192,12 +201,251 @@ load_msg='{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContex
 
 # The tool's own "url" argument, on octopad.app (production or staging) or a local
 # development server: the conversation's desktop, or the sign-in link that lands on it.
-desktop='"url"[[:space:]]*:[[:space:]]*"(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)/(org/[^"/?#]+/desktop|auth/desktop)([?#/][^"]*)?"'
+site='(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)'
+address="$site"'/(org/[^"/?#]+/desktop|auth/desktop)([?#/][^"]*)?'
+desktop='"url"[[:space:]]*:[[:space:]]*"'"$address"'"'
 
 # The tool's own input, without its response.
 tool_input=${input#*\"tool_input\"}
 tool_input=${tool_input%%\"tool_response\"*}
 in_input() { printf '%s' "$tool_input" | grep -Eq "$1" 2>/dev/null; }
+
+# What a Browser pane call does to the front tab and to the desktop's tab: `follow` updates mark
+# (line 6 of the note), home and tab, and sets shown=yes when a tab list shows the desktop on
+# screen. A batch runs its items in order: each item, from its "name" to the next, counts in turn,
+# as the same call alone would.
+
+# The value of a string field of a call's input.
+value() {
+  case "$2" in *"\"$1\""*) v=${2#*\"$1\"}; v=${v#*\"}; v=${v%%\"*} ;; *) v= ;; esac
+}
+
+# results <navigate|tabs_context>: what the tool's response says of each such call, one line per
+# call, in order, `?` for what it does not say.
+# - navigate (preview_start too): the address asked for, the tab it ran in, the address it ended on.
+# - tabs_context: the active tab's id, its origin, and `yes` when the pane is displayed.
+# In a batch, an item's result starts a line with its label, "[navigate] ", and ends at the next
+# label; a label followed by other words than that tool's is a page's own text. With no label at
+# all, or in a single call, the whole response is one result.
+results() {
+  case "$input" in *'"tool_response"'*) ;; *) return ;; esac
+  batch=0
+  [ "$tool" != mcp__Claude_Browser__browser_batch ] || batch=1
+  printf '%s' "${input#*\"tool_response\"}" | awk -v want="$1" -v batch="$batch" '
+    function say(x) { return x == "" ? "?" : x }
+    function reset() { asked = ""; ran = ""; ended = ""; text = "" }
+    function flush(    n, part, k, id, origin) {
+      if (want == "navigate") { print say(asked) " " say(ran) " " say(ended); return }
+      id = ""; origin = ""
+      k = text
+      gsub(/[ \t]/, "", k)
+      n = split(k, part, "}")
+      for (k = 1; k <= n; k++) if (part[k] ~ /"isActive":true/) {
+        id = ""; origin = ""
+        if (match(part[k], /"tabId":"[^"]*"/)) id = substr(part[k], RSTART + 9, RLENGTH - 10)
+        if (match(part[k], /"origin":"[^"]*"/)) origin = substr(part[k], RSTART + 10, RLENGTH - 11)
+      }
+      print say(id) " " say(origin) " " (text ~ /currently displayed/ ? "yes" : "?")
+    }
+    function take(l) {
+      if (want != "navigate") { text = text l; return }
+      if (asked == "" && l ~ /^navigated /) {
+        asked = l
+        sub(/^navigated (to )?/, "", asked)
+        sub(/[ "].*/, "", asked)
+      }
+      if (ran == "" && match(l, /^- Executed on tabId: [A-Za-z0-9_-]+/)) ran = substr(l, 22, RLENGTH - 21)
+      if (ran == "" && match(l, /"tabId": *"[A-Za-z0-9_-]+"/)) {
+        ran = substr(l, RSTART, RLENGTH - 1)
+        sub(/.*"/, "", ran)
+      }
+      if (ran != "" && ended == "" && index(l, " tabId " ran ": ") && l ~ /\)$/) {
+        ended = l
+        sub(/.*" \("?/, "", ended)
+        sub(/"?\)$/, "", ended)
+        if (ended !~ /^[a-z-]+:\/\/[^ ]+$/) ended = ""
+      }
+    }
+    { s = s $0 }
+    END {
+      gsub(/\\"/, "\001", s)
+      gsub(/"text"[ ]*:[ ]*"/, "&\n", s)
+      gsub(/"}/, "\n&", s)
+      gsub(/\\[nr]/, "\n", s)
+      gsub(/\\t/, " ", s)
+      gsub("\001", "\"", s)
+      count = split(s, line, "\n")
+      found = 0
+      open = 0
+      reset()
+      for (i = 1; batch && i <= count; i++) {
+        l = line[i]
+        if (match(l, /^\[[a-z_]+(:[a-z_]+)?\] /)) {
+          name = substr(l, 2, RLENGTH - 3)
+          rest = substr(l, RLENGTH + 1)
+          if (name == "navigate" && rest !~ /^(navigated |opened |[{])/) name = ""
+          if (name == "tabs_context" && rest !~ /^[{]/) name = ""
+          if (name != "") {
+            if (open) flush()
+            reset()
+            open = (name == want)
+            found += open
+            l = rest
+          }
+        }
+        if (open) take(l)
+      }
+      if (open) flush()
+      if (!found) {
+        reset()
+        for (i = 1; i <= count; i++) if (!batch || want != "navigate") take(line[i])
+        flush()
+      }
+    }' 2>/dev/null
+}
+
+# The next line of `navs` or `lists`, as its three words, empty for what is not known.
+words() {
+  one=${1%% *}; three=${1#* }; two=${three%% *}; three=${three#* }
+  [ "$one" != '?' ] || one=
+  [ "$two" != '?' ] || two=
+  [ "$three" != '?' ] || three=
+}
+nl='
+'
+after_first() {
+  case "$1" in *"$nl"*) v=${1#*"$nl"} ;; *) v= ;; esac
+}
+
+is_desktop() {
+  case "$1" in */desktop*) printf '%s' "$1" | grep -Eq "^$address\$" 2>/dev/null ;; *) return 1 ;; esac
+}
+
+# The origin of an address. www.octopad.app only sends on to octopad.app.
+origin_of() {
+  v=${1#*://}
+  v=${1%%://*}://${v%%[/?#]*}
+  [ "$v" != https://www.octopad.app ] || v=https://octopad.app
+}
+
+# An address without what a response may write another way: scheme, query, fragment, last slash.
+bare() {
+  v=${1#https://}; v=${v%%[?#]*}; v=${v%/}
+}
+
+# Another page is in the tab `$1`: when it is the desktop's, `$2`, the page's address, says whether
+# a tab list can later tell the desktop from it. A server started by name has no address: it is local.
+taken() {
+  [ -n "$1" ] && [ "$1" = "${tab#-}" ] || return 0
+  if [ -n "$2" ]; then v=${2#*://}; v=${v%%[/?#]*}; v=${v#www.}
+  else case "$home" in http://localhost*) v=${home#*://} ;; *) v= ;; esac
+  fi
+  if [ "$v" = "${home#*://}" ]; then tab=- ; else tab=-$1; fi
+}
+
+step() {
+  case "$1" in
+    navigate|preview_start)
+      value tabId "$2"; named=$v
+      value url "$2"; url=$v
+      words "${navs%%"$nl"*}"; asked=$one; ran=$two; ended=$three
+      after_first "$navs"; navs=$v
+      # In a batch, a result for another address or another tab is not this item's.
+      bare "$asked"; asked=$v
+      bare "$url"
+      if [ "$tool" = mcp__Claude_Browser__browser_batch ] && [ -n "$asked" ] && [ "$asked" != "$v" ]; then ran= ; ended= ; fi
+      if [ -n "$named" ]; then
+        [ "$ran" = "$named" ] || ended=
+        ran=$named
+      fi
+      if ! is_desktop "$url" && is_desktop "$ended" && [ -n "$named" ] && [ "$tab" != "$named" ] && [ "$tab" = "${tab#-}" ]; then
+        # An address that only sends on to the desktop, in a tab beside the one that holds it: nothing moves.
+        :
+      elif is_desktop "$ended" || is_desktop "$url"; then
+        # A load into a named tab leaves the front tab as it was, unless the desktop was in another one.
+        if [ -z "$named" ]; then mark=
+        elif [ -n "$tab" ] && [ "$tab" != "$named" ]; then mark=other
+        fi
+        if is_desktop "$ended"; then origin_of "$ended"; else origin_of "$url"; fi
+        home=$v
+        tab=$ran
+        shown=no
+      elif [ -z "$ended" ] && { [ "$url" = back ] || [ "$url" = forward ]; }; then
+        # Either page may come back: the mark stays, and a tab that lost the desktop may hold it again.
+        case "$tab" in -|"-$ran") tab=${tab#-} ;; -*) [ -n "$ran" ] || tab=${tab#-} ;; esac
+      else
+        [ -z "$ended" ] || url=$ended
+        if [ -n "$named" ]; then
+          # Another page in a named tab matters only when that tab held the desktop.
+          [ "$named" != "$tab" ] || mark=other
+        else
+          # Another page in the front tab: it took the desktop's place if the desktop was there.
+          [ -n "$ran$mark" ] || ran=$tab
+          mark=other
+        fi
+        taken "$ran" "$url"
+      fi ;;
+    tabs_create)
+      ! printf '%s' "$2" | grep -Eq '"foreground"[[:space:]]*:[[:space:]]*true' 2>/dev/null || mark=other ;;
+    tabs_select)
+      # The desktop's tab, or any tab while that one is not known, may bring the desktop back.
+      value tabId "$2"
+      if [ -z "$tab" ] || [ "$v" = "$tab" ]; then mark= ; else mark=other; fi ;;
+    tabs_context)
+      # The active tab holds the desktop when it is the desktop's tab, on the origin it was loaded
+      # from. An older note without them takes any octopad.app or local page for the desktop.
+      words "${lists%%"$nl"*}"
+      after_first "$lists"; lists=$v
+      if [ -n "$two" ]; then
+        mark=other
+        if [ -n "$home" ]; then
+          [ "$two" != "$home" ] || mark=
+        else
+          ! printf '%s' "$two" | grep -Eq "^$site\$" 2>/dev/null || mark=
+        fi
+        [ -z "$tab" ] || [ "$one" = "${tab#-}" ] || mark=other
+        [ "$tab" != - ] || mark=other
+        if [ -z "$mark" ]; then
+          tab=${tab#-}
+          [ "$three" != yes ] || shown=yes
+        fi
+      fi ;;
+  esac
+}
+follow() {
+  shown=no
+  navs=
+  lists=
+  case "$tool" in
+    mcp__Claude_Browser__browser_batch)
+      items=$(printf '%s' "$tool_input" | awk '{ gsub(/"name"[[:space:]]*:[[:space:]]*"/, "\n&"); print }' 2>/dev/null)
+      case "$items" in *navigate*) navs=$(results navigate) ;; esac
+      case "$items" in
+        *tabs_context*)
+          lists=$(results tabs_context)
+          # More results than lists asked for: a page's text holds one, so only the last counts.
+          asked=$(printf '%s\n' "$items" | grep -Ec '^"name"[[:space:]]*:[[:space:]]*"(mcp__Claude_Browser__)?tabs_context"' 2>/dev/null)
+          got=$(printf '%s\n' "$lists" | grep -c . 2>/dev/null)
+          [ "$got" -le "$asked" ] 2>/dev/null || {
+            last_list=${lists##*"$nl"}
+            lists=
+            while [ "$asked" -gt 0 ]; do lists="$last_list$nl$lists"; asked=$((asked - 1)); done
+          } ;;
+      esac
+      while IFS= read -r item; do
+        case "$item" in \"name\"*) value name "$item"; step "${v#mcp__Claude_Browser__}" "$item" ;; esac
+      done <<ITEMS
+$items
+ITEMS
+      ;;
+    *)
+      case "$tool" in
+        *__tabs_context) lists=$(results tabs_context) ;;
+        *__navigate|*__preview_start) navs=$(results navigate) ;;
+      esac
+      step "${tool#mcp__Claude_Browser__}" "$tool_input" ;;
+  esac
+}
 
 if [ "$loader" = yes ] && has "$desktop"; then
   if [ "$subagent" = no ] && [ -n "$note" ]; then
@@ -234,10 +482,13 @@ if [ "$loader" = yes ] && has "$desktop"; then
       case "$now" in
         ''|*[!0-9]*) ;;
         *)
-          # A load into a named tab leaves the front tab as the note last saw it.
-          kept=
-          [ "$tool" = mcp__Claude_Browser__navigate ] && in_input '"tabId"' && kept=$front
-          remember "$now" "$FIRST_GAP" 0 "$event_id" 0 "$kept" new ;;
+          # Without a note, no tab is known to hold the desktop, so another page may be in front.
+          mark=$front
+          [ -f "$note" ] || { mark=other; tab=-; }
+          follow
+          if [ "$shown" = yes ]; then rm -f "$note" 2>/dev/null
+          else remember "$now" "$FIRST_GAP" 0 "$event_id" 0 "$mark" new
+          fi ;;
       esac
       exit 0
     fi
@@ -368,59 +619,18 @@ fi
 acquire_lock || exit 0
 [ -f "$note" ] && [ ! -L "$note" ] || exit 0
 
-# What is in the Browser pane's front tab, as far as the call shows it, from the tool's own
-# input: a page loaded into the front tab (navigate with no tabId, preview_start) or a tab opened
-# in front makes it another page; a tab selected may be the desktop, so it clears the mark.
-# Going back or forward may land on either, so it leaves the mark. A batch runs its items in
-# order: each item, from its "name" to the next, counts in turn.
-fronted='"foreground"[[:space:]]*:[[:space:]]*true'
-moved='"url"[[:space:]]*:[[:space:]]*"(back|forward)"'
-step() {
-  case "$1" in
-    navigate) printf '%s' "$2" | grep -Eq "\"tabId\"|$moved" 2>/dev/null || mark=other ;;
-    tabs_create) ! printf '%s' "$2" | grep -Eq "$fronted" 2>/dev/null || mark=other ;;
-    tabs_select) mark= ;;
-  esac
-}
 case "$tool" in
-  mcp__Claude_Browser__navigate|mcp__Claude_Browser__preview_start|mcp__Claude_Browser__tabs_create|mcp__Claude_Browser__tabs_select|mcp__Claude_Browser__browser_batch)
+  mcp__Claude_Browser__*)
     read_note
     mark=$front
-    case "$tool" in
-      mcp__Claude_Browser__preview_start) mark=other ;;
-      mcp__Claude_Browser__browser_batch)
-        items=$(printf '%s' "$tool_input" | awk '{ gsub(/"name"[[:space:]]*:[[:space:]]*"/, "\n&"); print }' 2>/dev/null)
-        while IFS= read -r item; do
-          name=$(printf '%s' "$item" | sed -n 's/^"name"[[:space:]]*:[[:space:]]*"\(mcp__Claude_Browser__\)\{0,1\}\([a-z_]*\)".*/\2/p' 2>/dev/null)
-          [ -n "$name" ] && step "$name" "$item"
-        done <<ITEMS
-$items
-ITEMS
-        ;;
-      *) step "${tool#mcp__Claude_Browser__}" "$tool_input" ;;
-    esac
-    [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_event" "$in_no_window" "$mark" ;;
-esac
-
-# A tab list, alone or in a batch, as text inside the tool's response: its quotes and line
-# breaks may be escaped. One tab object at a time, whatever the order of its keys. A tab list
-# alone also says which page is in front.
-case "$tool" in
-  mcp__Claude_Browser__tabs_context|mcp__Claude_Browser__browser_batch)
-    q='\\?"'
-    s='([[:space:]]|\\[nrt])*'
-    octopad="origin$q$s:$s$q(https://([a-z0-9-]+\.)?octopad\.app|http://localhost(:[0-9]+)?)$q"
-    active=$(printf '%s' "$input" | tr '}' '\n' 2>/dev/null | grep -E "isActive$q$s:${s}true" 2>/dev/null)
-    if has 'currently displayed' && printf '%s' "$active" | grep -Eq "$octopad" 2>/dev/null; then
+    before="$mark $home $tab"
+    follow
+    if [ "$shown" = yes ]; then
       rm -f "$note" 2>/dev/null
-    elif [ "$tool" = mcp__Claude_Browser__tabs_context ] && [ -n "$active" ]; then
-      read_note
-      mark=other
-      ! printf '%s' "$active" | grep -Eq "$octopad" 2>/dev/null || mark=
-      [ "$mark" = "$front" ] || remember "$last" "$gap" "$count" "$last_event" "$in_no_window" "$mark"
+    elif [ "$mark $home $tab" != "$before" ]; then
+      remember "$last" "$gap" "$count" "$last_event" "$in_no_window" "$mark"
     fi
     exit 0 ;;
-  mcp__Claude_Browser__*) exit 0 ;;
   mcp__ccd_view__show_pane)
     read_note
     [ -n "$call_id" ] && [ "$last_event" = "tool:$call_id" ] && exit 0
