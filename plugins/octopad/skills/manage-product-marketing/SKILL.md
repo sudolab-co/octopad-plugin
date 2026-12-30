@@ -2,7 +2,7 @@
 name: manage-product-marketing
 description: "Use when a target customer is chosen or narrowed, an offer, promise, price or tier is set, a launch is prepared, positioning, an audience choice, a value proposition or customer-facing copy is diagnosed, drafted or reviewed, above all copy carrying a number, a metric or a superlative, or an objection or a channel's result comes up. Keeps those choices in the Product Overview's Marketing section and holds the drafting and review method. Not for product behavior (manage-product-documentation), release truth or Product Facts (manage-product-delivery), market evidence (manage-market-intelligence) or technical and user docs (technical-writing)."
 ---
-Version: 5.1.1
+Version: 5.1.2
 
 # Maintain each offer's marketing
 
@@ -151,9 +151,9 @@ For each finding:
   - provide usable independent copy in the requested format.
 - For strategy, provide options, reasons, recommendation and uncertainty rather than declaring acceptance.
 - State the scope, applicable source revisions, evidence needs and affected choices.
-- Do not update accepted choices or their durable records as a side effect of a PMM review.
+- A PMM review records its findings. On its own, it never changes accepted choices or their durable records.
 - When the user asks you to change nothing, leave their code, files and accounts as they are.
-  - Record in Octopad what the work needs, such as findings on the task's or stream's working page, and tell the user what you recorded.
+  - Record in Octopad what the work needs. Your findings go on the working page of its task or stream; when no task holds the work, create one first. Tell the user what you recorded.
   - If they also ask you not to write in Octopad, record nothing there.
 - For a separately authorized draft write, follow the destination’s controls and read its final content after the last write. A write response alone is not verification.
 - Send no message, run no outreach, spend no money, publish nothing and collect no data because you wrote copy or recommended a test: each needs its own authorization.

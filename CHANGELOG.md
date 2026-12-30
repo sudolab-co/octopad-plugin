@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.7.2 - Unreleased
+
+- `manage-product-marketing` 5.1.2, `octopad-session` 55.7.2: when you ask for a marketing review and want nothing changed, your AI now knows where its findings go when no task holds the work yet: it creates the task, then records them on its working page. Before, it could leave them only in its reply. If you also ask it not to write in Octopad, it still records nothing. Patch bump: clearer wording of the same rule. All four distributions move to 55.7.2.
+
 ## 55.7.1 - Unreleased
 
 - Desktop pane hook (`desktop-pane/desktop-pane.sh`), `octopad-session` 55.7.1: your AI keeps being reminded to show the Octopad Desktop while another page is in front of it in the Claude app's Browser pane. The reminder used to stop when that page was another octopad.app page or an app running on your own computer (`localhost`), when your AI loaded the Desktop and another page in one batch, when it selected a tab that is not the Desktop's, or when it loaded the Desktop in a background tab. The hook's per-session file now also holds the site your AI loaded the Desktop from and the id of its tab, and a page counts as the Desktop only in that tab, on that site. An address that sends on to the Desktop, such as octopad.app when you are signed in, counts as the Desktop too while a reminder stands. Patch bump: a fix, with no change to the reminder's words. All four distributions move to 55.7.1.
