@@ -1,38 +1,38 @@
 # Changelog
 
-## 55.7.0 - Unreleased
+## 55.7.0 - 2026-12-30
 
 - `octopad-priorities` 18.3.0, `octopad-priorities-update` 5.2.0, `octopad-session` 55.7.0: add the five remaining priority-upkeep rules and wire stale priority task reference repair across every My Priorities update sub-agent path (`octopad-priorities/SKILL.md`, `references/proposing-priorities.md`, `references/entry-format.md`, `octopad-priorities-update/SKILL.md`): proposing a missing `why:`, merging or telling apart two priorities naming the same stream or goal, asking where a `handoffs` task outside every priority goes (under a priority, later with `due_date`, or back with `assignment_note`), handling an open High or due-within-7-days task outside every priority without letting a High task or in-progress work alone move a priority, and repairing deleted or archived priority task references reported by `priorities` `context` or a My Priorities update sub-agent without asking. Also updates the `no-priorities-from-brief-lines` eval to match current `noPriorityLines` and My Priorities output (dropping retired `view: "focus"` references). Minor bump: adds priority-upkeep rules, sub-agent return item, and manual-request repair recall. All four distributions move to 55.7.0.
 
-## 55.6.0 - Unreleased
+## 55.6.0 - 2026-12-30
 
 - `octopad-priorities` 18.2.0, `octopad-session` 55.6.0: a goal named beside a stream or a task is only the priority's reason, so a new stream under that goal is not covered by the priority: propose where it belongs (`SKILL.md`, "Priorities"; `references/proposing-priorities.md`, "Changes to their priorities"). One eval quotes the server's new receipt line. Minor bump: the AI now proposes a change in a case where it stayed silent. The companion server release reads a priority's references the same way. All four distributions move to 55.6.0.
 
-## 55.5.0 - Unreleased
+## 55.5.0 - 2026-12-30
 
 - `octopad-priorities` 18.1.0, `octopad-session` 55.5.0: say what a priority's `refs:` cover (`references/entry-format.md`). The streams and key tasks a priority names are its work; a goal named beside them is only its reason; a goal named alone covers all its work, so name the goal's streams that still belong before adding a stream or a task beside it. Two evals (`evals/evals.json`) now start from a priority that names a stream, since they add a task to it. Minor bump: a new step before adding a reference. The matching My Priorities display ships with the companion server release. All four distributions move to 55.5.0.
 
-## 55.4.0 - Unreleased
+## 55.4.0 - 2026-12-30
 
 - `octoplan` 14.1.0, `octopad-session` 55.4.0: give Octoplan supervisors in repositories with no turn-taking script of their own a concrete default lock path (`/tmp/octoplan-full-check.lock`), a copy-pasteable `set -C` POSIX lock recipe (preserving exit status, `set -e`-safe, reaping confirmed-dead PIDs and stale empty locks), a Windows single-shell rule with an explicit-enum PowerShell `FileStream(..., DeleteOnClose)` recipe, and safe PID lock-holder checks for macOS/Linux and Git Bash (`references/supervision.md`, `evals/evals.json`). Minor bump: adds concrete default lock behavior to `octoplan`. All four distributions move to 55.4.0.
 
-## 55.3.0 - Unreleased
+## 55.3.0 - 2026-12-30
 
 - `octopad-priorities-update` 5.1.0, `octopad-session` 55.3.0: retire optional section live blocks, live charts and data charts from My Priorities (`SKILL.md`, `references/write-priorities.md`, `references/content-shapes.md`, `evals/evals.json`), keeping outside `sources`, `references` and Markdown tables in sentences. Minor bump: removes retired block and chart rules from `octopad-priorities-update`. All four distributions move to 55.3.0.
 
-## 55.2.0 - Unreleased
+## 55.2.0 - 2026-12-30
 
 - `manage-product-delivery` 1.1.0, `octopad-session` 55.2.0: route Product Spec edits from delivery and release sync to `manage-product-documentation`, section "Write for the reader" (in `SKILL.md` under `The delivery rule`, and recalled in `references/release-sync.md` step 5). Minor bump: new cross-skill routing step before editing a Product Spec. All four distributions move to 55.2.0.
 
-## 55.1.1 - Unreleased
+## 55.1.1 - 2026-12-30
 
 - `.antigravity-plugin/plugin.json`, `plugins/octopad/README.md`, manifests, `octopad-session` 55.1.1: prepare the plugin package for the Antigravity Partner Marketplace. Adds `$schema`, `suggestedPrompts` (3 starter prompts), `license` (`MIT`), `keywords`, and `author.url` (`https://octopad.ai`, aligned across Antigravity, Claude, and Codex; omitted on Cursor where `author` disallows `url`) to `.antigravity-plugin/plugin.json`; switches the Antigravity icon to the transparent `assets/mascot.png` for legibility on both Light and Dark themes; polishes `plugins/octopad/README.md` for pre-install marketplace readers with multi-client setup, full Antigravity hook disclosures, and documentation/support links; extends `tests/manifests.test.mjs`. Patch bump: packaging, manifest metadata, and README updates with no skill or hook behavior change. All four distributions move to 55.1.1.
 
-## 55.1.0 - Unreleased
+## 55.1.0 - 2026-12-30
 
 - `antigravity-hooks.mjs`, `octoplan` 14.0.1, `octopad-session` 55.1.0: align the served working principles with kernel 4.70.0's 4 MECE principles (Scope and fidelity, Root cause and single system, Autonomy without friction, Grounded claims only). Updates the Antigravity sub-agent hook's `SUBAGENT_START_TEXT` verbatim to match `turn-reminder.ts` (`subagentStartText()`), and rewords `octoplan`'s proposal-check bullet to drop the retired `Efficient` label while keeping checks against the working principles, the stakes, unnecessary cost and repeated runs. Minor bump: sub-agent working principles change. All four distributions move to 55.1.0.
 
-## 55.0.0 - Unreleased
+## 55.0.0 - 2026-12-30
 
 - `octopad-priorities` 18.0.0 (renamed from `octopad-pad`), `octopad-priorities-update` 5.0.0 (renamed from `octopad-pad-update`), `octopad-planning-and-work-design` 12.0.1, `octopad-session` 55.0.0: retire the "Pad" and "Today's brief" names in favor of **My Priorities** inside Work (kernel 4.68.0). Rename skills (`octopad-pad` to `octopad-priorities`, `octopad-pad-update` to `octopad-priorities-update`), update their headings (`# Priorities, notes and reminders`, `# My Priorities`, `# When to write My Priorities`, `# Update My Priorities`, `# Write My Priorities`), switch tool calls from `pad` / `pad_notes_purge` to `priorities` / `priorities_notes_purge`, update `octopad-planning-and-work-design` references, and add `priorities` and `priorities_notes_purge` to `hooks/register.ts` (`OCTOPAD_TOOLS`) while keeping legacy names for historical traces. Major bump: skill renames and renamed MCP tools rely on companion server changes not yet in production. All four distributions move to 55.0.0.
 
