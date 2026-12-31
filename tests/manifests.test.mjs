@@ -216,10 +216,15 @@ test('the Antigravity manifest uses only documented fields and references files 
   const agHooks = json(join(PLUGIN, 'hooks.json'));
   assert.deepEqual(Object.keys(agHooks), ['octopad']);
   assert.deepEqual(agHooks.octopad.SessionStart, [{ type: 'command', command: 'node --no-warnings ./hooks/antigravity-hooks.mjs SessionStart', timeout: 5 }]);
+  assert.deepEqual(agHooks.octopad.PreToolUse, [{
+    matcher: '^(run_command|write_file|edit_file|read_file|search_web)$',
+    hooks: [{ type: 'command', command: 'node --no-warnings ./hooks/antigravity-hooks.mjs PreToolUse', timeout: 5 }],
+  }]);
   assert.deepEqual(agHooks.octopad.PostToolUse, [{
-    matcher: '^(run_command|write_file|edit_file|read_file|call_mcp_tool|search_web)$',
+    matcher: '^(run_command|write_file|edit_file|read_file|call_mcp_tool|search_web|invoke_subagent)$',
     hooks: [{ type: 'command', command: 'node --no-warnings ./hooks/antigravity-hooks.mjs PostToolUse', timeout: 5 }],
   }]);
+  assert.deepEqual(agHooks.octopad.Stop, [{ type: 'command', command: 'node --no-warnings ./hooks/antigravity-hooks.mjs Stop', timeout: 5 }]);
   assert.ok(existsSync(join(PLUGIN, 'hooks', 'antigravity-hooks.mjs')));
 });
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 56.0.0 - Unreleased
+
+- Antigravity hooks (`hooks.json`, `hooks/antigravity-hooks.mjs`, `hooks/activity-report.mjs`), `octopad-session` 56.0.0: your Octopad Desktop now shows Antigravity tools while they run (`PreToolUse`) and Antigravity sub-agents as they launch (`invoke_subagent` and sub-agent `SessionStart`), run local tools (`sub: true` routed to the root conversation's Desktop), and finish (`Stop`). Major bump: requires the companion server release on `POST /activity/antigravity` to accept sub-agent launches and actions under Antigravity's `g:` loop prefix. All four distributions move to 56.0.0.
+
 ## 55.7.2 - Unreleased
 
 - `manage-product-marketing` 5.1.2, `octopad-session` 55.7.2: when you ask for a marketing review and want nothing changed, your AI now knows where its findings go when no task holds the work yet: it creates the task, then records them on its working page. Before, it could leave them only in its reply. If you also ask it not to write in Octopad, it still records nothing. Patch bump: clearer wording of the same rule. All four distributions move to 55.7.2.

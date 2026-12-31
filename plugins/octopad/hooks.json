@@ -7,9 +7,21 @@
         "timeout": 5
       }
     ],
+    "PreToolUse": [
+      {
+        "matcher": "^(run_command|write_file|edit_file|read_file|search_web)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --no-warnings ./hooks/antigravity-hooks.mjs PreToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
-        "matcher": "^(run_command|write_file|edit_file|read_file|call_mcp_tool|search_web)$",
+        "matcher": "^(run_command|write_file|edit_file|read_file|call_mcp_tool|search_web|invoke_subagent)$",
         "hooks": [
           {
             "type": "command",
@@ -17,6 +29,13 @@
             "timeout": 5
           }
         ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node --no-warnings ./hooks/antigravity-hooks.mjs Stop",
+        "timeout": 5
       }
     ]
   }

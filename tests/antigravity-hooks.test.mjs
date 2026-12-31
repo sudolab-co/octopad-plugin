@@ -15,6 +15,7 @@ import {
   SUBAGENT_START_TEXT,
   batchOf,
   commandSucceeded,
+  extractSpawnedId,
   forWorker,
   invokesPrCreate,
   isMain,
@@ -23,6 +24,7 @@ import {
   keyOf,
   ownServer,
   readMeta,
+  rootIdOf,
   signalsOf,
   stateFolder,
   unwrapCommandResult,
@@ -141,8 +143,41 @@ test('signalsOf maps run_command, write_file, edit_file (single and Edits array)
   assert.equal(web.tool, 'WebSearch');
   assert.ok(!JSON.stringify(web).includes(secret), 'search_web query secret must be masked');
 
-  // Sub-agent tool calls produce no activity signals.
-  assert.deepEqual(signalsOf(toolCall('run_command', { CommandLine: 'ls' }, 'ok', { conversationId: SUB_CONV, rootConversationId: ROOT_CONV }), mod, NOW), []);
+  // Sub-agent tool calls produce sub-tagged activity signals with agentId = sub-agent conversationId.
+  const [subCmd] = signalsOf(toolCall('run_command', { CommandLine: 'ls' }, 'ok', { conversationId: SUB_CONV, rootConversationId: ROOT_CONV }), mod, NOW);
+  assert.equal(subCmd.tool, 'Bash');
+  assert.equal(subCmd.sub, true);
+  assert.equal(subCmd.agentId, SUB_CONV);
+  assert.equal(subCmd.ms, 0);
+
+  // PreToolUse produces in-flight signals (ms omitted, no output, never failed), for both main and sub-agent.
+  const [preMain] = signalsOf(toolCall('run_command', { CommandLine: 'npx vitest run', toolSummary: 'Run tests' }, 'ignored', { hookEventName: 'PreToolUse' }), mod, NOW);
+  assert.equal(preMain.tool, 'Bash');
+  assert.equal(preMain.ms, undefined);
+  assert.equal(preMain.output, undefined);
+  assert.equal(preMain.failed, undefined);
+  assert.equal(preMain.sub, undefined);
+
+  const [preSub] = signalsOf(toolCall('read_file', { Path: '/Users/dev/shop/AGENTS.md' }, 'ignored', { hookEventName: 'PreToolUse', conversationId: SUB_CONV, rootConversationId: ROOT_CONV }), mod, NOW);
+  assert.equal(preSub.tool, 'Read');
+  assert.equal(preSub.ms, undefined);
+  assert.equal(preSub.sub, true);
+  assert.equal(preSub.agentId, SUB_CONV);
+
+  // invoke_subagent produces a deterministic Agent launch signal with Role + TypeName only (never Prompt).
+  const invokeResult = `Created the following subagent:\n{\n  "conversationId": "${SUB_CONV}",\n  "logAbsoluteUri": "file:///tmp/secret.jsonl"\n}`;
+  assert.equal(extractSpawnedId(invokeResult), SUB_CONV);
+  const workerInvoke = forWorker(toolCall('invoke_subagent', { Role: `Reviewer ${secret}`, TypeName: 'research', Prompt: `TOP SECRET PROMPT ${secret}` }, invokeResult));
+  assert.equal(workerInvoke.toolCall.args.Prompt, undefined);
+  assert.ok(!JSON.stringify(workerInvoke).includes('TOP SECRET PROMPT'));
+  assert.ok(!JSON.stringify(workerInvoke).includes('secret.jsonl'));
+  const [launch] = signalsOf(workerInvoke, mod, NOW);
+  assert.equal(launch.id, `ag-sub-${SUB_CONV}`);
+  assert.equal(launch.kind, 'agent');
+  assert.equal(launch.tool, 'Agent');
+  assert.equal(launch.spawned, SUB_CONV);
+  assert.equal(launch.output, '{"status":"async_launched"}');
+  assert.ok(!JSON.stringify(launch).includes(secret), 'Role secret must be masked');
 });
 
 test('forWorker keeps each text whole, and drops unused results and read_file contents', () => {
@@ -409,11 +444,97 @@ test('end-to-end: sub-agent rules, PR reminder overwriteResult, and detached act
     await waitFor(() => server.requests.length >= 3);
     assert.ok(server.requests[2].body.batch, 'expected direct batch send without a second probe');
 
-    // 7. Sub-agent PostToolUse and malformed stdin both exit 0 with `{}` and silent stderr.
+    // 7. Sub-agent PostToolUse exits 0 with `{}` (no PR reminder), reports sub-tagged activity to root's Desktop,
+    //    and malformed stdin exits 0 with `{}` and silent stderr.
     const subPost = await runHook(root, data, 'PostToolUse', toolCall('run_command', { CommandLine: 'gh pr create' }, prOut, { conversationId: SUB_CONV, rootConversationId: ROOT_CONV }));
     assert.deepEqual(subPost, { code: 0, stdout: '{}', stderr: '' });
+    await waitFor(() => server.requests.length >= 4);
+    const subSent = JSON.parse(server.requests[3].body.batch);
+    assert.equal(server.requests[3].body.session, digest);
+    assert.equal(server.requests[3].body.key, KEY);
+    assert.equal(subSent.signals[0].sub, true);
+    assert.equal(subSent.signals[0].agentId, SUB_CONV);
+
     const badJson = await runHook(root, data, 'PostToolUse', '{not valid json');
     assert.deepEqual(badJson, { code: 0, stdout: '{}', stderr: '' });
+  } finally {
+    await server.close();
+  }
+});
+
+test('end-to-end: PreToolUse in-flight, invoke_subagent launch, SessionStart fallback, and Stop completion', async () => {
+  const YES = { send: true, until: 1, retry_ms: 0 };
+  const server = await serverOf([YES, YES]);
+  const root = pluginAt(server.address);
+  const data = mkdtempSync(join(tmpdir(), 'octopad-ag-sub-e2e-'));
+  const FALLBACK_SUB = 'bbbbbbbb-1111-4222-8333-444444444444';
+  try {
+    await runHook(root, data, 'PostToolUse', toolCall('call_mcp_tool', { ServerName: 'octopad_octopad', ToolName: 'desktop', Arguments: { action: 'open' } }, LINK));
+    const digest = createHash('sha256').update(ROOT_CONV).digest('hex');
+
+    // 1. PreToolUse sends an in-flight signal (ms omitted) without blocking stdout.
+    const pre = await runHook(root, data, 'PreToolUse', toolCall('run_command', { CommandLine: 'npm test', toolSummary: 'Run suite' }, '', { hookEventName: 'PreToolUse' }));
+    assert.deepEqual(pre, { code: 0, stdout: '{}', stderr: '' });
+    await waitFor(() => server.requests.length >= 2);
+    const preBatch = JSON.parse(server.requests[1].body.batch);
+    assert.equal(preBatch.signals[0].tool, 'Bash');
+    assert.equal(preBatch.signals[0].ms, undefined);
+
+    // 2. PostToolUse on invoke_subagent persists Role/TypeName in root state and sends Agent launch signal.
+    const invokeRes = `Created the following subagent:\n{"conversationId": "${SUB_CONV}"}`;
+    const inv = await runHook(root, data, 'PostToolUse', toolCall('invoke_subagent', { Role: 'Adversarial Reviewer', TypeName: 'research', Prompt: 'Never leak this prompt' }, invokeRes));
+    assert.deepEqual(inv, { code: 0, stdout: '{}', stderr: '' });
+    await waitFor(() => server.requests.length >= 3);
+    const invBatch = JSON.parse(server.requests[2].body.batch);
+    assert.equal(invBatch.signals[0].id, `ag-sub-${SUB_CONV}`);
+    assert.equal(invBatch.signals[0].spawned, SUB_CONV);
+    assert.equal(invBatch.signals[0].input.description, 'Adversarial Reviewer');
+    assert.equal(invBatch.signals[0].input.subagent_type, 'research');
+    assert.ok(!JSON.stringify(invBatch).includes('Never leak this prompt'));
+
+    // 3. SessionStart for SUB_CONV injects rules and skips redundant fallback launch (already recorded).
+    const beforeKnownStart = server.requests.length;
+    const knownStart = await runHook(root, data, 'SessionStart', { hookEventName: 'SessionStart', conversationId: SUB_CONV, rootConversationId: ROOT_CONV });
+    assert.deepEqual(JSON.parse(knownStart.stdout), { injectSteps: [{ systemMessage: { systemMessage: SUBAGENT_START_TEXT } }] });
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(server.requests.length, beforeKnownStart);
+
+    // 4. SessionStart for an unrecorded sub-agent spawns a fallback launch under ag-sub-<convId>.
+    const fbStart = await runHook(root, data, 'SessionStart', { hookEventName: 'SessionStart', conversationId: FALLBACK_SUB, rootConversationId: ROOT_CONV });
+    assert.deepEqual(JSON.parse(fbStart.stdout), { injectSteps: [{ systemMessage: { systemMessage: SUBAGENT_START_TEXT } }] });
+    await waitFor(() => server.requests.length >= beforeKnownStart + 1);
+    const fbBatch = JSON.parse(server.requests[beforeKnownStart].body.batch);
+    assert.equal(fbBatch.signals[0].id, `ag-sub-${FALLBACK_SUB}`);
+    assert.equal(fbBatch.signals[0].spawned, FALLBACK_SUB);
+    assert.equal(fbBatch.signals[0].input.description, 'Sub-agent');
+
+    // 5. Stop inside SUB_CONV emits endedAt + endStatus using saved Role/TypeName from root state.
+    const beforeStop = server.requests.length;
+    const stopped = await runHook(root, data, 'Stop', { hookEventName: 'Stop', conversationId: SUB_CONV, rootConversationId: ROOT_CONV, terminationReason: 'COMPLETED' });
+    assert.deepEqual(stopped, { code: 0, stdout: '{}', stderr: '' });
+    await waitFor(() => server.requests.length >= beforeStop + 1);
+    const stopBatch = JSON.parse(server.requests[beforeStop].body.batch);
+    assert.equal(server.requests[beforeStop].body.session, digest);
+    assert.equal(stopBatch.signals[0].id, `ag-sub-${SUB_CONV}`);
+    assert.equal(stopBatch.signals[0].spawned, SUB_CONV);
+    assert.equal(stopBatch.signals[0].input.description, 'Adversarial Reviewer');
+    assert.equal(stopBatch.signals[0].endStatus, 'completed');
+    assert.equal(typeof stopBatch.signals[0].endedAt, 'number');
+
+    // 6. Stop with USER_CANCELED reports endStatus: 'stopped'.
+    const beforeCancel = server.requests.length;
+    const canceled = await runHook(root, data, 'Stop', { hookEventName: 'Stop', conversationId: FALLBACK_SUB, rootConversationId: ROOT_CONV, terminationReason: 'USER_CANCELED' });
+    assert.deepEqual(canceled, { code: 0, stdout: '{}', stderr: '' });
+    await waitFor(() => server.requests.length >= beforeCancel + 1);
+    assert.equal(JSON.parse(server.requests[beforeCancel].body.batch).signals[0].endStatus, 'stopped');
+
+    // 7. Main Stop sends nothing.
+    const beforeMainStop = server.requests.length;
+    const mainStop = await runHook(root, data, 'Stop', { hookEventName: 'Stop', conversationId: ROOT_CONV, rootConversationId: ROOT_CONV });
+    assert.deepEqual(mainStop, { code: 0, stdout: '{}', stderr: '' });
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(server.requests.length, beforeMainStop);
+    assert.equal(rootIdOf({ conversationId: SUB_CONV, rootConversationId: ROOT_CONV }), ROOT_CONV);
   } finally {
     await server.close();
   }

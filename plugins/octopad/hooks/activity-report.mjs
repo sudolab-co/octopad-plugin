@@ -71,7 +71,17 @@ export function conversationOf(folder, id) {
 export function readState(file) {
   try {
     const state = JSON.parse(readFileSync(file, 'utf8'))
-    return { oriented: state.oriented === true, key: typeof state.key === 'string' ? state.key : null, opening: typeof state.opening === 'string' ? state.opening : null, until: Number(state.until) || 0, next: Number(state.next) || 0 }
+    const subagents = state.subagents && typeof state.subagents === 'object' && !Array.isArray(state.subagents)
+      ? state.subagents
+      : undefined
+    return {
+      oriented: state.oriented === true,
+      key: typeof state.key === 'string' ? state.key : null,
+      opening: typeof state.opening === 'string' ? state.opening : null,
+      until: Number(state.until) || 0,
+      next: Number(state.next) || 0,
+      ...(subagents ? { subagents } : {}),
+    }
   } catch { return { oriented: false, key: null, opening: null, until: 0, next: 0 } }
 }
 

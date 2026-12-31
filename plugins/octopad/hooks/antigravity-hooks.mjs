@@ -2,18 +2,22 @@
 /**
  * The Octopad plugin's Antigravity hooks (`hooks.json`, at the plugin root):
  * 1. `SessionStart` inside a sub-agent (`conversationId !== rootConversationId`): injects Octopad's sub-agent rules
- *    once the root conversation has called the plugin's own Octopad server.
- * 2. `PostToolUse` on `run_command` in the main conversation: after a successful `gh pr create` in an oriented
+ *    once the root conversation has called the plugin's own Octopad server, and spawns a fallback sub-agent launch
+ *    report when the Desktop is active and `invoke_subagent` has not yet recorded the sub-agent.
+ * 2. `PreToolUse` on local tools (`run_command`, `write_file`, `edit_file`, `read_file`, `search_web`), in both the
+ *    main conversation and sub-agents: spawns a detached background worker reporting an in-flight signal (`ms` omitted)
+ *    without ever blocking the tool call.
+ * 3. `PostToolUse` on `run_command` in the main conversation: after a successful `gh pr create` in an oriented
  *    conversation, appends the non-blocking pull request reminder to the command's output (`overwriteResult`).
- * 3. `PostToolUse` on local tools in the main conversation (`run_command`, `write_file`, `edit_file`, `read_file`,
- *    `search_web`): spawns a detached background worker (never blocking on HTTP, never writing tool payloads to disk)
- *    that reports local actions to the person's Octopad Desktop through `POST /activity/antigravity`, masked, then cut,
- *    and classified by the Claude Code mod's own functions (`register.ts`, beside this file).
+ * 4. `PostToolUse` on `invoke_subagent` and local tools (`run_command`, `write_file`, `edit_file`, `read_file`,
+ *    `search_web`), in both main and sub-agents: spawns a detached background worker reporting completed actions and
+ *    sub-agent launches (only `Role`, `TypeName` and spawned `conversationId`, never `Prompt`) to `POST /activity/antigravity`.
+ * 5. `Stop` inside a sub-agent: spawns a detached background worker reporting the sub-agent's completion/cancellation.
  *
- * Activity reports go as the Codex hook's do (`activity-report.mjs`, beside this file): SHA-256 of the conversation id
- * plus the Desktop conversation key read from the answer to this plugin server's own `desktop` `open` call. Until a key
- * is read, no request is sent; before sending content, the worker asks with no content first and sends only while the
- * Desktop is open on Detailed mode.
+ * Activity reports go as the Codex hook's do (`activity-report.mjs`, beside this file): SHA-256 of the root
+ * conversation id plus the Desktop conversation key read from the answer to this plugin server's own `desktop` `open`
+ * call. Until a key is read, no request is sent; before sending content, the worker asks with no content first and
+ * sends only while the Desktop is open on Detailed mode.
  *
  * Always drains stdin, writes only valid Antigravity hook JSON on stdout (and nothing in background `send` mode),
  * prints nothing to stderr, and exits 0.
@@ -30,12 +34,15 @@ export { batchOf } from './activity-report.mjs'
 const FILES_MAX = 20
 const EDIT_MAX = 500
 const STDIN_MAX = 2 * 1024 * 1024
+const SUBAGENTS_MAX = 32
 
 const ACTIVITY_TOOLS = new Set(['run_command', 'write_file', 'edit_file', 'read_file', 'search_web'])
 const EXIT_ENVELOPE = /^Command exited with code (\d+)\.\r?\n(?:\r?\nCommand output:\r?\n)?/
 const READ_HEADER = /^(?:Showing lines|Partial read \(lines) (\d+)-(\d+) of (\d+)\b/
 const READ_META_JSON = /^\{"numLines":\d+,"startLine":\d+\}$/
 const PR_CREATE_CALL = /(?:^|[\s;&|(`])(?:[\w.~+-]*\/)*gh\s+pr\s+create\b/
+const UUID_EXACT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const SPAWNED_CONV_RE = /"conversationId"\s*:\s*"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/i
 
 export const PR_REMINDER = [
   'Octopad: if this pull request delivers work tracked in Octopad:',
@@ -212,34 +219,160 @@ export function isOwnOctopadCall(payload, expectedServer) {
   return typeof expectedServer === 'string' && expectedServer.length > 0 && args.ServerName === expectedServer
 }
 
+/** The root conversation id a payload belongs to (main's own id, or rootConversationId for a sub-agent). */
+export function rootIdOf(payload) {
+  if (isSubagent(payload)) return payload.rootConversationId
+  if (isMain(payload)) return payload.conversationId
+  return null
+}
+
+/** Extract the spawned sub-agent conversation UUID from an `invoke_subagent` result (string or object). */
+export function extractSpawnedId(result) {
+  if (result && typeof result === 'object' && typeof result.conversationId === 'string' && UUID_EXACT.test(result.conversationId)) {
+    return result.conversationId
+  }
+  if (typeof result === 'string') {
+    const m = SPAWNED_CONV_RE.exec(result)
+    if (m) return m[1]
+  }
+  return null
+}
+
+function trimMeta(value, max) {
+  if (typeof value !== 'string') return ''
+  const clean = value.replace(/\s+/g, ' ').trim()
+  return clean.length > max ? clean.slice(0, max) : clean
+}
+
+function rememberSubagent(file, convId, meta) {
+  const state = readState(file)
+  const next = { ...(state.subagents ?? {}) }
+  delete next[convId]
+  next[convId] = {
+    role: trimMeta(meta.role, 120),
+    typeName: trimMeta(meta.typeName, 60),
+    at: meta.at,
+  }
+  const keys = Object.keys(next)
+  while (keys.length > SUBAGENTS_MAX) delete next[keys.shift()]
+  mergeState(file, { subagents: next })
+}
+
 /**
- * What the background worker needs of a PostToolUse payload: each text whole, never cut here. What marks a secret
- * stands around it (its name, its quotes, its first letters), so the worker masks a text first and cuts it after, in
- * the mod's own order (`mask` in `register.ts`). A file read keeps only its line counts, so no file content is piped.
+ * What the background worker needs of a PreToolUse, PostToolUse or synthetic sub-agent lifecycle payload: each text
+ * whole, never cut here. What marks a secret stands around it (its name, its quotes, its first letters), so the worker
+ * masks a text first and cuts it after, in the mod's own order (`mask` in `register.ts`). A file read keeps only its
+ * line counts, and `invoke_subagent` keeps only `Role`, `TypeName` and the spawned `conversationId` (never `Prompt`).
  */
 export function forWorker(payload) {
-  const tc = payload?.toolCall
-  if (!tc || typeof tc !== 'object' || !ACTIVITY_TOOLS.has(tc.name)) return null
+  if (!payload || typeof payload !== 'object') return null
+  if (payload._agEvent === 'subagent_start' || payload._agEvent === 'subagent_stop') return payload
+  const tc = payload.toolCall
+  if (!tc || typeof tc !== 'object') return null
+  const event = payload.hookEventName === 'PreToolUse' ? 'PreToolUse' : 'PostToolUse'
+  if (tc.name === 'invoke_subagent') {
+    if (event !== 'PostToolUse') return null
+    const args = tc.args && typeof tc.args === 'object' ? tc.args : {}
+    const spawned = extractSpawnedId(payload.result)
+    if (!spawned && !payload.error) return null
+    return {
+      hookEventName: 'PostToolUse',
+      conversationId: payload.conversationId,
+      rootConversationId: payload.rootConversationId,
+      cwd: payload.cwd,
+      error: payload.error ? String(payload.error).slice(0, 200) : '',
+      spawned: spawned ?? undefined,
+      toolCall: {
+        id: tc.id,
+        name: 'invoke_subagent',
+        args: {
+          ...(typeof args.Role === 'string' ? { Role: args.Role } : {}),
+          ...(typeof args.TypeName === 'string' ? { TypeName: args.TypeName } : {}),
+        },
+      },
+    }
+  }
+  if (!ACTIVITY_TOOLS.has(tc.name)) return null
+  if (event === 'PreToolUse') return { ...payload, hookEventName: 'PreToolUse', result: '', error: '' }
   const result = tc.name === 'read_file' ? readMeta(payload.result, tc.args) : tc.name === 'run_command' ? payload.result : ''
   return { ...payload, hookEventName: 'PostToolUse', result }
 }
 
 /**
- * The signals of one Antigravity main-conversation PostToolUse call, in the mod's shape and tool names
- * (`Bash`, `Edit`, `Write`, `Read`, `WebSearch`); none for a sub-agent or any other tool. `mod` is `register.ts`.
+ * The signals of one Antigravity hook event (main or sub-agent `PreToolUse` / `PostToolUse`, `invoke_subagent` launch,
+ * or sub-agent `SessionStart` / `Stop`), in the mod's shape and tool names (`Bash`, `Edit`, `Write`, `Read`,
+ * `WebSearch`, `Agent`). `mod` is `register.ts`.
  */
 export function signalsOf(payload, mod, now) {
-  if (!payload || payload.hookEventName !== 'PostToolUse' || !isMain(payload)) return []
+  if (!payload || typeof payload !== 'object' || !rootIdOf(payload)) return []
+  mod.setFolders(payload.cwd, [process.env.HOME, process.env.USERPROFILE])
+
+  const buildAgent = (id, role, typeName, at, extra) => {
+    const e = {
+      tool: 'Agent',
+      description: trimMeta(role, 120) || 'Sub-agent',
+      ...(trimMeta(typeName, 60) ? { subagent_type: trimMeta(typeName, 60) } : {}),
+      run_in_background: true,
+    }
+    return {
+      id,
+      kind: 'agent',
+      tool: 'Agent',
+      at,
+      ms: 0,
+      input: mod.forCall(e, () => mod.inputOf(e)),
+      ...extra,
+    }
+  }
+
+  if (payload._agEvent === 'subagent_start') {
+    if (!isSubagent(payload)) return []
+    const convId = payload.conversationId
+    return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, now, {
+      spawned: convId,
+      output: '{"status":"async_launched"}',
+    })]
+  }
+
+  if (payload._agEvent === 'subagent_stop') {
+    if (!isSubagent(payload)) return []
+    const convId = payload.conversationId
+    const startedAt = typeof payload.startedAt === 'number' && Number.isFinite(payload.startedAt) ? payload.startedAt : now
+    const endStatus = payload.endStatus === 'failed' || payload.endStatus === 'stopped' ? payload.endStatus : 'completed'
+    return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, startedAt, {
+      spawned: convId,
+      output: '{"status":"async_launched"}',
+      endedAt: now,
+      endStatus,
+    })]
+  }
+
+  const event = payload.hookEventName
+  if (event !== 'PreToolUse' && event !== 'PostToolUse') return []
   const tc = payload.toolCall
   if (!tc || typeof tc !== 'object') return []
   const args = tc.args && typeof tc.args === 'object' ? tc.args : {}
+  const subFields = isSubagent(payload) ? { sub: true, agentId: payload.conversationId } : {}
   const id = typeof tc.id === 'string' && /^[A-Za-z0-9_-]{1,56}$/.test(tc.id)
     ? tc.id
     : `ag-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
-  mod.setFolders(payload.cwd, [process.env.HOME, process.env.USERPROFILE])
+
+  if (tc.name === 'invoke_subagent') {
+    if (event !== 'PostToolUse') return []
+    const spawned = (typeof payload.spawned === 'string' && UUID_EXACT.test(payload.spawned) ? payload.spawned : null)
+      ?? extractSpawnedId(payload.result)
+    if (!spawned && !payload.error) return []
+    return [buildAgent(spawned ? `ag-sub-${spawned}` : id, args.Role, args.TypeName, now, {
+      ...subFields,
+      ...(spawned ? { spawned } : {}),
+      ...(payload.error ? { failed: true } : { output: '{"status":"async_launched"}' }),
+    })]
+  }
+
+  const inFlight = event === 'PreToolUse'
   const build = (one, e, result) => {
-    const s = { ...one, at: now, ms: 0, input: mod.forCall(e, () => mod.inputOf(e)) }
-    if (result !== undefined && result !== '') {
+    const s = { ...one, ...subFields, at: now, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)) }
+    if (!inFlight && result !== undefined && result !== '') {
       try { const output = mod.forCall(e, () => mod.outputOf(mod.secretPrinted(e, result), e.tool)); if (output) s.output = output } catch { /* omit output */ }
     }
     return s
@@ -248,9 +381,9 @@ export function signalsOf(payload, mod, now) {
     const command = typeof args.CommandLine === 'string' ? args.CommandLine : ''
     if (!command) return []
     const e = { tool: 'Bash', command, ...(typeof args.toolSummary === 'string' && args.toolSummary ? { description: args.toolSummary } : {}) }
-    const { exitCode, body } = unwrapCommandResult(payload.result)
+    const { exitCode, body } = inFlight ? { exitCode: null, body: '' } : unwrapCommandResult(payload.result)
     const s = build({ id, kind: 'command', tool: 'Bash', command: mod.classify(command) }, e, body)
-    if (Boolean(payload.error) || (exitCode !== null && exitCode !== 0) || (s.command === 'check' && mod.checkFailed(mod.shellText(body)))) s.failed = true
+    if (!inFlight && (Boolean(payload.error) || (exitCode !== null && exitCode !== 0) || (s.command === 'check' && mod.checkFailed(mod.shellText(body))))) s.failed = true
     return [s]
   }
   if (tc.name === 'write_file') {
@@ -260,7 +393,7 @@ export function signalsOf(payload, mod, now) {
     const e = { tool: 'Write', file_path: filePath, content }
     const s = build({ id, kind: 'edit', tool: 'Write' }, e, undefined)
     s.lines = lineCount(content)
-    if (payload.error) s.failed = true
+    if (!inFlight && payload.error) s.failed = true
     return [s]
   }
   if (tc.name === 'edit_file') {
@@ -275,7 +408,7 @@ export function signalsOf(payload, mod, now) {
       // A long list of edits all fits in one batch: each masked text is cut to its ends, with the mark the server reads
       // as "not whole".
       if (listed) for (const key of ['old_string', 'new_string']) if (s.input[key].length > EDIT_MAX) s.input[key] = `${s.input[key].slice(0, EDIT_MAX / 2)}\n…\n${s.input[key].slice(-EDIT_MAX / 2)}`
-      if (payload.error) s.failed = true
+      if (!inFlight && payload.error) s.failed = true
       return s
     })
   }
@@ -290,9 +423,9 @@ export function signalsOf(payload, mod, now) {
       ...(start !== undefined ? { offset: start } : {}),
       ...(limit !== undefined ? { limit } : {}),
     }
-    const meta = typeof payload.result === 'string' && READ_META_JSON.test(payload.result) ? payload.result : readMeta(payload.result, args)
-    const s = { id, kind: 'read', tool: 'Read', at: now, ms: 0, input: mod.forCall(e, () => mod.inputOf(e)), ...(meta ? { output: meta } : {}) }
-    if (payload.error) s.failed = true
+    const meta = inFlight ? '' : (typeof payload.result === 'string' && READ_META_JSON.test(payload.result) ? payload.result : readMeta(payload.result, args))
+    const s = { id, kind: 'read', tool: 'Read', ...subFields, at: now, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)), ...(meta ? { output: meta } : {}) }
+    if (!inFlight && payload.error) s.failed = true
     return [s]
   }
   if (tc.name === 'search_web') {
@@ -300,7 +433,7 @@ export function signalsOf(payload, mod, now) {
     if (!query) return []
     const e = { tool: 'WebSearch', query }
     const s = build({ id, kind: 'web', tool: 'WebSearch' }, e, undefined)
-    if (payload.error) s.failed = true
+    if (!inFlight && payload.error) s.failed = true
     return [s]
   }
   return []
@@ -361,10 +494,11 @@ function spawnSender(payload) {
 }
 
 async function runBackgroundSend(payload, root) {
-  if (!canImportMod() || !isMain(payload)) return
+  const rootId = rootIdOf(payload)
+  if (!canImportMod() || !rootId) return
   const own = ownServer(root)
   const folder = stateFolder(own.pluginName, Date.now())
-  if (folder) await report(conversationOf(folder, payload.conversationId), own.address, (mod, now) => signalsOf(payload, mod, now))
+  if (folder) await report(conversationOf(folder, rootId), own.address, (mod, now) => signalsOf(payload, mod, now))
 }
 
 async function main() {
@@ -384,9 +518,20 @@ async function main() {
   if (mode === 'SessionStart') {
     if (isSubagent(payload)) {
       const own = ownServer(root)
-      const folder = stateFolder(own.pluginName, Date.now())
+      const now = Date.now()
+      const folder = stateFolder(own.pluginName, now)
       if (folder) {
         const state = readState(conversationOf(folder, payload.rootConversationId).file)
+        if (state.key && now >= state.next && canImportMod() && !state.subagents?.[payload.conversationId]) {
+          spawnSender({
+            _agEvent: 'subagent_start',
+            conversationId: payload.conversationId,
+            rootConversationId: payload.rootConversationId,
+            cwd: payload.cwd,
+            role: 'Sub-agent',
+            typeName: '',
+          })
+        }
         if (state.oriented) {
           process.stdout.write(JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: SUBAGENT_START_TEXT } }] }))
           return
@@ -397,8 +542,27 @@ async function main() {
     return
   }
 
+  if (mode === 'PreToolUse') {
+    const rootId = rootIdOf(payload)
+    if (rootId) {
+      const own = ownServer(root)
+      const now = Date.now()
+      const folder = stateFolder(own.pluginName, now)
+      if (folder) {
+        const state = readState(conversationOf(folder, rootId).file)
+        if (state.key && now >= state.next && canImportMod()) {
+          const reported = forWorker({ ...payload, hookEventName: 'PreToolUse' })
+          if (reported) spawnSender(reported)
+        }
+      }
+    }
+    process.stdout.write('{}')
+    return
+  }
+
   if (mode === 'PostToolUse') {
-    if (!isMain(payload)) {
+    const rootId = rootIdOf(payload)
+    if (!rootId) {
       process.stdout.write('{}')
       return
     }
@@ -409,9 +573,9 @@ async function main() {
       process.stdout.write('{}')
       return
     }
-    const { file } = conversationOf(folder, payload.conversationId)
+    const { file } = conversationOf(folder, rootId)
 
-    if (payload.toolCall?.name === 'call_mcp_tool') {
+    if (isMain(payload) && payload.toolCall?.name === 'call_mcp_tool') {
       if (isOwnOctopadCall(payload, own.serverName)) {
         const key = keyOf(payload, own.serverName)
         if (key) keepKey(file, key)
@@ -424,16 +588,55 @@ async function main() {
     const state = readState(file)
     let output = '{}'
 
-    if (payload.toolCall?.name === 'run_command' && state.oriented && invokesPrCreate(payload.toolCall?.args?.CommandLine) && commandSucceeded(payload)) {
+    if (isMain(payload) && payload.toolCall?.name === 'run_command' && state.oriented && invokesPrCreate(payload.toolCall?.args?.CommandLine) && commandSucceeded(payload)) {
       output = JSON.stringify({ overwriteResult: `${payload.result}\n\n${PR_REMINDER}` })
     }
 
+    if (payload.toolCall?.name === 'invoke_subagent' && !payload.error) {
+      const spawned = extractSpawnedId(payload.result)
+      if (spawned && (state.oriented || state.key)) {
+        const args = payload.toolCall.args && typeof payload.toolCall.args === 'object' ? payload.toolCall.args : {}
+        rememberSubagent(file, spawned, { role: args.Role, typeName: args.TypeName, at: now })
+      }
+    }
+
     if (state.key && now >= state.next && canImportMod()) {
-      const reported = forWorker(payload)
+      const reported = forWorker({ ...payload, hookEventName: 'PostToolUse' })
       if (reported) spawnSender(reported)
     }
 
     process.stdout.write(output)
+    return
+  }
+
+  if (mode === 'Stop') {
+    if (isSubagent(payload)) {
+      const own = ownServer(root)
+      const now = Date.now()
+      const folder = stateFolder(own.pluginName, now)
+      if (folder) {
+        const state = readState(conversationOf(folder, payload.rootConversationId).file)
+        if (state.key && now >= state.next && canImportMod()) {
+          const saved = state.subagents?.[payload.conversationId]
+          const endStatus = payload.error
+            ? 'failed'
+            : payload.terminationReason === 'USER_CANCELED'
+              ? 'stopped'
+              : 'completed'
+          spawnSender({
+            _agEvent: 'subagent_stop',
+            conversationId: payload.conversationId,
+            rootConversationId: payload.rootConversationId,
+            cwd: payload.cwd,
+            role: saved?.role || 'Sub-agent',
+            typeName: saved?.typeName || '',
+            startedAt: saved?.at ?? now,
+            endStatus,
+          })
+        }
+      }
+    }
+    process.stdout.write('{}')
     return
   }
 
