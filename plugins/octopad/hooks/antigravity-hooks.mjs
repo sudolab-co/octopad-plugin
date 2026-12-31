@@ -299,9 +299,9 @@ export function forWorker(payload) {
  * or sub-agent `SessionStart` / `Stop`), in the mod's shape and tool names (`Bash`, `Edit`, `Write`, `Read`,
  * `WebSearch`, `Agent`). `mod` is `register.ts`.
  */
-export function signalsOf(payload, mod, now) {
+export function signalsOf(payload, mod, clockNow) {
   if (!payload || typeof payload !== 'object' || !rootIdOf(payload)) return []
-  const atNow = typeof payload._agAt === 'number' && Number.isFinite(payload._agAt) ? payload._agAt : now
+  const now = typeof payload._agAt === 'number' && Number.isFinite(payload._agAt) ? payload._agAt : clockNow
   mod.setFolders(payload.cwd, [process.env.HOME, process.env.USERPROFILE])
 
   const buildAgent = (id, role, typeName, at, extra) => {
@@ -335,7 +335,7 @@ export function signalsOf(payload, mod, now) {
   if (payload._agEvent === 'subagent_start') {
     if (!isSubagent(payload)) return []
     const convId = payload.conversationId
-    return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, atNow, {
+    return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, now, {
       spawned: convId,
       output: '{"status":"async_launched"}',
     })]
@@ -344,12 +344,12 @@ export function signalsOf(payload, mod, now) {
   if (payload._agEvent === 'subagent_stop') {
     if (!isSubagent(payload)) return []
     const convId = payload.conversationId
-    const startedAt = typeof payload.startedAt === 'number' && Number.isFinite(payload.startedAt) ? payload.startedAt : atNow
+    const startedAt = typeof payload.startedAt === 'number' && Number.isFinite(payload.startedAt) ? payload.startedAt : now
     const endStatus = payload.endStatus === 'failed' || payload.endStatus === 'stopped' ? payload.endStatus : 'completed'
     return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, startedAt, {
       spawned: convId,
       output: '{"status":"async_launched"}',
-      endedAt: Math.max(startedAt, atNow),
+      endedAt: Math.max(startedAt, now),
       endStatus,
     })]
   }
@@ -362,14 +362,14 @@ export function signalsOf(payload, mod, now) {
   const subFields = isSubagent(payload) ? { sub: true, agentId: payload.conversationId } : {}
   const id = typeof tc.id === 'string' && /^[A-Za-z0-9_-]{1,56}$/.test(tc.id)
     ? tc.id
-    : `ag-${atNow.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+    : `ag-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
   if (tc.name === 'invoke_subagent') {
     if (event !== 'PostToolUse') return []
     const spawned = (typeof payload.spawned === 'string' && UUID_EXACT.test(payload.spawned) ? payload.spawned : null)
       ?? extractSpawnedId(payload.result)
     if (!spawned && !payload.error) return []
-    return [buildAgent(spawned ? `ag-sub-${spawned}` : id, args.Role, args.TypeName, atNow, {
+    return [buildAgent(spawned ? `ag-sub-${spawned}` : id, args.Role, args.TypeName, now, {
       ...subFields,
       ...(spawned ? { spawned } : {}),
       ...(payload.error ? { failed: true } : { output: '{"status":"async_launched"}' }),
@@ -379,7 +379,7 @@ export function signalsOf(payload, mod, now) {
   const inFlight = event === 'PreToolUse'
   if (inFlight && !PRE_ACTIVITY_TOOLS.has(tc.name)) return []
   const build = (one, e, result) => {
-    const s = { ...one, ...subFields, at: atNow, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)) }
+    const s = { ...one, ...subFields, at: now, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)) }
     if (!inFlight && result !== undefined && result !== '') {
       try { const output = mod.forCall(e, () => mod.outputOf(mod.secretPrinted(e, result), e.tool)); if (output) s.output = output } catch { /* omit output */ }
     }
@@ -432,7 +432,7 @@ export function signalsOf(payload, mod, now) {
       ...(limit !== undefined ? { limit } : {}),
     }
     const meta = inFlight ? '' : (typeof payload.result === 'string' && READ_META_JSON.test(payload.result) ? payload.result : readMeta(payload.result, args))
-    const s = { id, kind: 'read', tool: 'Read', ...subFields, at: atNow, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)), ...(meta ? { output: meta } : {}) }
+    const s = { id, kind: 'read', tool: 'Read', ...subFields, at: now, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)), ...(meta ? { output: meta } : {}) }
     if (!inFlight && payload.error) s.failed = true
     return [s]
   }
