@@ -9,7 +9,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^(run_command|write_file|edit_file|read_file|search_web)$",
+        "matcher": "^(run_command|search_web)$",
         "hooks": [
           {
             "type": "command",

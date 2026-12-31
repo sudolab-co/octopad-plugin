@@ -85,14 +85,33 @@ export function readState(file) {
   } catch { return { oriented: false, key: null, opening: null, until: 0, next: 0 } }
 }
 
+const SUBAGENTS_MAX = 32
+
 /** Writes what `patch` names over the state read now, and keeps the rest; `oriented` never goes back. With `opening`, it
- *  writes only while that opening is still the last one. */
+ *  writes only while that opening is still the last one. `subagents` merges per-id so parallel launches never clobber. */
 export function mergeState(file, patch, opening) {
   const kept = readState(file)
   if (opening !== undefined && kept.opening !== opening) return
+  let mergedSubagents = kept.subagents
+  if (patch.subagents && typeof patch.subagents === 'object' && !Array.isArray(patch.subagents)) {
+    const next = { ...(kept.subagents ?? {}) }
+    for (const [id, entry] of Object.entries(patch.subagents)) {
+      delete next[id]
+      next[id] = entry
+    }
+    const keys = Object.keys(next)
+    while (keys.length > SUBAGENTS_MAX) delete next[keys.shift()]
+    mergedSubagents = next
+  }
+  const nextState = {
+    ...kept,
+    ...patch,
+    oriented: kept.oriented || patch.oriented === true,
+    ...(mergedSubagents ? { subagents: mergedSubagents } : {}),
+  }
   const part = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`
   // `wx`: never through a file or a link someone left at that name.
-  writeFileSync(part, JSON.stringify({ ...kept, ...patch, oriented: kept.oriented || patch.oriented === true }), { mode: 0o600, flag: 'wx' })
+  writeFileSync(part, JSON.stringify(nextState), { mode: 0o600, flag: 'wx' })
   try { renameSync(part, file) } catch (error) {
     try { unlinkSync(part) } catch { /* already gone */ }
     throw error

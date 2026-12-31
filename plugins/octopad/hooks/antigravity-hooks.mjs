@@ -34,9 +34,10 @@ export { batchOf } from './activity-report.mjs'
 const FILES_MAX = 20
 const EDIT_MAX = 500
 const STDIN_MAX = 2 * 1024 * 1024
-const SUBAGENTS_MAX = 32
 
 const ACTIVITY_TOOLS = new Set(['run_command', 'write_file', 'edit_file', 'read_file', 'search_web'])
+/** Long-running tools that benefit from an in-flight `PreToolUse` signal without doubling HTTP calls on fast disk bursts. */
+const PRE_ACTIVITY_TOOLS = new Set(['run_command', 'search_web'])
 const EXIT_ENVELOPE = /^Command exited with code (\d+)\.\r?\n(?:\r?\nCommand output:\r?\n)?/
 const READ_HEADER = /^(?:Showing lines|Partial read \(lines) (\d+)-(\d+) of (\d+)\b/
 const READ_META_JSON = /^\{"numLines":\d+,"startLine":\d+\}$/
@@ -244,18 +245,9 @@ function trimMeta(value, max) {
   return clean.length > max ? clean.slice(0, max) : clean
 }
 
-function rememberSubagent(file, convId, meta) {
-  const state = readState(file)
-  const next = { ...(state.subagents ?? {}) }
-  delete next[convId]
-  next[convId] = {
-    role: trimMeta(meta.role, 120),
-    typeName: trimMeta(meta.typeName, 60),
-    at: meta.at,
-  }
-  const keys = Object.keys(next)
-  while (keys.length > SUBAGENTS_MAX) delete next[keys.shift()]
-  mergeState(file, { subagents: next })
+function rememberSubagent(file, convId, at) {
+  // Persist only the launch timestamp (no Role/TypeName prose on disk); the server keeps the masked Role in relay.ring.
+  mergeState(file, { subagents: { [convId]: { at } } })
 }
 
 /**
@@ -282,6 +274,7 @@ export function forWorker(payload) {
       cwd: payload.cwd,
       error: payload.error ? String(payload.error).slice(0, 200) : '',
       spawned: spawned ?? undefined,
+      ...(typeof payload._agAt === 'number' && Number.isFinite(payload._agAt) ? { _agAt: payload._agAt } : {}),
       toolCall: {
         id: tc.id,
         name: 'invoke_subagent',
@@ -292,8 +285,11 @@ export function forWorker(payload) {
       },
     }
   }
+  if (event === 'PreToolUse') {
+    if (!PRE_ACTIVITY_TOOLS.has(tc.name)) return null
+    return { ...payload, hookEventName: 'PreToolUse', result: '', error: '' }
+  }
   if (!ACTIVITY_TOOLS.has(tc.name)) return null
-  if (event === 'PreToolUse') return { ...payload, hookEventName: 'PreToolUse', result: '', error: '' }
   const result = tc.name === 'read_file' ? readMeta(payload.result, tc.args) : tc.name === 'run_command' ? payload.result : ''
   return { ...payload, hookEventName: 'PostToolUse', result }
 }
@@ -305,22 +301,33 @@ export function forWorker(payload) {
  */
 export function signalsOf(payload, mod, now) {
   if (!payload || typeof payload !== 'object' || !rootIdOf(payload)) return []
+  const atNow = typeof payload._agAt === 'number' && Number.isFinite(payload._agAt) ? payload._agAt : now
   mod.setFolders(payload.cwd, [process.env.HOME, process.env.USERPROFILE])
 
   const buildAgent = (id, role, typeName, at, extra) => {
+    // Mask full raw Role/TypeName FIRST, then truncate after masking so a secret crossing the cut boundary never leaks.
+    const rawRole = typeof role === 'string' && role.trim() ? role : 'Sub-agent'
+    const rawType = typeof typeName === 'string' && typeName.trim() ? typeName : ''
     const e = {
       tool: 'Agent',
-      description: trimMeta(role, 120) || 'Sub-agent',
-      ...(trimMeta(typeName, 60) ? { subagent_type: trimMeta(typeName, 60) } : {}),
+      description: rawRole,
+      ...(rawType ? { subagent_type: rawType } : {}),
       run_in_background: true,
     }
+    const masked = mod.forCall(e, () => mod.inputOf(e))
+    const description = trimMeta(masked.description, 120) || 'Sub-agent'
+    const subagentType = trimMeta(masked.subagent_type, 60)
     return {
       id,
       kind: 'agent',
       tool: 'Agent',
       at,
       ms: 0,
-      input: mod.forCall(e, () => mod.inputOf(e)),
+      input: {
+        ...masked,
+        description,
+        ...(subagentType ? { subagent_type: subagentType } : {}),
+      },
       ...extra,
     }
   }
@@ -328,7 +335,7 @@ export function signalsOf(payload, mod, now) {
   if (payload._agEvent === 'subagent_start') {
     if (!isSubagent(payload)) return []
     const convId = payload.conversationId
-    return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, now, {
+    return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, atNow, {
       spawned: convId,
       output: '{"status":"async_launched"}',
     })]
@@ -337,12 +344,12 @@ export function signalsOf(payload, mod, now) {
   if (payload._agEvent === 'subagent_stop') {
     if (!isSubagent(payload)) return []
     const convId = payload.conversationId
-    const startedAt = typeof payload.startedAt === 'number' && Number.isFinite(payload.startedAt) ? payload.startedAt : now
+    const startedAt = typeof payload.startedAt === 'number' && Number.isFinite(payload.startedAt) ? payload.startedAt : atNow
     const endStatus = payload.endStatus === 'failed' || payload.endStatus === 'stopped' ? payload.endStatus : 'completed'
     return [buildAgent(`ag-sub-${convId}`, payload.role, payload.typeName, startedAt, {
       spawned: convId,
       output: '{"status":"async_launched"}',
-      endedAt: now,
+      endedAt: Math.max(startedAt, atNow),
       endStatus,
     })]
   }
@@ -355,14 +362,14 @@ export function signalsOf(payload, mod, now) {
   const subFields = isSubagent(payload) ? { sub: true, agentId: payload.conversationId } : {}
   const id = typeof tc.id === 'string' && /^[A-Za-z0-9_-]{1,56}$/.test(tc.id)
     ? tc.id
-    : `ag-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+    : `ag-${atNow.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
   if (tc.name === 'invoke_subagent') {
     if (event !== 'PostToolUse') return []
     const spawned = (typeof payload.spawned === 'string' && UUID_EXACT.test(payload.spawned) ? payload.spawned : null)
       ?? extractSpawnedId(payload.result)
     if (!spawned && !payload.error) return []
-    return [buildAgent(spawned ? `ag-sub-${spawned}` : id, args.Role, args.TypeName, now, {
+    return [buildAgent(spawned ? `ag-sub-${spawned}` : id, args.Role, args.TypeName, atNow, {
       ...subFields,
       ...(spawned ? { spawned } : {}),
       ...(payload.error ? { failed: true } : { output: '{"status":"async_launched"}' }),
@@ -370,8 +377,9 @@ export function signalsOf(payload, mod, now) {
   }
 
   const inFlight = event === 'PreToolUse'
+  if (inFlight && !PRE_ACTIVITY_TOOLS.has(tc.name)) return []
   const build = (one, e, result) => {
-    const s = { ...one, ...subFields, at: now, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)) }
+    const s = { ...one, ...subFields, at: atNow, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)) }
     if (!inFlight && result !== undefined && result !== '') {
       try { const output = mod.forCall(e, () => mod.outputOf(mod.secretPrinted(e, result), e.tool)); if (output) s.output = output } catch { /* omit output */ }
     }
@@ -424,7 +432,7 @@ export function signalsOf(payload, mod, now) {
       ...(limit !== undefined ? { limit } : {}),
     }
     const meta = inFlight ? '' : (typeof payload.result === 'string' && READ_META_JSON.test(payload.result) ? payload.result : readMeta(payload.result, args))
-    const s = { id, kind: 'read', tool: 'Read', ...subFields, at: now, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)), ...(meta ? { output: meta } : {}) }
+    const s = { id, kind: 'read', tool: 'Read', ...subFields, at: atNow, ...(inFlight ? {} : { ms: 0 }), input: mod.forCall(e, () => mod.inputOf(e)), ...(meta ? { output: meta } : {}) }
     if (!inFlight && payload.error) s.failed = true
     return [s]
   }
@@ -525,6 +533,7 @@ async function main() {
         if (state.key && now >= state.next && canImportMod() && !state.subagents?.[payload.conversationId]) {
           spawnSender({
             _agEvent: 'subagent_start',
+            _agAt: now,
             conversationId: payload.conversationId,
             rootConversationId: payload.rootConversationId,
             cwd: payload.cwd,
@@ -551,7 +560,7 @@ async function main() {
       if (folder) {
         const state = readState(conversationOf(folder, rootId).file)
         if (state.key && now >= state.next && canImportMod()) {
-          const reported = forWorker({ ...payload, hookEventName: 'PreToolUse' })
+          const reported = forWorker({ ...payload, hookEventName: 'PreToolUse', _agAt: now })
           if (reported) spawnSender(reported)
         }
       }
@@ -592,16 +601,13 @@ async function main() {
       output = JSON.stringify({ overwriteResult: `${payload.result}\n\n${PR_REMINDER}` })
     }
 
-    if (payload.toolCall?.name === 'invoke_subagent' && !payload.error) {
+    if (payload.toolCall?.name === 'invoke_subagent' && !payload.error && state.key) {
       const spawned = extractSpawnedId(payload.result)
-      if (spawned && (state.oriented || state.key)) {
-        const args = payload.toolCall.args && typeof payload.toolCall.args === 'object' ? payload.toolCall.args : {}
-        rememberSubagent(file, spawned, { role: args.Role, typeName: args.TypeName, at: now })
-      }
+      if (spawned) rememberSubagent(file, spawned, now)
     }
 
     if (state.key && now >= state.next && canImportMod()) {
-      const reported = forWorker({ ...payload, hookEventName: 'PostToolUse' })
+      const reported = forWorker({ ...payload, hookEventName: 'PostToolUse', _agAt: now })
       if (reported) spawnSender(reported)
     }
 
@@ -625,12 +631,13 @@ async function main() {
               : 'completed'
           spawnSender({
             _agEvent: 'subagent_stop',
+            _agAt: now,
             conversationId: payload.conversationId,
             rootConversationId: payload.rootConversationId,
             cwd: payload.cwd,
-            role: saved?.role || 'Sub-agent',
-            typeName: saved?.typeName || '',
-            startedAt: saved?.at ?? now,
+            role: 'Sub-agent',
+            typeName: '',
+            startedAt: typeof saved?.at === 'number' ? saved.at : now,
             endStatus,
           })
         }
