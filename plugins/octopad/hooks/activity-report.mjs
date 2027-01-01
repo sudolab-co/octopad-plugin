@@ -71,51 +71,51 @@ export function conversationOf(folder, id) {
 export function readState(file) {
   try {
     const state = JSON.parse(readFileSync(file, 'utf8'))
-    const subagents = state.subagents && typeof state.subagents === 'object' && !Array.isArray(state.subagents)
-      ? state.subagents
-      : undefined
-    return {
-      oriented: state.oriented === true,
-      key: typeof state.key === 'string' ? state.key : null,
-      opening: typeof state.opening === 'string' ? state.opening : null,
-      until: Number(state.until) || 0,
-      next: Number(state.next) || 0,
-      ...(subagents ? { subagents } : {}),
-    }
+    return { oriented: state.oriented === true, key: typeof state.key === 'string' ? state.key : null, opening: typeof state.opening === 'string' ? state.opening : null, until: Number(state.until) || 0, next: Number(state.next) || 0 }
   } catch { return { oriented: false, key: null, opening: null, until: 0, next: 0 } }
 }
 
-const SUBAGENTS_MAX = 32
+/** Puts `part` in place of `file`. Windows refuses it while another run reads or replaces `file`, for a moment only. */
+function replaceFile(part, file) {
+  for (let left = 10; ; left--) {
+    try { return renameSync(part, file) } catch (error) {
+      if (left === 0 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) {
+        try { unlinkSync(part) } catch { /* already gone */ }
+        throw error
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5 + Math.random() * 20)
+    }
+  }
+}
 
 /** Writes what `patch` names over the state read now, and keeps the rest; `oriented` never goes back. With `opening`, it
- *  writes only while that opening is still the last one. `subagents` merges per-id so parallel launches never clobber. */
+ *  writes only while that opening is still the last one. */
 export function mergeState(file, patch, opening) {
   const kept = readState(file)
   if (opening !== undefined && kept.opening !== opening) return
-  let mergedSubagents = kept.subagents
-  if (patch.subagents && typeof patch.subagents === 'object' && !Array.isArray(patch.subagents)) {
-    const next = { ...(kept.subagents ?? {}) }
-    for (const [id, entry] of Object.entries(patch.subagents)) {
-      delete next[id]
-      next[id] = entry
-    }
-    const keys = Object.keys(next)
-    while (keys.length > SUBAGENTS_MAX) delete next[keys.shift()]
-    mergedSubagents = next
-  }
-  const nextState = {
-    ...kept,
-    ...patch,
-    oriented: kept.oriented || patch.oriented === true,
-    ...(mergedSubagents ? { subagents: mergedSubagents } : {}),
-  }
   const part = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`
   // `wx`: never through a file or a link someone left at that name.
-  writeFileSync(part, JSON.stringify(nextState), { mode: 0o600, flag: 'wx' })
-  try { renameSync(part, file) } catch (error) {
-    try { unlinkSync(part) } catch { /* already gone */ }
-    throw error
-  }
+  writeFileSync(part, JSON.stringify({ ...kept, ...patch, oriented: kept.oriented || patch.oriented === true }), { mode: 0o600, flag: 'wx' })
+  replaceFile(part, file)
+}
+
+/** A sub-agent's own file, beside its conversation's: several start at once, and none may erase another's. It holds
+ *  only when the sub-agent was first seen, and its name holds a digest of the sub-agent's id, not the id. */
+function subagentFile(file, id) {
+  return file.replace(/\.json$/, `.sub-${createHash('sha256').update(id).digest('hex').slice(0, 32)}.json`)
+}
+
+/** Keeps when a sub-agent was first seen; a later call changes nothing. */
+export function rememberSubagent(file, id, at) {
+  try { writeFileSync(subagentFile(file, id), JSON.stringify({ at }), { mode: 0o600, flag: 'wx' }) } catch { /* already kept */ }
+}
+
+/** When a sub-agent was first seen; null when no launch was kept. */
+export function subagentSince(file, id) {
+  try {
+    const { at } = JSON.parse(readFileSync(subagentFile(file, id), 'utf8'))
+    return Number.isFinite(at) ? at : null
+  } catch { return null }
 }
 
 /** The AI opened the Desktop: keeps its key, and forgets the last answer, so the next call asks again. */
@@ -138,18 +138,30 @@ async function ask(address, body) {
 /**
  * Reports one tool call. Nothing goes before the conversation has a key, nor while a no lasts; with no yes in hand, it
  * first asks with no content. `signalsOf(mod, now)` gives the call's signals, built only after a yes; `mod` is
- * `register.ts`.
+ * `register.ts`. With `patience`, for what no later call says again (a sub-agent's end), it waits a no out and tries
+ * again for that many milliseconds.
  */
-export async function report({ session, file }, address, signalsOf) {
-  const now = Date.now()
-  const { key, opening, until, next } = readState(file)
-  if (!key || now < next) return
-  const send = async (content) => {
-    const answer = await ask(address, { session, key, ...content })
-    mergeState(file, answer, opening)
-    return answer.until > 0
+export async function report({ session, file }, address, signalsOf, patience = 0) {
+  const deadline = Date.now() + patience
+  for (;;) {
+    const now = Date.now()
+    const { key, opening, until, next } = readState(file)
+    if (!key) return
+    let wait = next
+    if (now >= next) {
+      const send = async (content) => {
+        const answer = await ask(address, { session, key, ...content })
+        // An answer that could not be kept is asked again by the next call; what this one reports still goes.
+        try { mergeState(file, answer, opening) } catch { /* another run held the file */ }
+        wait = answer.next
+        return answer.until > 0
+      }
+      if (now < until || await send({})) {
+        const batch = batchOf(signalsOf(await import('./register.ts'), now))
+        if (!batch || await send({ batch })) return
+      }
+    }
+    if (wait > deadline) return
+    await new Promise((resolve) => setTimeout(resolve, Math.max(wait - Date.now(), 0) + 10))
   }
-  if (now >= until && !await send({})) return
-  const batch = batchOf(signalsOf(await import('./register.ts'), now))
-  if (batch) await send({ batch })
 }

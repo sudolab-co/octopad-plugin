@@ -4,15 +4,16 @@
  * 1. `SessionStart` inside a sub-agent (`conversationId !== rootConversationId`): injects Octopad's sub-agent rules
  *    once the root conversation has called the plugin's own Octopad server, and spawns a fallback sub-agent launch
  *    report when the Desktop is active and `invoke_subagent` has not yet recorded the sub-agent.
- * 2. `PreToolUse` on local tools (`run_command`, `write_file`, `edit_file`, `read_file`, `search_web`), in both the
- *    main conversation and sub-agents: spawns a detached background worker reporting an in-flight signal (`ms` omitted)
+ * 2. `PreToolUse` on the two tools that can run long (`run_command`, `search_web`), in both the main conversation and
+ *    sub-agents: spawns a detached background worker reporting an in-flight signal (`ms` omitted)
  *    without ever blocking the tool call.
  * 3. `PostToolUse` on `run_command` in the main conversation: after a successful `gh pr create` in an oriented
  *    conversation, appends the non-blocking pull request reminder to the command's output (`overwriteResult`).
  * 4. `PostToolUse` on `invoke_subagent` and local tools (`run_command`, `write_file`, `edit_file`, `read_file`,
  *    `search_web`), in both main and sub-agents: spawns a detached background worker reporting completed actions and
  *    sub-agent launches (only `Role`, `TypeName` and spawned `conversationId`, never `Prompt`) to `POST /activity/antigravity`.
- * 5. `Stop` inside a sub-agent: spawns a detached background worker reporting the sub-agent's completion/cancellation.
+ * 5. `Stop` inside a sub-agent that has nothing left running: spawns a detached background worker reporting how the
+ *    sub-agent ended. No later call says it again, so that worker waits out a server's no, for END_PATIENCE_MS.
  *
  * Activity reports go as the Codex hook's do (`activity-report.mjs`, beside this file): SHA-256 of the root
  * conversation id plus the Desktop conversation key read from the answer to this plugin server's own `desktop` `open`
@@ -27,13 +28,15 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { canImportMod, conversationOf, keepKey, linkKey, mergeState, privateFolder, readState, report } from './activity-report.mjs'
+import { canImportMod, conversationOf, keepKey, linkKey, mergeState, privateFolder, readState, rememberSubagent, report, subagentSince } from './activity-report.mjs'
 
 export { batchOf } from './activity-report.mjs'
 
 const FILES_MAX = 20
 const EDIT_MAX = 500
 const STDIN_MAX = 2 * 1024 * 1024
+/** How long a sub-agent's end waits for the server to take it: three of its shortest noes. */
+const END_PATIENCE_MS = 100_000
 
 const ACTIVITY_TOOLS = new Set(['run_command', 'write_file', 'edit_file', 'read_file', 'search_web'])
 /** Long-running tools that benefit from an in-flight `PreToolUse` signal without doubling HTTP calls on fast disk bursts. */
@@ -245,9 +248,14 @@ function trimMeta(value, max) {
   return clean.length > max ? clean.slice(0, max) : clean
 }
 
-function rememberSubagent(file, convId, at) {
-  // Persist only the launch timestamp (no Role/TypeName prose on disk); the server keeps the masked Role in relay.ring.
-  mergeState(file, { subagents: { [convId]: { at } } })
+/** How a sub-agent's `Stop` says it ended: `failed`, `stopped` or `completed`. Null while it still has work running. */
+export function endOf(payload) {
+  if (payload?.fullyIdle === false) return null
+  const reason = typeof payload?.terminationReason === 'string' ? payload.terminationReason.toUpperCase() : ''
+  if (payload?.error || reason.includes('ERROR')) return 'failed'
+  // `USER_CANCELED`, and the limits `MAX_INVOCATIONS` and `MAX_TOKEN_BUDGET_EXCEEDED`.
+  if (reason.includes('CANCEL') || reason.includes('MAX_')) return 'stopped'
+  return 'completed'
 }
 
 /**
@@ -506,7 +514,7 @@ async function runBackgroundSend(payload, root) {
   if (!canImportMod() || !rootId) return
   const own = ownServer(root)
   const folder = stateFolder(own.pluginName, Date.now())
-  if (folder) await report(conversationOf(folder, rootId), own.address, (mod, now) => signalsOf(payload, mod, now))
+  if (folder) await report(conversationOf(folder, rootId), own.address, (mod, now) => signalsOf(payload, mod, now), payload._agEvent === 'subagent_stop' ? END_PATIENCE_MS : 0)
 }
 
 async function main() {
@@ -529,9 +537,10 @@ async function main() {
       const now = Date.now()
       const folder = stateFolder(own.pluginName, now)
       if (folder) {
-        const state = readState(conversationOf(folder, payload.rootConversationId).file)
-        if (state.key && now >= state.next && canImportMod() && !state.subagents?.[payload.conversationId]) {
-          spawnSender({
+        const { file } = conversationOf(folder, payload.rootConversationId)
+        const state = readState(file)
+        if (state.key && canImportMod() && subagentSince(file, payload.conversationId) === null) {
+          if (now >= state.next) spawnSender({
             _agEvent: 'subagent_start',
             _agAt: now,
             conversationId: payload.conversationId,
@@ -540,6 +549,7 @@ async function main() {
             role: 'Sub-agent',
             typeName: '',
           })
+          rememberSubagent(file, payload.conversationId, now)
         }
         if (state.oriented) {
           process.stdout.write(JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: SUBAGENT_START_TEXT } }] }))
@@ -601,14 +611,14 @@ async function main() {
       output = JSON.stringify({ overwriteResult: `${payload.result}\n\n${PR_REMINDER}` })
     }
 
-    if (payload.toolCall?.name === 'invoke_subagent' && !payload.error && state.key) {
-      const spawned = extractSpawnedId(payload.result)
-      if (spawned) rememberSubagent(file, spawned, now)
-    }
-
     if (state.key && now >= state.next && canImportMod()) {
       const reported = forWorker({ ...payload, hookEventName: 'PostToolUse', _agAt: now })
       if (reported) spawnSender(reported)
+    }
+
+    if (payload.toolCall?.name === 'invoke_subagent' && !payload.error && state.key) {
+      const spawned = extractSpawnedId(payload.result)
+      if (spawned) rememberSubagent(file, spawned, now)
     }
 
     process.stdout.write(output)
@@ -616,19 +626,14 @@ async function main() {
   }
 
   if (mode === 'Stop') {
-    if (isSubagent(payload)) {
+    const endStatus = isSubagent(payload) ? endOf(payload) : null
+    if (endStatus) {
       const own = ownServer(root)
       const now = Date.now()
       const folder = stateFolder(own.pluginName, now)
       if (folder) {
-        const state = readState(conversationOf(folder, payload.rootConversationId).file)
-        if (state.key && now >= state.next && canImportMod()) {
-          const saved = state.subagents?.[payload.conversationId]
-          const endStatus = payload.error
-            ? 'failed'
-            : payload.terminationReason === 'USER_CANCELED'
-              ? 'stopped'
-              : 'completed'
+        const { file } = conversationOf(folder, payload.rootConversationId)
+        if (readState(file).key && canImportMod()) {
           spawnSender({
             _agEvent: 'subagent_stop',
             _agAt: now,
@@ -637,7 +642,7 @@ async function main() {
             cwd: payload.cwd,
             role: 'Sub-agent',
             typeName: '',
-            startedAt: typeof saved?.at === 'number' ? saved.at : now,
+            startedAt: subagentSince(file, payload.conversationId) ?? now,
             endStatus,
           })
         }

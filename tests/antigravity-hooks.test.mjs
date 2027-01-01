@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,6 +15,7 @@ import {
   SUBAGENT_START_TEXT,
   batchOf,
   commandSucceeded,
+  endOf,
   extractSpawnedId,
   forWorker,
   invokesPrCreate,
@@ -492,8 +493,8 @@ test('end-to-end: PreToolUse in-flight, invoke_subagent launch, SessionStart fal
     assert.equal(preBatch.signals[0].tool, 'Bash');
     assert.equal(preBatch.signals[0].ms, undefined);
 
-    // 2. PostToolUse on invoke_subagent persists ONLY `{ at }` in root state (no plaintext Role/TypeName on disk)
-    //    and sends Agent launch signal; parallel launches merge without clobbering.
+    // 2. PostToolUse on invoke_subagent keeps ONLY when the sub-agent was launched (no plaintext Role/TypeName on disk)
+    //    and sends Agent launch signal.
     const PARALLEL_SUB = 'cccccccc-1111-4222-8333-444444444444';
     const invokeRes = `Created the following subagent:\n{"conversationId": "${SUB_CONV}"}`;
     const inv = await runHook(root, data, 'PostToolUse', toolCall('invoke_subagent', { Role: 'Adversarial Reviewer', TypeName: 'research', Prompt: 'Never leak this prompt' }, invokeRes));
@@ -506,13 +507,16 @@ test('end-to-end: PreToolUse in-flight, invoke_subagent launch, SessionStart fal
     assert.equal(invBatch.signals[0].input.description, 'Adversarial Reviewer');
     assert.equal(invBatch.signals[0].input.subagent_type, 'research');
     assert.ok(!JSON.stringify(invBatch).includes('Never leak this prompt'));
-    // State file holds only `{ at }` timestamps, never Role/TypeName prose, and preserved both parallel subagents.
-    const stateFile = join(data, 'antigravity-hooks', `${digest.slice(0, 32)}.json`);
-    const diskState = JSON.parse(readFileSync(stateFile, 'utf8'));
-    assert.ok(!JSON.stringify(diskState).includes('Adversarial Reviewer'));
-    assert.ok(!JSON.stringify(diskState).includes('research'));
-    assert.equal(typeof diskState.subagents[SUB_CONV]?.at, 'number');
-    assert.equal(typeof diskState.subagents[PARALLEL_SUB]?.at, 'number');
+    // Each launch has its own file, which holds only when it was first seen and names no id, Role or TypeName.
+    const folder = join(data, 'antigravity-hooks');
+    const stateFile = join(folder, `${digest.slice(0, 32)}.json`);
+    const subFile = (id) => join(folder, `${digest.slice(0, 32)}.sub-${createHash('sha256').update(id).digest('hex').slice(0, 32)}.json`);
+    await waitFor(() => existsSync(subFile(SUB_CONV)) && existsSync(subFile(PARALLEL_SUB)));
+    const launched = JSON.parse(readFileSync(subFile(SUB_CONV), 'utf8'));
+    assert.deepEqual(Object.keys(launched), ['at']);
+    assert.equal(typeof launched.at, 'number');
+    const onDisk = readdirSync(folder).map((name) => name + readFileSync(join(folder, name), 'utf8')).join('\n');
+    for (const text of ['Adversarial Reviewer', 'research', SUB_CONV, ROOT_CONV]) assert.ok(!onDisk.includes(text), text);
 
     // 3. SessionStart for SUB_CONV injects rules and skips redundant fallback launch (already recorded).
     const beforeKnownStart = server.requests.length;
@@ -539,7 +543,7 @@ test('end-to-end: PreToolUse in-flight, invoke_subagent launch, SessionStart fal
     assert.equal(server.requests[beforeStop].body.session, digest);
     assert.equal(stopBatch.signals[0].id, `ag-sub-${SUB_CONV}`);
     assert.equal(stopBatch.signals[0].spawned, SUB_CONV);
-    assert.equal(stopBatch.signals[0].at, diskState.subagents[SUB_CONV].at);
+    assert.equal(stopBatch.signals[0].at, launched.at);
     assert.equal(stopBatch.signals[0].endStatus, 'completed');
     assert.equal(typeof stopBatch.signals[0].endedAt, 'number');
 
@@ -565,6 +569,60 @@ test('end-to-end: PreToolUse in-flight, invoke_subagent launch, SessionStart fal
     await new Promise((r) => setTimeout(r, 150));
     assert.equal(server.requests.length, beforeMainStop);
     assert.equal(rootIdOf({ conversationId: SUB_CONV, rootConversationId: ROOT_CONV }), ROOT_CONV);
+  } finally {
+    await server.close();
+  }
+});
+
+test('endOf reads how a sub-agent ended, and says nothing while it still has work running', () => {
+  assert.equal(endOf({ terminationReason: 'COMPLETED' }), 'completed');
+  assert.equal(endOf({ terminationReason: 'COMPLETED', fullyIdle: true }), 'completed');
+  assert.equal(endOf({}), 'completed');
+  assert.equal(endOf({ terminationReason: 'ERROR' }), 'failed');
+  assert.equal(endOf({ error: 'crashed' }), 'failed');
+  for (const reason of ['USER_CANCELED', 'MAX_INVOCATIONS', 'MAX_TOKEN_BUDGET_EXCEEDED']) assert.equal(endOf({ terminationReason: reason }), 'stopped', reason);
+  for (const reason of ['COMPLETED', 'ERROR']) assert.equal(endOf({ terminationReason: reason, fullyIdle: false }), null, reason);
+});
+
+test('sub-agents launched at the same moment are all reported and all kept', async () => {
+  const server = await serverOf([{ send: true, until: 1, retry_ms: 0 }]);
+  const root = pluginAt(server.address);
+  const data = mkdtempSync(join(tmpdir(), 'octopad-ag-parallel-'));
+  try {
+    await runHook(root, data, 'PostToolUse', toolCall('call_mcp_tool', { ServerName: 'octopad_octopad', ToolName: 'desktop', Arguments: { action: 'open' } }, LINK));
+    const ids = Array.from({ length: 8 }, (_, n) => `dddddddd-1111-4222-8333-44444444444${n}`);
+    const runs = await Promise.all(ids.map((id) => runHook(root, data, 'PostToolUse', toolCall('invoke_subagent', { Role: 'Worker', TypeName: 'research' }, `{"conversationId": "${id}"}`))));
+    for (const run of runs) assert.deepEqual(run, { code: 0, stdout: '{}', stderr: '' });
+    const reported = () => new Set(server.requests.filter((r) => r.body.batch).map((r) => JSON.parse(r.body.batch).signals[0].spawned));
+    await waitFor(() => reported().size === ids.length);
+    assert.deepEqual([...reported()].sort(), ids);
+    const folder = join(data, 'antigravity-hooks');
+    assert.equal(readdirSync(folder).filter((name) => name.includes('.sub-')).length, ids.length);
+    assert.equal(JSON.parse(readFileSync(join(folder, readdirSync(folder).find((name) => !name.includes('.sub-') && name.endsWith('.json'))), 'utf8')).key, KEY);
+  } finally {
+    await server.close();
+  }
+});
+
+test('a sub-agent end that falls in a no waits for it to pass; one with work still running sends nothing', async () => {
+  const server = await serverOf([{ send: true, until: 1, retry_ms: 0 }]);
+  const root = pluginAt(server.address);
+  const data = mkdtempSync(join(tmpdir(), 'octopad-ag-end-'));
+  const stop = (over) => runHook(root, data, 'Stop', { hookEventName: 'Stop', conversationId: SUB_CONV, rootConversationId: ROOT_CONV, ...over });
+  try {
+    await runHook(root, data, 'PostToolUse', toolCall('call_mcp_tool', { ServerName: 'octopad_octopad', ToolName: 'desktop', Arguments: { action: 'open' } }, LINK));
+    const file = join(data, 'antigravity-hooks', `${createHash('sha256').update(ROOT_CONV).digest('hex').slice(0, 32)}.json`);
+    await stop({ terminationReason: 'COMPLETED', fullyIdle: false });
+    const next = Date.now() + 1_500;
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), next }));
+    await stop({ terminationReason: 'ERROR', fullyIdle: true });
+    assert.equal(server.requests.length, 0);
+    await waitFor(() => server.requests.some((r) => r.body.batch));
+    assert.ok(Date.now() >= next, 'nothing leaves while the no lasts');
+    const ends = server.requests.filter((r) => r.body.batch).flatMap((r) => JSON.parse(r.body.batch).signals);
+    assert.equal(ends.length, 1);
+    assert.equal(ends[0].endStatus, 'failed');
+    assert.ok(ends[0].endedAt < next, 'the end keeps its own time');
   } finally {
     await server.close();
   }
