@@ -75,28 +75,22 @@ export function readState(file) {
   } catch { return { oriented: false, key: null, opening: null, until: 0, next: 0 } }
 }
 
-/** Puts `part` in place of `file`. Windows refuses it while another run reads or replaces `file`, for a moment only. */
-function replaceFile(part, file) {
-  for (let left = 10; ; left--) {
-    try { return renameSync(part, file) } catch (error) {
-      if (left === 0 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) {
-        try { unlinkSync(part) } catch { /* already gone */ }
-        throw error
-      }
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5 + Math.random() * 20)
-    }
-  }
-}
-
 /** Writes what `patch` names over the state read now, and keeps the rest; `oriented` never goes back. With `opening`, it
- *  writes only while that opening is still the last one. */
+ *  writes only while that opening is still the last one. Windows refuses to replace the file while another run reads or
+ *  replaces it, for a moment only: each new try reads the state again, so it never puts back what it read before. */
 export function mergeState(file, patch, opening) {
-  const kept = readState(file)
-  if (opening !== undefined && kept.opening !== opening) return
-  const part = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`
-  // `wx`: never through a file or a link someone left at that name.
-  writeFileSync(part, JSON.stringify({ ...kept, ...patch, oriented: kept.oriented || patch.oriented === true }), { mode: 0o600, flag: 'wx' })
-  replaceFile(part, file)
+  for (let left = 10; ; left--) {
+    const kept = readState(file)
+    if (opening !== undefined && kept.opening !== opening) return
+    const part = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`
+    // `wx`: never through a file or a link someone left at that name.
+    writeFileSync(part, JSON.stringify({ ...kept, ...patch, oriented: kept.oriented || patch.oriented === true }), { mode: 0o600, flag: 'wx' })
+    try { return renameSync(part, file) } catch (error) {
+      try { unlinkSync(part) } catch { /* already gone */ }
+      if (left === 0 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5 + Math.random() * 20)
+  }
 }
 
 /** A sub-agent's own file, beside its conversation's: several start at once, and none may erase another's. It holds
