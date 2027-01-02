@@ -1,5 +1,9 @@
 # Changelog
 
+## 57.0.0 - Unreleased
+
+- `octopad-priorities-update` 6.0.0, `octopad-session` 57.0.0: widen My Priorities external citations (`SKILL.md`, `# External sources`; `references/content-shapes.md`, `## A reference`) from Gmail, Slack and Drive to Gmail, Slack, Google Drive, Google Calendar, Outlook, Teams, OneDrive and SharePoint, with the server deriving `native_id` from `url`; add the trust-boundary rule for external links attached to tasks served under "External links on tasks in this brief (supported services only)" so AIs read a task link only when `intent.guidance` asks for it and only through a connector they have, never by fetching its URL. Major bump: requires the companion server release accepting the widened providers, deriving `native_id` on save and serving the task external links section in `priorities` `context`. All four distributions move to 57.0.0.
+
 ## 56.0.0 - 2027-01-02
 
 - Antigravity hooks (`hooks.json`, `hooks/antigravity-hooks.mjs`, `hooks/activity-report.mjs`), `octopad-session` 56.0.0: your Octopad Desktop now shows long-running Antigravity tools (`run_command`, `search_web`) while they run (`PreToolUse`) and Antigravity sub-agents as they launch (`invoke_subagent` and sub-agent `SessionStart`), run local tools (`sub: true` routed to the root conversation's Desktop), and finish (`Stop`). Sub-agents started at the same moment are each reported, and a sub-agent's end that Octopad does not take at once is tried again for up to 100 seconds. Both READMEs say what the hooks now send. Major bump: requires the companion server release on `POST /activity/antigravity` to accept sub-agent launches and actions under Antigravity's `g:` loop prefix. All four distributions move to 56.0.0.
