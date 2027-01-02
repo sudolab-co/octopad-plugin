@@ -25,6 +25,7 @@ Get the user's explicit confirmation of a brief scaled to the work:
   - what they will have at the end, and how it will be checked;
   - what stays out and what must not break;
   - the assumptions that could change the result, and the known consequences.
+  - If a stream exists and `desktop` `open` returned a session link, still post `desktop` `report` before replying with `run: { step: "brief", mode: null, state: "waiting_on_you" }` and `brief` so opening that link later lands on the brief.
 
 End with one direct question.
 
@@ -79,7 +80,7 @@ Routes:
 
 ## Review the draft
 
-When the Desktop is open ([What the user reads](../SKILL.md#what-the-user-reads)), post `desktop` `report` with `run: { step: "plan", mode: null, state: "running" }` while drafting and reviewing. Include `reviewers` (`job`, `state`) while reviewers run, updating each to `"done"` as it finishes.
+When the Desktop is open, or when a stream exists and `desktop` `open` returned a session link ([What the user reads](../SKILL.md#what-the-user-reads)), post `desktop` `report` with `run: { step: "plan", mode: null, state: "running" }` while drafting and reviewing. Include `reviewers` (`job`, `state`) while reviewers run, updating each to `"done"` as it finishes.
 
 Before writing anything into Octopad, give the whole draft to fresh reviewers under [Review](../SKILL.md#review), at your profile's plan review route. Include the brief, sources, effects, target's rules and "Do not call Octopad." Ask them to attack missing work, a simpler cut, unit size, shared choices, dependencies, false-passing checks, routes, `Review`, effects and consent against the user's request, and what finishes if the user leaves after agreeing.
 
@@ -96,6 +97,7 @@ It answers `PASS`, `REVISE` with findings, or a question only the user can answe
   - Post `desktop` `report` before replying with `run: { step: "plan", mode: null, state: "waiting_on_you" }` and `recommended_mode`. Omit `recommended_mode` to leave all three mode cards neutral.
   - Omit `**Step 2 of 3: Plan**` and the three mode definitions in chat, because the Desktop shows the three mode cards. Keep the numbered task list and the four bold sections below.
 - **When the Desktop is closed or unavailable:** use the full template below, including one-line definitions of the three modes (Full autonomy, Checkpoints, Step-by-step) under **Autonomy**.
+  - If `desktop` `open` returned a session link, still post `desktop` `report` before replying with `run: { step: "plan", mode: null, state: "waiting_on_you" }` and `recommended_mode` so opening that link later lands on the mode choice.
 
 ```markdown
 **Step 2 of 3: Plan**

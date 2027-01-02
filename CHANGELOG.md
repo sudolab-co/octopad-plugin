@@ -2,7 +2,7 @@
 
 ## 58.0.0 - Unreleased
 
-- `octoplan` 14.2.0, `octopad-session` 58.0.0: when an Octoplan runs without an open Desktop browser pane (such as a background supervisor) and `desktop` `open` returned a session link, keep posting and updating `desktop` `report` with `run` (and `working` during delivery) while keeping the chat fallback and stage banner (`SKILL.md`, `## What the user reads`; `references/supervision.md`, `## Start or resume` and `## Run the tasks`). Opening or reloading that `?session=<id>` link later then lands directly on `Work > Session` in Octoplan mode. Major bump: relies on the companion server release and migration `998` persisting active `stream_state` past the 10-minute command buffer. All four distributions move to 58.0.0.
+- `octoplan` 14.2.0, `octopad-session` 58.0.0: when an Octoplan runs without an open Desktop browser pane (such as a background supervisor) and `desktop` `open` returned a session link, keep posting and updating `desktop` `report` with `run` (and `brief`, `reviewers`, `recommended_mode` or `working` for the active stage) while keeping the chat fallback and stage banner (`SKILL.md`, `## What the user reads`; `references/planning.md`, `## Brief`, `## Review the draft`, `## Propose delivery`; `references/supervision.md`, `## Start or resume` and `## Run the tasks`). Opening or reloading that `?session=<id>` link later then lands directly on `Work > Session` in Octoplan mode. Major bump: relies on the companion server release and migration `999` persisting active `stream_state` past the 10-minute command buffer. All four distributions move to 58.0.0.
 
 ## 57.0.0 - Unreleased
 
