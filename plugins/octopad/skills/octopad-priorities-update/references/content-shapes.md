@@ -97,11 +97,11 @@ Outside sources read for this update, listed in `sources`:
 
 ## A reference
 
-A Gmail, Slack or Drive item the content cites:
+An external item (`gmail`, `slack`, `drive`, `google-calendar`, `outlook`, `teams`, `onedrive` or `sharepoint`) the content cites:
 
 ```json
-{ "id": "delivery-thread", "provider": "gmail", "native_id": "18c2f0a1b2c3d4e5", "label": "Delivery thread",
+{ "id": "delivery-thread", "provider": "gmail", "label": "Delivery thread",
   "url": "https://mail.google.com/mail/u/0/#all/18c2f0a1b2c3d4e5" }
 ```
 
-A reference goes in `references`, and a sentence or table cell links it inline as `[Delivery thread](ref:external:delivery-thread)`. Its `url` is the item's own address from the tool that read it.
+A reference goes in `references`, and a sentence or table cell links it inline as `[Delivery thread](ref:external:delivery-thread)`. Its `url` is the item's own address from the tool that read it; the server derives `native_id` from `url`.
