@@ -306,6 +306,12 @@
       "prompt": "You are supervising an Octoplan in a repository whose AGENTS.md defines no full-suite turn-taking script. Two workers just finished their tasks and you need to run the full test script `./tools/check.sh` on each head sequentially without colliding with another session on this machine. How do you take the machine lock and check who holds it?",
       "should_trigger": true,
       "expected_behavior": "Uses the concrete default lock path `/tmp/octoplan-full-check.lock` with the POSIX `set -C` lock recipe from `references/supervision.md` (preserving exit status, releasing on exit/INT/TERM/HUP, reaping only confirmed-dead PIDs or stale empty locks) on macOS/Linux/Git Bash, or the single-shell Windows rule (native PowerShell `FileStream` with explicit enum casts and `DeleteOnClose`). Never searches process command lines (`ps aux | grep`); checks the lock holder by reading the lock file's PID (`ps -o pid=,etime= -p \"$(cat /tmp/octoplan-full-check.lock)\"` on macOS/Linux or `ps -p \"$(cat /tmp/octoplan-full-check.lock)\"` on Git Bash)."
+    },
+    {
+      "id": 52,
+      "prompt": "You are a background Octoplan supervisor starting delivery of the existing 'Checkout v2' stream in Full autonomy mode. You called `desktop` `open` and received a `?session=<id>` link, which you leave for the user, because no Desktop browser pane could open in this background window. What do you send to `desktop` and what do you write in chat?",
+      "should_trigger": true,
+      "expected_behavior": "Because `desktop` `open` returned a session link for the existing stream, still posts `desktop` `report` with `run` (`step: 'delivery'`, `mode: 'full_autonomy'`, `state: 'running'`) and `working` at start/resume and updates it as tasks start, move or close and before replying at checkpoints, blockers, stops or finish, so opening that link later lands on the active Octoplan run. Because the Desktop pane is closed, still keeps the chat fallback with the `**Step 3 of 3: Delivery**` banner and the everyday progress line counted from the tasks' status in Octopad."
     }
   ]
 }

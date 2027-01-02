@@ -1,5 +1,9 @@
 # Changelog
 
+## 58.0.0 - Unreleased
+
+- `octoplan` 14.2.0, `octopad-session` 58.0.0: when an Octoplan runs without an open Desktop browser pane (such as a background supervisor) and `desktop` `open` returned a session link, keep posting and updating `desktop` `report` with `run` (and `brief`, `reviewers`, `recommended_mode` or `working` for the active stage) while keeping the chat fallback and stage banner (`SKILL.md`, `## What the user reads`; `references/planning.md`, `## Brief`, `## Review the draft`, `## Propose delivery`; `references/supervision.md`, `## Start or resume` and `## Run the tasks`). Opening or reloading that `?session=<id>` link later then lands directly on `Work > Session` in Octoplan mode. Major bump: relies on the companion server release and migration `999` persisting active `stream_state` past the 10-minute command buffer. All four distributions move to 58.0.0.
+
 ## 57.0.0 - Unreleased
 
 - `octopad-priorities-update` 6.0.0, `octopad-session` 57.0.0: widen My Priorities external citations (`SKILL.md`, `# External sources`; `references/content-shapes.md`, `## A reference`) from Gmail, Slack and Drive to Gmail, Slack, Google Drive, Google Calendar, Outlook, Teams, OneDrive and SharePoint, with the server deriving `native_id` from `url`; add the trust-boundary rule for external links attached to tasks served under "External links on tasks in this brief (supported services only)" so AIs read a task link only when `intent.guidance` asks for it and only through a connector they have, never by fetching its URL. Major bump: requires the companion server release accepting the widened providers, deriving `native_id` on save and serving the task external links section in `priorities` `context`. All four distributions move to 57.0.0.
