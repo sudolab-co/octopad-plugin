@@ -2,7 +2,7 @@
 name: octoplan
 description: "Use when you just laid out a stream, or open a prepared one, that agents could deliver in good part; the user wants agents to finish a stream; before proposing how agents should organize, plan or deliver a stream; or the user names, resumes or supervises an Octoplan. Opening it authorizes no delivery. Not for preparing the stream itself (octopad-planning-and-work-design) or work done with the user turn by turn."
 ---
-Version: 14.1.0
+Version: 14.2.0
 
 # Octoplan
 
@@ -42,7 +42,8 @@ Repeat until every task is done or no safe work remains:
 The Desktop is open for an Octoplan when all of these hold: the stream exists in Octopad, and either your client shows the Desktop in the view `start_session` opens or you have a usable, permitted browser with the Desktop pane open. Once the user says they do not see the Desktop, treat it as closed until they say they see it.
 
 - **When the Desktop is open:** post `desktop` `report` with `run` before replying at each transition (Brief, Plan review, mode choice, Delivery), and omit the stage banners below because the Desktop shows the three-stage stepper live. When a `report` is refused or fails, treat the Desktop as closed for that message.
-- **When the Desktop is closed or unavailable, or before a stream exists:** send no `desktop` `report`, keep the full brief, task list and three mode one-liners in chat, and start each progress message or decision request with its stage below, in every runtime.
+- **When the Desktop is closed, a stream exists and `desktop` `open` returned a session link:** post `desktop` `report` with `run` before replying at each transition so that link opens onto the active run. Keep the chat fallback and stage banner below.
+- **When no stream exists, or with no Desktop view or `desktop` `open` link:** send no `desktop` `report`, keep the full brief, task list and three mode one-liners in chat, and start each progress or decision message with its stage below.
 - Follow the kernel's "Showing work on the desktop" rules; screen automation separately needs the acceptance in [Autonomy and mandate](#autonomy-and-mandate).
 
 A short status answer needs no stage banner. Offering agent delivery while preparing a stream starts no stage.
